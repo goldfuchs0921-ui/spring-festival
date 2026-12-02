@@ -5,7 +5,6 @@
   "use strict";
   var KEYS = ["cover", "goals", "id", "memory", "notes", "letter", "end"];
   var TTSK = KEYS.concat(["ltr"]); // ltr = 手写信整封朗读（原文）
-  var OLDK = ["stats"];
   var IMGK = ["cover", "memory"];
   var SIZE = { cover: [600, 800], memory: [800, 600] }; // 竖版 3:4 / 横版 4:3
   var job = null, menuRefresh = null;
@@ -103,7 +102,7 @@
     var all = msgs.map(function (m) { return { t: tsOf(m), x: String(m.text || "").trim(), me: m.senderId !== char.id }; })
       .filter(function (m) { return m.t && m.x; }).sort(function (a, b) { return a.t - b.t; });
     var yr = new Date(SF.now()).getFullYear(), iny = all.filter(function (m) { return new Date(m.t).getFullYear() === yr; }), use = iny.length >= 20 ? iny : all;
-    var S = { yr: yr, total: use.length, me: 0, ta: 0, activeDays: 0, best: null, streak: 0, months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], peak: "", first: all.length ? cnDate(all[0].t) : "", firstMonth: 0, covered: { n: all.length, from: all.length ? cnDate(all[0].t) : "" }, sample: [], excerpt: "", facts: [], core: "", seed: null };
+    var S = { yr: yr, total: use.length, me: 0, ta: 0, activeDays: 0, best: null, streak: 0, months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], peak: "", firstMonth: 0, covered: { n: all.length, from: all.length ? cnDate(all[0].t) : "" }, sample: [], excerpt: "", facts: [], core: "", seed: null };
     if (all.length) { var d0 = new Date(all[0].t); S.firstMonth = d0.getFullYear() === yr ? d0.getMonth() : (d0.getFullYear() < yr ? 0 : 11); }
     var days = {}, hrs = [0, 0, 0, 0];
     use.forEach(function (m) {
@@ -222,8 +221,7 @@
     return await cropImg(d, wh[0], wh[1]);
   }
   async function clearKeys(cid) {
-    var ks = TTSK.concat(OLDK);
-    for (var i = 0; i < ks.length; i++) await SF.st.del(AK(cid, ks[i]));
+    for (var i = 0; i < TTSK.length; i++) await SF.st.del(AK(cid, TTSK[i]));
     for (var j = 0; j < IMGK.length; j++) await SF.st.del(IK(cid, IMGK[j]));
   }
 
@@ -238,7 +236,7 @@
     var rec = (await SF.st.get(SK(cid), null)) || {}, fails = { img: 0, tts: 0 };
     rec.cfg = cfg; rec.done = false; rec.have = rec.have || { tts: {}, img: {} };
     try {
-      if (!rec.content || rec.content.ver !== 2 || !retry) {
+      if (!retry || !rec.content) {
         setStep("text", "run"); setMsg("读取聊天与记忆…");
         var S = await gather(char), un = await SF.userName(), ac = await acts(), c;
         if (cfg.src === "ai") {
@@ -298,14 +296,12 @@
       var c = cur(), h = '<p class="tip">和 TA 一起翻一本属于你们的年度手账。整理在后台进行，可以先去玩别的，好了会提醒你。</p><div class="mlb">选一位角色</div>' +
         (chars.length ? '<div class="sfs scr">' + chars.map(function (x) { return '<span data-c="' + e(x.id) + '" class="' + (cid === x.id ? "on" : "") + '">' + e(SF.cname(x)) + "</span>"; }).join("") + "</div>" : '<p class="tip">没有读取到角色</p>');
       if (c) {
-        var rec = await SF.st.get(SK(c.id), null), mine = job && job.cid === c.id, running = mine && job.run, vOK = await SF.hasVoice(c);
-        var old = rec && rec.content && rec.content.ver !== 2;
+        var rec = await SF.st.get(SK(c.id), null); if (rec && rec.content && rec.content.ver !== 2) rec = null;
+        var mine = job && job.cid === c.id, running = mine && job.run, vOK = await SF.hasVoice(c);
         if (job && job.run && !mine) h += '<p class="tip" style="margin-top:20px">另一位角色正在整理，等它好了再开始。</p>';
         else if (running) {
           var S2 = { wait: "等待", run: "进行中…", ok: "完成", fail: "部分失败", skip: "未开启" };
           h += '<div class="mlb">整理中</div>' + [["text", "文字"], ["img", "插图"], ["tts", "配音"]].map(function (x) { return '<div class="mrow"><span>' + x[1] + "</span><b>" + S2[job.step[x[0]]] + "</b></div>"; }).join("") + '<p class="tip" style="margin-top:14px">' + e(job.msg) + "<br>可以退出去玩别的，不要关掉整个页面。</p>";
-        } else if (old) {
-          h += '<p class="tip" style="margin-top:20px">这份回忆录是旧版格式，需要重新整理一次，才有原文/译文、自动朗读等新功能。</p><button class="sfb block" style="margin-top:8px" data-a="redo" type="button">重新整理</button>';
         } else if (rec && rec.done) {
           var hv = rec.have || { tts: {}, img: {} }, nf = rec.fails ? (rec.fails.img || 0) + (rec.fails.tts || 0) : 0;
           h += '<div class="mlb">已整理好</div><div class="mst"><div><b>' + (rec.content.by === "ai" ? "AI 写的" : "预设") + "</b><small>文字</small></div><div><b>" + Object.keys(hv.img).length + "/2</b><small>插图</small></div><div><b>" + Object.keys(hv.tts).length + "/" + TTSK.length + "</b><small>配音</small></div></div>" +
@@ -351,7 +347,7 @@
   async function book(char) {
     if (SF._memoir && SF._memoir.parentNode) return;
     var cid = char.id, rec = await SF.st.get(SK(cid), null);
-    if (!rec || !rec.content || rec.content.ver !== 2) { SF.toast("这份回忆录需要重新整理"); return; }
+    if (!rec || !rec.content) { SF.toast("还没整理好"); return; }
     var C = rec.content, bi = !!C.bi, S = rec.stats || { yr: new Date(SF.now()).getFullYear(), months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
     S.firstMonth = S.firstMonth || 0;
     var un = await SF.userName(), cn = SF.cname(char), ac = await acts(), ua = "", au = {}, im = {};
@@ -652,43 +648,9 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { V.classList.add("in"); }); });
   }
 
-  // ---------- 测试面板用：消息读取 / 字体 ----------
-  async function testMessages() {
-    var chars = await SF.chars(), cid = chars[0] ? chars[0].id : null;
-    var L = SF.layer(SF.appRoot, "消息读取测试", { k: "TEST", key: "msgTest" }); if (!L) return;
-    function paint(out) {
-      L.body.innerHTML = '<p class="tip">选一位角色，测一下能读到多少条聊天。</p><div class="sfs scr">' + chars.map(function (x) { return '<span data-c="' + e(x.id) + '" class="' + (cid === x.id ? "on" : "") + '">' + e(SF.cname(x)) + "</span>"; }).join("") + '</div><button class="sfb block" style="margin:16px 0" data-a="go" type="button">开始测试</button><p class="tip" style="white-space:pre-wrap;word-break:break-all">' + e(out || "（还没开始）") + "</p>";
-    }
-    function rep(list) { var ts = list.map(tsOf).filter(Boolean).sort(function (a, b) { return a - b; }); return list.length + " 条" + (ts.length ? " · " + cnDate(ts[0]) + " ～ " + cnDate(ts[ts.length - 1]) : ""); }
-    paint("");
-    L.body.addEventListener("click", async function (ev) {
-      var a = ev.target.closest("[data-c],[data-a]"); if (!a) return;
-      if (a.dataset.c) { cid = a.dataset.c; return paint(""); }
-      var ch = chars.filter(function (x) { return x.id === cid; })[0]; if (!ch || !ch.conversationId) { SF.toast("这个角色没有单聊会话"); return; }
-      var M = SF.roche.memory, conv = ch.conversationId, out = [];
-      paint("测试中…");
-      try { out.push("单次读取 → " + rep((await M.getShortTerm({ conversationId: conv, limit: 5000 })) || [])); } catch (x) { out.push("单次读取出错：" + (x.message || x)); }
-      try { out.push("接力读取（正式流程用的）→ " + rep(await readAll(M, conv))); } catch (x) { out.push("接力读取出错：" + (x.message || x)); }
-      paint(out.join("\n"));
-    });
-  }
-  async function testFonts() {
-    var L = SF.layer(SF.appRoot, "字体测试", { k: "TEST", key: "fontTest" }); if (!L) return;
-    var items = [["中文", "这一年，谢谢你一直在我身边。", FONTS.zh], ["English", "Thank you for staying by my side this year.", FONTS.en], ["Deutsch", "Danke, dass du bei mir warst. Größe ä ö ü ß", FONTS.en], ["日本語", "この一年、そばにいてくれてありがとう。", FONTS.ja], ["한국어", "올해도 내 곁에 있어 줘서 고마워.", FONTS.ko], ["Русский", "Спасибо, что был рядом весь этот год.", FONTS.ru]];
-    L.body.innerHTML = '<p class="tip">字体来自 jsDelivr（fontsource）。每行用的就是手写信的字体，下面一行是加载状态。</p>' + items.map(function (it, i) { return '<div style="margin-bottom:18px"><small style="color:var(--k)">' + it[0] + " · " + e(it[2].web) + '</small><div style="font-family:' + it[2].fam.replace(/"/g, "&quot;") + ";font-size:" + it[2].size + 'px;line-height:1.6;color:var(--tx)">' + e(it[1]) + '</div><small data-s="' + i + '" style="color:var(--k)">加载中…</small></div>'; }).join("");
-    items.forEach(function (it, i) {
-      ensureFont(it[2], it[1]).then(function (r) {
-        var el = L.body.querySelector('[data-s="' + i + '"]'); if (!el) return;
-        el.textContent = r.loaded ? "在线字体已加载" : r.css ? "样式表到了，但字体没加载，当前是系统字体" : "样式表没加载（jsDelivr 可能被限制），当前是系统字体";
-      });
-    });
-  }
-
   SF.memoir = {
     open: openMenu,
     refreshBadge: refreshBadge,
-    testMessages: testMessages,
-    testFonts: testFonts,
     clearAll: async function () {
       var cs = await SF.chars(); for (var i = 0; i < cs.length; i++) { await clearKeys(cs[i].id); await SF.st.del(SK(cs[i].id)); await SF.st.del("memoir_pos_" + cs[i].id); }
       SF.ls.set("memoir_ready", []); refreshBadge();
@@ -702,7 +664,8 @@
 .sfs>span{flex:1;padding:12px 0;border-radius:9px;text-align:center;font-size:15px;color:var(--k);transition:background .2s,color .2s}
 .sfs>span.on{background:rgba(255,255,255,.14);color:var(--big)}
 .sfs>span.dis{opacity:.3}
-.sft-day .sfs>span.on,.sft-morning .sfs>span.on,.sft-noon .sfs>span.on,.sft-dusk .sfs>span.on{background:rgba(255,255,255,.7)}
+.sft-day .sfs,.sft-morning .sfs,.sft-noon .sfs,.sft-dusk .sfs{background:rgba(255,255,255,.4);border-color:rgba(138,90,28,.22)}
+.sft-day .sfs>span.on,.sft-morning .sfs>span.on,.sft-noon .sfs>span.on,.sft-dusk .sfs>span.on{background:#fffaf2;box-shadow:0 1px 3px rgba(90,58,24,.12)}
 .sfs.scr{overflow-x:auto;scrollbar-width:none}.sfs.scr::-webkit-scrollbar{display:none}
 .sfs.scr>span{flex:0 0 auto;padding:12px 20px}
 .mrow{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;color:var(--tx)}.mrow b{font-weight:400;color:var(--k)}
