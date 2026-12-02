@@ -1,6 +1,5 @@
-/* 年度回忆录 v3：选角色 → 后台整理（文字 1 次 AI / 预设，可选配音、生图）→ 米白手账翻页 + 角色在旁边陪你聊（自动朗读、原文/译文）→ 分享图。
- * 数据只来自真实聊天/记忆/新春记录。整理在后台跑，可以先去玩别的。
- * 手写字体来自 jsDelivr 上的 fontsource（只用在手写信、笔记、评语），加载失败自动退回系统字体。
+/* 年度回忆录：选角色 → 后台整理（文字 1 次 AI / 预设，可选配音、生图）→ 米白手账翻页，角色在旁边陪你聊 → 分享图。
+ * 数据只来自真实聊天/记忆/新春记录。手写字体来自 jsDelivr 的 fontsource，加载失败自动退回系统字体。
  * 想改预设文案：改 preset() 和 LETTERS。 */
 (function (SF) {
   "use strict";
@@ -19,7 +18,7 @@
   ];
   var CORNER = '<svg class="cr" viewBox="0 0 40 40"><g fill="#d9302a"><circle cx="20" cy="9" r="7"/><circle cx="31" cy="20" r="7"/><circle cx="20" cy="31" r="7"/><circle cx="9" cy="20" r="7"/></g><circle cx="20" cy="20" r="5" fill="#ffd77a"/></svg>';
 
-  // ---------- 字体（jsDelivr / fontsource）----------
+  // ---------- 字体 ----------
   var FONTS = {
     zh: { k: "zh", fam: HZ, web: "Long Cang", pkgs: ["long-cang"], size: 18, scale: 1 },
     en: { k: "en", fam: '"Caveat","Bradley Hand","Noteworthy",cursive', web: "Caveat", pkgs: ["caveat"], size: 23, scale: 1.3 },
@@ -35,22 +34,31 @@
     if (/[A-Za-zÀ-ÿ]/.test(text)) return FONTS.en;
     return FONTS.zh;
   }
+  // 失败或超时都清掉缓存和残留样式表，下次会重新加载
   var cssP = {};
   function loadCss(pkg) {
     if (cssP[pkg]) return cssP[pkg];
     cssP[pkg] = new Promise(function (res) {
       var l = document.createElement("link"), d = false; l.rel = "stylesheet"; l.id = "sfm-f-" + pkg; l.href = "https://cdn.jsdelivr.net/npm/@fontsource/" + pkg + "/index.css";
-      function f(v) { if (!d) { d = true; res(v); } }
-      l.onload = function () { f(true); }; l.onerror = function () { l.remove(); cssP[pkg] = null; f(false); };
+      function f(v) { if (d) return; d = true; if (!v) { l.remove(); cssP[pkg] = null; } res(v); }
+      l.onload = function () { f(true); }; l.onerror = function () { f(false); };
       setTimeout(function () { f(false); }, 6000); document.head.appendChild(l);
     });
     return cssP[pkg];
   }
-  function ensureFont(F, sample) {
-    return Promise.all(F.pkgs.map(loadCss)).then(function (oks) {
-      var load = document.fonts && document.fonts.load ? document.fonts.load('20px "' + F.web + '"', sample || "A") : Promise.resolve([]);
-      return Promise.race([load, new Promise(function (r) { setTimeout(function () { r([]); }, 5000); })]).then(function (l) { return { css: oks.every(Boolean), loaded: !!(l && l.length) }; });
-    }).catch(function () { return { css: false, loaded: false }; });
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function ensureFont(F, sample) {
+    var r = { css: false, loaded: false };
+    for (var i = 0; i < 2 && !r.loaded; i++) {
+      if (i) await wait(600);
+      try {
+        r.css = (await Promise.all(F.pkgs.map(loadCss))).every(Boolean);
+        if (!r.css || !document.fonts || !document.fonts.load) continue;
+        var l = await Promise.race([document.fonts.load('20px "' + F.web + '"', sample || "A"), wait(5000).then(function () { return []; })]);
+        r.loaded = !!(l && l.length);
+      } catch (x) {}
+    }
+    return r;
   }
 
   function SK(c) { return "memoir_" + c; }
@@ -72,9 +80,25 @@
   function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
 
   // ---------- 读数据 ----------
+  // getShortTerm 一次最多返回 1000 条；只有 beforeTimestamp 能接着往前读（实测），所以按最早时间一段段接力，用去重防止重复和死循环
+  async function readAll(M, conv) {
+    var all = [], seen = {}, before = 0;
+    for (var guard = 0; guard < 30; guard++) {
+      var o = { conversationId: conv, limit: 5000 }; if (before) o.beforeTimestamp = before;
+      var part = []; try { part = (await M.getShortTerm(o)) || []; } catch (x) { break; }
+      var added = 0, minT = Infinity;
+      part.forEach(function (m) {
+        var t = tsOf(m), k = (m.id || "") + "|" + t + "|" + (m.senderId || "") + "|" + String(m.text || "").slice(0, 40);
+        if (!seen[k]) { seen[k] = 1; all.push(m); added++; } if (t && t < minT) minT = t;
+      });
+      if (!added || minT === Infinity) break;
+      before = minT;
+    }
+    return all;
+  }
   async function gather(char) {
     var r = SF.roche, cid = char.conversationId, msgs = [], lt = {};
-    try { msgs = (await r.memory.getShortTerm({ conversationId: cid, limit: 5000 })) || []; } catch (x) {}
+    try { msgs = await readAll(r.memory, cid); } catch (x) {}
     try { lt = (await r.memory.getLongTerm({ conversationId: cid, limit: 100 })) || {}; } catch (x) {}
     var all = msgs.map(function (m) { return { t: tsOf(m), x: String(m.text || "").trim(), me: m.senderId !== char.id }; })
       .filter(function (m) { return m.t && m.x; }).sort(function (a, b) { return a.t - b.t; });
@@ -117,7 +141,7 @@
   }
 
   // ---------- 内容：预设 / AI ----------
-  // 内容结构 v2：say[页] 和 letter 的每一项都是 {o:原文, t:译文}；中文角色 t 为空
+  // say 和 letter 的每一项是 {o:原文, t:译文}；中文角色 t 为空
   function preset(char, S, un) {
     var cn = SF.cname(char), n = S.total, d = S.activeDays, P = SF.pick;
     var chat = n ? "这一年我们聊了 " + n + " 句，攒了 " + d + " 天。" : "我们的聊天才刚刚开始呢。";
@@ -125,6 +149,8 @@
     var memT = S.seed.kind === "fact" ? S.seed.text : S.seed.kind === "day" ? "那天我们聊了 " + S.best.count + " 句，说了好多有的没的，现在想起来还是会笑。" : "那是一个很普通的晚上，窗外有灯笼的光，我们不急着说什么，只是待在一起。";
     var lt = P(LETTERS).map(function (s) { return s.replace(/\{un\}/g, un).replace(/\{cn\}/g, cn); });
     var bio = String(char.bio || "").split(/[。！!？?\n]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3);
+    var ta = S.facts.slice(0, 5).map(function (x) { return x.slice(0, 26); });
+    ["你说话的时候，我会认真听", "你开心的事，我都记着", "你不说的，我也会留意", "和你聊天，是我最舒服的时候", "你来了，我就很高兴"].forEach(function (x) { if (ta.length < 5) ta.push(x); });
     return {
       ver: 2, by: "preset", bi: false, lang: "Chinese",
       say: {
@@ -138,21 +164,21 @@
       },
       cal: n ? "这一年的每个月，我都有好好陪你。" : "接下来的每个月，我也会在。",
       mem: { title: S.seed.kind === "fact" ? "我记得的一件事" : "一个安静的夜晚", text: memT },
-      notes: { ta: S.facts.length ? S.facts.slice(0, 3).map(function (x) { return x.slice(0, 26); }) : ["你说话的时候，我会认真听", "你开心的事，我都记着", "和你聊天，是我最舒服的时候"], me: bio.length ? bio.map(function (x) { return x.slice(0, 26); }) : ["TA 总是会在", "说话很有 TA 自己的味道", "和 TA 聊天很安心"] },
+      notes: { ta: ta, me: bio.length ? bio.map(function (x) { return x.slice(0, 26); }) : ["TA 总是会在", "说话很有 TA 自己的味道", "和 TA 聊天很安心"] },
       letter: L2(lt),
       imgP: { cover: "a cozy Chinese New Year notebook cover with red lanterns, paper-cut flowers and a gold ribbon", memory: S.seed.kind === "preset" ? "a quiet winter evening by a window, warm lantern light, snowflakes outside" : "two cups of tea on a small table, warm lantern light, a cozy winter room" }
     };
   }
   async function aiContent(char, S, un, ac) {
     var lang = (char.tts && char.tts.language) || "Chinese", zh = SF.isZh(lang), cn = SF.cname(char), c = preset(char, S, un);
-    var info = "年份：" + S.yr + "；总消息 " + S.total + " 条（" + un + " 发 " + S.me + " 条，你发 " + S.ta + " 条）；聊天天数 " + S.activeDays + "；最长连续 " + S.streak + " 天；" + (S.best ? "最热闹的一天：" + S.best.label + "（" + S.best.count + " 句）；" : "") + (S.peak ? "常聊时段：" + S.peak + "；" : "") + "每月消息数：" + S.months.join("/") + "（统计只覆盖最近 " + S.covered.n + " 条聊天，更早的月份数据缺失不代表没聊过，不要说“前几个月一片空白”之类的话）。\n新春活动：" + ac.map(function (a) { return a.t + " " + a.d; }).join("，") + "。";
+    var info = "年份：" + S.yr + "；总消息 " + S.total + " 条（" + un + " 发 " + S.me + " 条，你发 " + S.ta + " 条）；聊天天数 " + S.activeDays + "；最长连续 " + S.streak + " 天；" + (S.best ? "最热闹的一天：" + S.best.label + "（" + S.best.count + " 句）；" : "") + (S.peak ? "常聊时段：" + S.peak + "；" : "") + "每月消息数：" + S.months.join("/") + "（统计只覆盖 " + S.covered.from + " 之后的聊天，更早的月份没有数据，不代表没聊过，不要说“前几个月一片空白”之类的话）。\n新春活动：" + ac.map(function (a) { return a.t + " " + a.d; }).join("，") + "。";
     var mem = (S.core ? "核心记忆：" + S.core + "\n" : "") + (S.facts.length ? "事实记忆：\n" + S.facts.slice(0, 20).join("\n") : "");
     var seed = S.seed.kind === "preset" ? "没有可用的具体素材：写一个氛围感的、不含具体事实的新春小场景。" : "回忆素材（只能基于它，可以加氛围细节，不能编造素材里没有的事实）：\n" + S.seed.text;
     var item = zh ? '""' : '{"o":"","t":""}';
     var keys = KEYS.map(function (k) { return '"' + k + '":[' + item + "," + item + "]"; }).join(",");
     var q = "我们要一起翻一本" + S.yr + "年度回忆录手账，你坐在「" + un + "」身边，对每一页用自己的口吻聊天、解释、调侃。「你」指你自己，对方是「" + un + "」。\n真实数据：\n" + info + "\n" + (mem ? mem + "\n" : "") + seed + (S.excerpt ? "\n你说过的一句话（可引用）：" + S.excerpt : "") +
-      "\n只输出 JSON：{\"say\":{" + keys + "},\"cal\":\"\",\"mem\":{\"title\":\"\",\"text\":\"\",\"img\":\"\"},\"notes\":{\"ta\":[\"\",\"\",\"\"],\"me\":[\"\",\"\",\"\"]},\"letter\":[" + item + "," + item + "," + item + "],\"imgCover\":\"\"}" +
-      "\n要求：say 各页 2-3 项，自然像聊天，数字只能用上面给的真实数据；id 页要点评聊天数据和 12 个月日历；goals 页点评新春活动；cal 是对 12 个月日历的一句中文评语（30 字内）；mem.title 8 字内，mem.text 是 80-130 字的中文回忆小场景，mem.img 是描述该场景的英文画面提示（无人脸、无文字）；notes.ta 是你记事本里记下的「" + un + "」的习惯（中文，3 条，每条 22 字内，第一人称）；notes.me 是" + un + "眼中的你（中文，3 条，每条 22 字内，只基于你的人设和记忆）；letter 是写给" + un + "的手写信，共 3 段，真诚、符合你的口吻，不要列表；imgCover 是封面插画的英文提示（无文字）。" +
+      "\n只输出 JSON：{\"say\":{" + keys + "},\"cal\":\"\",\"mem\":{\"title\":\"\",\"text\":\"\",\"img\":\"\"},\"notes\":{\"ta\":[\"\",\"\",\"\",\"\",\"\"],\"me\":[\"\",\"\",\"\"]},\"letter\":[" + item + "," + item + "," + item + "],\"imgCover\":\"\"}" +
+      "\n要求：say 各页 2-3 项，自然像聊天，数字只能用上面给的真实数据；id 页要点评聊天数据和 12 个月日历；goals 页点评新春活动；cal 是对 12 个月日历的一句中文评语（30 字内）；mem.title 8 字内，mem.text 是 80-130 字的中文回忆小场景，mem.img 是描述该场景的英文画面提示（无人脸、无文字）；notes.ta 是你记事本里记下的「" + un + "」的习惯（中文，5 条，每条 22 字内，第一人称）；notes.me 是" + un + "眼中的你（中文，3 条，每条 22 字内，只基于你的人设和记忆）；letter 是写给" + un + "的手写信，共 3 段，真诚、符合你的口吻，不要列表；imgCover 是封面插画的英文提示（无文字）。" +
       (zh ? "say 每项不超过 36 字；letter 3 段共 260-400 字。" : "\n你的语言是 " + lang + "：say 和 letter 的每一项都写成 {\"o\":\"用" + lang + "写的原文，口语化，不超过 80 字符\",\"t\":\"对应的中文译文，不超过 40 字\"}；letter 每段 o 不超过 160 字符。o 里只放" + lang + "，不要夹中文。其余字段仍用中文。");
     var j = SF.parseJson(await SF.ai("你是" + cn + "。" + SF.persona(char), q, 0.9));
     if (!j) throw new Error("没有解析到内容，请重试");
@@ -160,21 +186,21 @@
     if (j.say) KEYS.forEach(function (k) { var a = pairs(j.say[k], 3, 90, 60); if (a.length >= 2) c.say[k] = a; });
     if (j.cal) c.cal = String(j.cal).slice(0, 50);
     if (j.mem && j.mem.text) { c.mem.title = String(j.mem.title || c.mem.title).slice(0, 12); c.mem.text = String(j.mem.text).slice(0, 170); if (j.mem.img) c.imgP.memory = String(j.mem.img).slice(0, 240); }
-    if (j.notes) { var a1 = arr(j.notes.ta, 3, 28), a2 = arr(j.notes.me, 3, 28); if (a1.length >= 2) c.notes.ta = a1; if (a2.length >= 2) c.notes.me = a2; }
+    if (j.notes) { var a1 = arr(j.notes.ta, 5, 28), a2 = arr(j.notes.me, 3, 28); if (a1.length >= 3) c.notes.ta = a1; if (a2.length >= 2) c.notes.me = a2; }
     var lt = pairs(j.letter, 4, 300, 200); if (lt.length >= 2) c.letter = lt; else if (!zh) { c.bi = false; c.lang = "Chinese"; }
     if (j.imgCover) c.imgP.cover = String(j.imgCover).slice(0, 240);
     return c;
   }
   function voiceText(c, k) { return (k === "ltr" ? c.letter : c.say[k] || []).map(function (l) { return l.o; }).join(c.bi ? " " : ""); }
 
-  // ---------- 生图 / 保存 ----------
+  // ---------- 生图 / 存储 ----------
   function pickUrl(r) {
     if (!r) return ""; if (typeof r === "string") return r;
     if (r.url) return r.url; if (r.imageUrl) return r.imageUrl; if (r.image) return pickUrl(r.image);
     if (r.b64_json) return "data:image/png;base64," + r.b64_json; if (r.base64) return "data:image/png;base64," + r.base64;
     var a = r.images || r.data; return a && a[0] ? pickUrl(a[0]) : "";
   }
-  // 裁成固定比例（居中裁切），不管接口返回什么尺寸，排版都一致
+  // 居中裁成固定比例，不管接口返回什么尺寸，排版都一致
   function cropImg(src, w, h) {
     return new Promise(function (res) {
       var im = new Image();
@@ -260,42 +286,45 @@
   async function openMenu() {
     var L = SF.layer(SF.appRoot, "年度回忆录", { full: true, k: "MEMOIR", key: "memoirMenu", onClose: function () { menuRefresh = null; } });
     if (!L) return L;
-    var chars = await SF.chars(), cid = SF.ls.get("memoir_last", null), cfg = SF.ls.get("memoir_cfg", { src: "preset", voice: true, img: true });
+    var chars = await SF.chars(), cid = SF.ls.get("memoir_last", null), cfg = SF.ls.get("memoir_cfg", { src: "ai", voice: true, img: true });
     if (!chars.some(function (c) { return c.id === cid; })) cid = chars[0] ? chars[0].id : null;
     function cur() { return chars.filter(function (c) { return c.id === cid; })[0] || null; }
+    // 分段开关：三行统一，左“开”右“关”
+    function sw(k, on, label, off) {
+      return '<div class="mlb">' + label + '</div><div class="sfs"><span data-o="' + k + '" data-v="' + (k === "src" ? "ai" : "true") + '" class="' + (on ? "on" : "") + (off ? " dis" : "") + '">开</span><span data-o="' + k + '" data-v="' + (k === "src" ? "preset" : "false") + '" class="' + (on ? "" : "on") + '">关</span></div>';
+    }
     async function render() {
       if (!L.alive) return;
-      var c = cur(), h = '<p class="tip">和 TA 一起翻一本属于你们的年度手账。整理在后台进行，可以先去玩别的，好了会提醒你。</p><h4>选一位角色</h4>' +
-        (chars.length ? SF.chipRow(chars.map(function (x) { return '<span class="sfchip' + (cid === x.id ? " on" : "") + '" data-c="' + e(x.id) + '">' + e(SF.cname(x)) + "</span>"; }).join("")) : '<p class="tip">没有读取到角色</p>');
+      var c = cur(), h = '<p class="tip">和 TA 一起翻一本属于你们的年度手账。整理在后台进行，可以先去玩别的，好了会提醒你。</p><div class="mlb">选一位角色</div>' +
+        (chars.length ? '<div class="sfs scr">' + chars.map(function (x) { return '<span data-c="' + e(x.id) + '" class="' + (cid === x.id ? "on" : "") + '">' + e(SF.cname(x)) + "</span>"; }).join("") + "</div>" : '<p class="tip">没有读取到角色</p>');
       if (c) {
         var rec = await SF.st.get(SK(c.id), null), mine = job && job.cid === c.id, running = mine && job.run, vOK = await SF.hasVoice(c);
         var old = rec && rec.content && rec.content.ver !== 2;
-        if (job && job.run && !mine) h += '<p class="tip" style="margin-top:14px">另一位角色正在整理，等它好了再开始。</p>';
+        if (job && job.run && !mine) h += '<p class="tip" style="margin-top:20px">另一位角色正在整理，等它好了再开始。</p>';
         else if (running) {
           var S2 = { wait: "等待", run: "进行中…", ok: "完成", fail: "部分失败", skip: "未开启" };
-          h += '<h4>整理中</h4><div class="sf-card">' + [["text", "文字"], ["img", "插图"], ["tts", "配音"]].map(function (x) { return '<div class="sfr-i"><div><small>' + x[1] + "</small><p>" + S2[job.step[x[0]]] + "</p></div></div>"; }).join("") + '</div><p class="tip" style="margin-top:12px">' + e(job.msg) + "<br>可以退出去玩别的，不要关掉整个页面。</p>";
+          h += '<div class="mlb">整理中</div>' + [["text", "文字"], ["img", "插图"], ["tts", "配音"]].map(function (x) { return '<div class="mrow"><span>' + x[1] + "</span><b>" + S2[job.step[x[0]]] + "</b></div>"; }).join("") + '<p class="tip" style="margin-top:14px">' + e(job.msg) + "<br>可以退出去玩别的，不要关掉整个页面。</p>";
         } else if (old) {
-          h += '<p class="tip" style="margin-top:12px">这份回忆录是旧版格式，需要重新整理一次，才有原文/译文、自动朗读等新功能。</p><button class="sfb block" style="margin-top:8px" data-a="redo" type="button">重新整理</button>';
+          h += '<p class="tip" style="margin-top:20px">这份回忆录是旧版格式，需要重新整理一次，才有原文/译文、自动朗读等新功能。</p><button class="sfb block" style="margin-top:8px" data-a="redo" type="button">重新整理</button>';
         } else if (rec && rec.done) {
           var hv = rec.have || { tts: {}, img: {} }, nf = rec.fails ? (rec.fails.img || 0) + (rec.fails.tts || 0) : 0;
-          h += '<h4>已整理好</h4><div class="sf-card"><p class="tip" style="margin:0">文字：' + (rec.content.by === "ai" ? "AI 写的" : "预设") + "　插图 " + Object.keys(hv.img).length + "/2　配音 " + Object.keys(hv.tts).length + "/" + TTSK.length + (nf ? "　" + nf + " 项失败" : "") + '</p></div><button class="sfb block" style="margin-top:16px" data-a="read" type="button">翻开回忆录</button>';
-          if (nf) h += '<div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="retry">重试失败的部分</span></div>';
+          h += '<div class="mlb">已整理好</div><div class="mst"><div><b>' + (rec.content.by === "ai" ? "AI 写的" : "预设") + "</b><small>文字</small></div><div><b>" + Object.keys(hv.img).length + "/2</b><small>插图</small></div><div><b>" + Object.keys(hv.tts).length + "/" + TTSK.length + "</b><small>配音</small></div></div>" +
+            '<button class="sfb block" style="margin-top:22px" data-a="read" type="button">翻开回忆录</button>';
+          if (nf) h += '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" data-a="retry">重试失败的 ' + nf + " 项</span></div>";
           h += '<div style="text-align:center;margin-top:6px"><span class="sf-lnk" data-a="redo">重新整理</span></div>';
+        } else if (rec && rec.content) {
+          h += '<p class="tip" style="margin-top:20px">上次整理没完成，已完成的部分都保存了。</p><button class="sfb block" style="margin-top:8px" data-a="retry" type="button">继续整理</button><div style="text-align:center;margin-top:6px"><span class="sf-lnk" data-a="redo">重新开始</span></div>';
         } else {
-          if (rec && rec.content) h += '<p class="tip" style="margin-top:12px">上次整理没完成，已完成的部分都保存了。</p><button class="sfb block" style="margin-top:8px" data-a="retry" type="button">继续整理</button><div style="text-align:center;margin-top:6px"><span class="sf-lnk" data-a="redo">重新开始</span></div>';
-          else {
-            function chip(k, v, t, dim) { return '<span class="sfchip' + (cfg[k] === v ? " on" : "") + (dim ? " dim" : "") + '" data-o="' + k + '" data-v="' + v + '">' + t + "</span>"; }
-            h += '<h4>文字</h4>' + chip("src", "preset", "预设（免费）") + chip("src", "ai", "角色来写（AI 1 次）") +
-              "<h4>配音</h4>" + chip("voice", true, "开（语音 " + TTSK.length + " 次）", !vOK) + chip("voice", false, "关") + (vOK ? "" : '<p class="tip">这位角色没绑定当前供应商的 Voice ID，只会有文字。</p>') +
-              "<h4>插图</h4>" + chip("img", true, "开（生图 2 次）") + chip("img", false, "关") + '<p class="tip">配音和插图失败不影响阅读，会自动用文字和纸张排版。</p><button class="sfb block" style="margin-top:12px" data-a="go" type="button">开始整理</button>';
-          }
+          h += sw("src", cfg.src === "ai", "角色来写文字（AI 1 次）关闭则用预设，免费") + sw("voice", cfg.voice && vOK, "配音（语音 " + TTSK.length + " 次）", !vOK) +
+            (vOK ? "" : '<p class="tip" style="margin-top:8px">这位角色没绑定当前供应商的 Voice ID，所以配音只能关。</p>') + sw("img", cfg.img, "插图（生图 2 次）") +
+            '<p class="tip" style="margin-top:14px">配音和插图失败不影响阅读，会自动用文字和纸张排版。</p><button class="sfb block" style="margin-top:8px" data-a="go" type="button">开始整理</button>';
         }
       }
-      L.body.innerHTML = h; SF.fadeRows(L.body);
+      L.body.innerHTML = h;
     }
     menuRefresh = render;
     L.body.addEventListener("click", async function (ev) {
-      var a = ev.target.closest("[data-c],[data-o],[data-a]"); if (!a) return;
+      var a = ev.target.closest("[data-c],[data-o],[data-a]"); if (!a || a.classList.contains("dis")) return;
       var c = cur();
       if (a.dataset.c) { cid = a.dataset.c; SF.ls.set("memoir_last", cid); return render(); }
       if (a.dataset.o) { var v = a.dataset.v; cfg[a.dataset.o] = v === "true" ? true : v === "false" ? false : v; SF.ls.set("memoir_cfg", cfg); return render(); }
@@ -304,9 +333,10 @@
       if (act === "read") return book(c);
       if (act === "go") {
         if (!c.conversationId) { SF.toast("这个角色没有单聊会话"); return; }
-        var cost = (cfg.src === "ai" ? "AI 写文字 1 次" : "文字用预设（不调 AI）") + (cfg.voice ? "，语音合成最多 " + TTSK.length + " 次" : "") + (cfg.img ? "，生图 2 次" : "");
+        var run1 = { src: cfg.src, img: cfg.img, voice: cfg.voice && (await SF.hasVoice(c)) };
+        var cost = (run1.src === "ai" ? "AI 写文字 1 次" : "文字用预设（不调 AI）") + (run1.voice ? "，语音合成最多 " + TTSK.length + " 次" : "") + (run1.img ? "，生图 2 次" : "");
         if (!(await SF.confirm("开始整理", "将为「" + SF.cname(c) + "」整理年度回忆录：" + cost + "。整理在后台进行。继续吗？"))) return;
-        run(c, cfg, false); return render();
+        run(c, run1, false); return render();
       }
       if (act === "retry") { run(c, (await SF.st.get(SK(c.id), {})).cfg || cfg, true); return render(); }
       if (act === "redo") {
@@ -359,17 +389,17 @@
     }
     function body(k) {
       if (k === "cover") return '<div class="sfm-cv"><i class="rib"><u></u></i><small>ANNUAL MEMOIR</small><h2>' + S.yr + '<br>年度回忆录</h2>' + (im.cover ? '<div class="sfm-cvi"><img src="' + im.cover + '"></div>' : '<div class="sfm-cvi sfm-fu">福</div>') + "<p>" + e(un) + "　×　" + e(cn) + '</p><span class="sfm-seal">福</span></div>';
-      if (k === "goals") return hd("GOALS", "年度成就") + '<div class="sfm-cd red">' + ac.map(function (a) { return '<div class="sfm-g' + (a.ok ? " ok" : "") + '"><i>' + (a.ok ? "✓" : "") + "</i><span>" + e(a.t) + "</span><b>" + e(a.d) + "</b></div>"; }).join("") + "</div>";
+      if (k === "goals") return hd("GOALS", "年度成就") + ac.map(function (a) { return '<div class="sfm-g"><i class="' + (a.ok ? "ok" : "") + '">' + (a.ok ? "✓" : "○") + "</i><span>" + e(a.t) + "</span><b>" + e(a.d) + "</b></div>"; }).join("");
       if (k === "id") {
         var pc = S.total ? Math.round(S.me / S.total * 100) : 50;
         return hd("IDENTITY", "身份卡") + '<div class="sfm-ic"><div class="sfm-ia">' + (ua ? '<img src="' + e(ua) + '" alt="">' : e(un.slice(0, 1))) + '</div><div><b>' + e(un) + "</b><small>" + S.yr + " MEMOIR × " + e(cn) + "</small></div></div>" +
           (S.total ? '<div class="sfm-nums"><div><b>' + S.total + "</b><small>句话</small></div><div><b>" + S.activeDays + "</b><small>天</small></div><div><b>" + S.streak + "</b><small>天连续</small></div></div>" +
             '<div class="sfm-bar2"><i style="width:' + pc + '%"></i></div><p class="sfm-bl"><span>你 ' + S.me + "</span><span>" + e(cn) + " " + S.ta + "</span></p>" +
             (S.best ? '<p class="sfm-sl">最热闹的一天<b>' + e(S.best.label) + "（" + S.best.count + " 句）</b></p>" : "") + (S.peak ? '<p class="sfm-sl">常聊时段<b>' + e(S.peak) + "</b></p>" : "") : '<p class="sfm-sl" style="justify-content:center">还没有聊天记录，先去聊聊吧。</p>') +
-          '<div class="sfm-mg">' + mon() + '</div><div class="sfm-cal">' + e(C.cal) + "</div>" + (S.covered && S.covered.n ? '<p class="sfm-cv2">统计自最近 ' + S.covered.n + " 条聊天（最早 " + e(S.covered.from) + "）</p>" : "");
+          '<div class="sfm-mg">' + mon() + '</div><p class="sfm-cal">' + e(C.cal) + "</p>" + (S.covered && S.covered.n ? '<p class="sfm-cv2">统计自 ' + e(S.covered.from) + " 起的 " + S.covered.n + " 条聊天</p>" : "");
       }
       if (k === "memory") return hd("MEMORY", "一段回忆") + (im.memory ? '<div class="sfm-mi"><img src="' + im.memory + '"></div>' : "") + '<h3 class="sfm-mt">' + e(C.mem.title) + '</h3><p class="sfm-mp">' + e(C.mem.text) + "</p>";
-      if (k === "notes") return hd("NOTEBOOKS", "双向记事本") + '<div class="sfm-nb red"><b>' + e(cn) + " 记下的你</b>" + C.notes.ta.slice(0, 3).map(function (x) { return "<p>" + e(x) + "</p>"; }).join("") + '</div><div class="sfm-nb"><b>你眼中的 ' + e(cn) + "</b>" + C.notes.me.slice(0, 3).map(function (x) { return "<p>" + e(x) + "</p>"; }).join("") + "</div>" + (S.excerpt ? '<div class="sfm-ex">“' + e(S.excerpt.slice(0, 40)) + "”<small>—— " + e(cn) + " 说过</small></div>" : "");
+      if (k === "notes") return hd("NOTEBOOKS", "双向记事本") + '<div class="sfm-nb"><b>' + e(cn) + " 记下的你</b>" + C.notes.ta.slice(0, 5).map(function (x) { return "<p>" + e(x) + "</p>"; }).join("") + '</div><div class="sfm-nb"><b>你眼中的 ' + e(cn) + "</b>" + C.notes.me.slice(0, 3).map(function (x) { return "<p>" + e(x) + "</p>"; }).join("") + "</div>" + (S.excerpt ? '<p class="sfm-ex">“' + e(S.excerpt.slice(0, 40)) + "”<small>—— " + e(cn) + " 说过</small></p>" : "");
       if (k === "letter") {
         var inl = bi && !au.ltr;
         return hd("LETTER", "手写信") + (au.ltr ? '<div class="sfm-pr sfm-lpr"><button data-a="tg" data-k="ltr" type="button">▶</button><input type="range" min="0" max="1000" value="0" data-r="ltr"><span data-tm="ltr">0:00 / 0:00</span></div>' + (bi ? '<div class="sfm-sub">播放时，这里显示译文</div>' : "") : "") +
@@ -378,7 +408,7 @@
       return hd("THE END", "回顾到这里") + '<div class="sfm-end"><span class="sfm-seal big">福</span><button class="sfb block" data-a="share" type="button">生成分享图</button><button class="sfb ghost block" data-a="other" type="button">回顾其他角色</button><button class="sfb ghost block" data-a="exit" type="button">退出</button></div>';
     }
     function pg(k) { return '<div class="pgw' + (k === "letter" ? " fx" : "") + '">' + body(k) + "</div>"; }
-    // 内容比页面高：整体缩小一点（最多缩到 78%），再装不下才滚动；手写信页固定头部、正文自己滚动
+    // 内容比页面高时整体缩小（最多缩到 78%），再装不下才滚动；手写信页头部固定、正文自己滚动
     function fit(Ly) {
       var inn = Ly.querySelector(".in"), w = inn.firstElementChild; if (!w || w.classList.contains("fx")) return;
       w.style.transform = ""; w.style.width = ""; w.style.marginBottom = "";
@@ -405,7 +435,7 @@
     st.addEventListener("load", fitSoon, true);
     ensureFont(LF, letterTxt.slice(0, 30)).then(fitSoon); if (LF.k !== "zh") ensureFont(FONTS.zh, "年度回忆录").then(fitSoon);
 
-    // ----- 朗读：页面旁白 / 手写信，自动播放、对话随语音逐句出现 -----
+    // ----- 朗读：页面旁白 / 手写信，自动播放，对话和高亮按语音进度（字数比例）推进 -----
     function paint() {
       var k = cur && cur.k, on = !!(cur && cur.on);
       [].forEach.call(V.querySelectorAll('[data-a="tg"]'), function (b) { b.textContent = on && b.dataset.k === k ? "⏸" : "▶"; });
@@ -522,67 +552,65 @@
 
     // ----- 分享图 -----
     function loadImg(src) { return new Promise(function (ok) { if (!src) return ok(null); var m = new Image(), d = false; function f(v) { if (!d) { d = true; ok(v); } } if (!/^(data:|blob:)/.test(src)) m.crossOrigin = "anonymous"; m.onload = function () { f(m); }; m.onerror = function () { f(null); }; setTimeout(function () { f(null); }, 4000); m.src = src; }); }
-    function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-    function fitImg(g, m, x, y, w, h) { var kk = Math.max(w / m.width, h / m.height), dw = m.width * kk, dh = m.height * kk; g.save(); rr(g, x, y, w, h, 28); g.clip(); g.drawImage(m, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); g.restore(); }
+    function fitImg(g, m, x, y, w, h) { var kk = Math.max(w / m.width, h / m.height), dw = m.width * kk, dh = m.height * kk; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(m, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); g.restore(); }
     function wrap(g, text, maxW) { var out = []; String(text).split("\n").forEach(function (para) { var l = "", i; for (i = 0; i < para.length; i++) { var ch = para.charAt(i); if (l && g.measureText(l + ch).width > maxW) { out.push(l); l = ch; } else l += ch; } out.push(l); }); return out; }
     async function drawPage(k) {
       var W = 1080, H = 1620, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d");
       g.fillStyle = "#fffaf0"; g.fillRect(0, 0, W, H);
       g.fillStyle = "rgba(150,110,60,.16)"; for (var yy = 40; yy < H; yy += 30) for (var xx = 40; xx < W; xx += 30) g.fillRect(xx, yy, 2, 2);
-      g.strokeStyle = "#b88a2e"; g.lineWidth = 3; g.strokeRect(46, 46, W - 92, H - 92); g.lineWidth = 1; g.strokeRect(58, 58, W - 116, H - 116);
-      g.fillStyle = "rgba(226,87,58,.6)"; g.fillRect(W / 2 - 80, 30, 160, 40);
+      g.fillStyle = "rgba(226,87,58,.6)"; g.fillRect(W / 2 - 80, 0, 160, 40);
+      g.fillStyle = "#d9302a"; [[0, -17], [17, 0], [0, 17], [-17, 0]].forEach(function (p) { g.beginPath(); g.arc(W - 96 + p[0], H - 96 + p[1], 17, 0, 7); g.fill(); }); g.fillStyle = "#ffd77a"; g.beginPath(); g.arc(W - 96, H - 96, 12, 0, 7); g.fill();
       g.textBaseline = "alphabetic";
-      function head(en, zh) { g.textAlign = "center"; g.fillStyle = "#a3293a"; g.font = "italic 46px " + SERIF; g.fillText(en, W / 2, 160); g.fillStyle = "#7a5a3a"; g.font = "28px " + SANS; g.fillText(zh, W / 2, 208); g.strokeStyle = "rgba(184,138,46,.6)"; g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2 - 120, 232); g.lineTo(W / 2 + 120, 232); g.stroke(); }
+      function head(en, zh) { g.textAlign = "center"; g.fillStyle = "#b88a2e"; g.font = "italic 40px " + SERIF; g.fillText(en, W / 2, 140); g.fillStyle = "#3a2410"; g.font = "600 52px " + SERIF; g.fillText(zh, W / 2, 212); }
       function block(t, x, y, mw, lh, font, col) { g.font = font; g.fillStyle = col; g.textAlign = "left"; var ls = wrap(g, t, mw); ls.forEach(function (l, i) { g.fillText(l, x, y + i * lh); }); return y + ls.length * lh; }
+      function hair(y) { g.strokeStyle = "rgba(90,58,24,.12)"; g.lineWidth = 2; g.beginPath(); g.moveTo(130, y); g.lineTo(W - 130, y); g.stroke(); }
       async function avatar(src, name, cx, cy, r) {
         var m = await loadImg(src); g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.closePath(); g.clip();
         if (m) { var kk = Math.max(2 * r / m.width, 2 * r / m.height); g.drawImage(m, cx - m.width * kk / 2, cy - m.height * kk / 2, m.width * kk, m.height * kk); }
         else { g.fillStyle = "#6a4a2a"; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.fillStyle = "#f3e6c8"; g.font = "bold " + r + "px sans-serif"; g.textAlign = "center"; g.fillText(String(name).slice(0, 1), cx, cy + r * 0.35); }
-        g.restore(); g.lineWidth = 6; g.strokeStyle = "#c9535f"; g.beginPath(); g.arc(cx, cy, r + 4, 0, 7); g.stroke();
+        g.restore();
       }
       if (k === "cover") {
-        head("Annual Memoir", "年 度 回 忆 录"); var ci = await loadImg(im.cover);
-        if (ci) fitImg(g, ci, 190, 270, 700, 933); else { g.fillStyle = "#c8202b"; g.beginPath(); g.arc(W / 2, 720, 340, 0, 7); g.fill(); g.fillStyle = "#ffe29a"; g.font = "bold 360px " + HZ; g.textAlign = "center"; g.fillText("福", W / 2, 860); }
+        var ci = await loadImg(im.cover); head("Annual Memoir", "年 度 回 忆 录");
+        if (ci) { g.fillStyle = "#fff"; g.fillRect(184, 264, 712, 945); fitImg(g, ci, 190, 270, 700, 933); } else { g.fillStyle = "#c8202b"; g.beginPath(); g.arc(W / 2, 720, 340, 0, 7); g.fill(); g.fillStyle = "#ffe29a"; g.font = "bold 360px " + HZ; g.textAlign = "center"; g.fillText("福", W / 2, 860); }
         g.textAlign = "center"; var gr = g.createLinearGradient(300, 0, 780, 0); gr.addColorStop(0, "#b88a2e"); gr.addColorStop(0.5, "#f1d27a"); gr.addColorStop(1, "#b88a2e");
         g.fillStyle = gr; g.font = "bold 80px " + SERIF; g.fillText(S.yr + " 年度回忆录", W / 2, 1310); g.font = "36px " + SANS; g.fillStyle = "#7a5a3a"; g.fillText(un + "　×　" + cn, W / 2, 1390);
       } else if (k === "goals") {
         head("Goals", "年 度 成 就");
         ac.forEach(function (a, i) {
-          var y = 350 + i * 190; g.strokeStyle = a.ok ? "#4f9d63" : "#b59a78"; g.lineWidth = 5; g.beginPath(); g.arc(160, y, 36, 0, 7); g.stroke();
-          if (a.ok) { g.fillStyle = "#4f9d63"; g.font = "bold 48px sans-serif"; g.textAlign = "center"; g.fillText("✓", 160, y + 16); }
+          var y = 350 + i * 190;
+          g.textAlign = "center"; g.fillStyle = a.ok ? "#4f9d63" : "#b59a78"; g.font = "bold 48px sans-serif"; g.fillText(a.ok ? "✓" : "○", 160, y + 16);
           g.textAlign = "left"; g.fillStyle = "#3a2410"; g.font = "46px " + HZ; g.fillText(a.t, 230, y + 16); g.textAlign = "right"; g.fillStyle = "#c8402a"; g.font = "bold 58px " + SERIF; g.fillText(a.d, W - 140, y + 18);
-          g.strokeStyle = "rgba(90,58,24,.2)"; g.lineWidth = 2; g.beginPath(); g.moveTo(130, y + 70); g.lineTo(W - 130, y + 70); g.stroke();
+          hair(y + 70);
         });
       } else if (k === "id") {
         head("Identity", "身 份 卡");
-        g.fillStyle = "#fff"; rr(g, 130, 270, 820, 190, 24); g.fill(); g.strokeStyle = "rgba(184,138,46,.6)"; g.lineWidth = 3; g.stroke();
-        await avatar(ua, un, 255, 365, 66); g.textAlign = "left"; g.fillStyle = "#3a2410"; g.font = "bold 54px " + HZ; g.fillText(un, 360, 362); g.fillStyle = "#7a5a3a"; g.font = "26px " + SANS; g.fillText(S.yr + " MEMOIR  ×  " + cn, 360, 412);
+        await avatar(ua, un, 220, 340, 64); g.textAlign = "left"; g.fillStyle = "#3a2410"; g.font = "bold 54px " + HZ; g.fillText(un, 320, 336); g.fillStyle = "#7a5a3a"; g.font = "26px " + SANS; g.fillText(S.yr + " MEMOIR  ×  " + cn, 320, 386);
         if (S.total) {
-          [[S.total, "句话"], [S.activeDays, "天"], [S.streak, "天连续"]].forEach(function (n, i) { var cx = 240 + i * 300; g.textAlign = "center"; g.fillStyle = "#c8402a"; g.font = "bold 84px " + SERIF; g.fillText(n[0], cx, 580); g.fillStyle = "#7a5a3a"; g.font = "28px " + SANS; g.fillText(n[1], cx, 626); });
-          g.fillStyle = "#f0b79e"; rr(g, 130, 660, 820, 16, 8); g.fill(); g.fillStyle = "#a8331f"; rr(g, 130, 660, Math.max(16, 820 * S.me / S.total), 16, 8); g.fill();
-          g.fillStyle = "#7a5a3a"; g.font = "26px " + SANS; g.textAlign = "left"; g.fillText("你 " + S.me, 130, 716); g.textAlign = "right"; g.fillText(cn + " " + S.ta, 950, 716);
-          g.textAlign = "left"; if (S.best) g.fillText("最热闹的一天：" + S.best.label + "（" + S.best.count + " 句）", 130, 772); if (S.peak) g.fillText("常聊时段：" + S.peak, 130, 814);
+          [[S.total, "句话"], [S.activeDays, "天"], [S.streak, "天连续"]].forEach(function (n, i) { var cx = 240 + i * 300; g.textAlign = "center"; g.fillStyle = "#c8402a"; g.font = "bold 84px " + SERIF; g.fillText(n[0], cx, 560); g.fillStyle = "#7a5a3a"; g.font = "28px " + SANS; g.fillText(n[1], cx, 606); });
+          g.fillStyle = "#f0b79e"; g.fillRect(130, 640, 820, 14); g.fillStyle = "#a8331f"; g.fillRect(130, 640, Math.max(14, 820 * S.me / S.total), 14);
+          g.fillStyle = "#7a5a3a"; g.font = "26px " + SANS; g.textAlign = "left"; g.fillText("你 " + S.me, 130, 696); g.textAlign = "right"; g.fillText(cn + " " + S.ta, 950, 696);
+          g.textAlign = "left"; if (S.best) g.fillText("最热闹的一天：" + S.best.label + "（" + S.best.count + " 句）", 130, 752); if (S.peak) g.fillText("常聊时段：" + S.peak, 130, 794);
         }
         var mx = Math.max.apply(null, S.months) || 1;
         S.months.forEach(function (n, i) {
-          var na = i < S.firstMonth, x = 130 + (i % 6) * 139, y = 860 + Math.floor(i / 6) * 150, lv = na || !n ? 0 : n < mx * 0.25 ? 1 : n < mx * 0.6 ? 2 : 3;
-          g.strokeStyle = "#c9ad85"; g.lineWidth = 3; rr(g, x, y, 125, 130, 18); g.stroke();
-          if (lv) { g.fillStyle = ["", "#f0b79e", "#e2573a", "#a8331f"][lv]; g.beginPath(); g.arc(x + 62, y + 46, 11 + lv * 6, 0, 7); g.fill(); }
-          g.fillStyle = "#7a5a3a"; g.font = "22px " + SANS; g.textAlign = "center"; g.fillText((i + 1) + "月", x + 62, y + 92); g.fillStyle = "#9a7a55"; g.font = "20px " + SANS; g.fillText(na ? "—" : String(n), x + 62, y + 118);
+          var na = i < S.firstMonth, x = 130 + (i % 6) * 139, y = 850 + Math.floor(i / 6) * 150, lv = na || !n ? 0 : n < mx * 0.25 ? 1 : n < mx * 0.6 ? 2 : 3;
+          if (lv) { g.fillStyle = ["", "#f0b79e", "#e2573a", "#a8331f"][lv]; g.beginPath(); g.arc(x + 62, y + 30, 10 + lv * 6, 0, 7); g.fill(); }
+          g.fillStyle = "#7a5a3a"; g.font = "24px " + SANS; g.textAlign = "center"; g.fillText((i + 1) + "月", x + 62, y + 84); g.fillStyle = "#9a7a55"; g.font = "20px " + SANS; g.fillText(na ? "—" : String(n), x + 62, y + 112);
         });
-        block(C.cal, 130, 1220, 820, 56, "36px " + HZ, "#3a2410");
-        if (S.covered && S.covered.n) { g.textAlign = "center"; g.fillStyle = "#9a7a55"; g.font = "22px " + SANS; g.fillText("统计自最近 " + S.covered.n + " 条聊天（最早 " + S.covered.from + "）", W / 2, 1500); }
+        block(C.cal, 130, 1200, 820, 56, "36px " + HZ, "#3a2410");
+        if (S.covered && S.covered.n) { g.textAlign = "center"; g.fillStyle = "#9a7a55"; g.font = "22px " + SANS; g.fillText("统计自 " + S.covered.from + " 起的 " + S.covered.n + " 条聊天", W / 2, 1500); }
       } else if (k === "memory") {
         head("Memory", "一 段 回 忆"); var mi = await loadImg(im.memory), y1 = 380;
-        if (mi) { fitImg(g, mi, 110, 280, 860, 645); y1 = 1010; }
+        if (mi) { g.fillStyle = "#fff"; g.fillRect(104, 274, 872, 657); fitImg(g, mi, 110, 280, 860, 645); y1 = 1010; }
         g.textAlign = "center"; g.fillStyle = "#a3293a"; g.font = "bold 54px " + HZ; g.fillText(C.mem.title, W / 2, y1); block(C.mem.text, 130, y1 + 80, 820, 56, "34px " + HZ, "#3a2410");
       } else if (k === "notes") {
-        head("Notebooks", "双 向 记 事 本"); var y2 = 310;
-        [[cn + " 记下的你", C.notes.ta.slice(0, 3)], ["你眼中的 " + cn, C.notes.me.slice(0, 3)]].forEach(function (sec) {
-          g.textAlign = "left"; g.fillStyle = "#a3293a"; g.font = "bold 44px " + HZ; g.fillText(sec[0], 130, y2); y2 += 30;
-          sec[1].forEach(function (t) { g.strokeStyle = "rgba(90,58,24,.3)"; g.lineWidth = 2; y2 += 76; g.beginPath(); g.moveTo(130, y2 + 14); g.lineTo(W - 130, y2 + 14); g.stroke(); g.fillStyle = "#3a2410"; g.font = "38px " + HZ; g.textAlign = "left"; g.fillText(t, 140, y2); }); y2 += 100;
+        head("Notebooks", "双 向 记 事 本"); var y2 = 330;
+        [[cn + " 记下的你", C.notes.ta.slice(0, 5)], ["你眼中的 " + cn, C.notes.me.slice(0, 3)]].forEach(function (sec, si) {
+          g.textAlign = "left"; g.fillStyle = "#a3293a"; g.font = "bold 42px " + HZ; g.fillText(sec[0], 130, y2); y2 += 20;
+          sec[1].forEach(function (t) { y2 += 66; hair(y2 + 16); g.fillStyle = "#3a2410"; g.font = "36px " + HZ; g.textAlign = "left"; g.fillText(t, 130, y2); }); y2 += 90;
         });
-        if (S.excerpt) { g.fillStyle = "#fff3b0"; rr(g, 130, y2 + 10, 820, 170, 12); g.fill(); block("“" + S.excerpt.slice(0, 40) + "”\n—— " + cn + " 说过", 160, y2 + 76, 760, 52, "34px " + HZ, "#7a2418"); }
+        if (S.excerpt) block("“" + S.excerpt.slice(0, 40) + "”\n—— " + cn + " 说过", 130, y2 + 10, 820, 50, "34px " + HZ, "#7a2418");
       } else if (k === "letter") {
         head("Letter", "手 写 信"); var fs = 34, items = C.letter, sc = LF.scale, ff = function (f) { return Math.round(f * sc) + "px " + LF.fam; };
         function measure(f) { var tot = 0; items.forEach(function (x) { g.font = ff(f); tot += wrap(g, x.o, 820).length * f * 1.7; if (bi && x.t) { g.font = Math.round(f * 0.7) + "px " + SANS; tot += wrap(g, x.t, 820).length * f * 1.1; } tot += 26; }); return tot; }
@@ -593,7 +621,7 @@
         });
         g.textAlign = "right"; g.fillStyle = "#a3293a"; g.font = "42px " + HZ; g.fillText(cn, W - 190, y3 + 40); g.fillStyle = "#c8202b"; g.beginPath(); g.arc(W - 140, y3 + 24, 28, 0, 7); g.fill(); g.fillStyle = "#ffe29a"; g.font = "bold 32px " + HZ; g.textAlign = "center"; g.fillText("福", W - 140, y3 + 36);
       }
-      g.textAlign = "center"; g.fillStyle = "#9a7a55"; g.font = "22px " + SANS; g.fillText(S.yr + " 年度回忆录 · " + un + " × " + cn, W / 2, H - 80);
+      g.textAlign = "center"; g.fillStyle = "#9a7a55"; g.font = "22px " + SANS; g.fillText(S.yr + " 年度回忆录 · " + un + " × " + cn, W / 2, H - 60);
       return cv.toDataURL("image/png");
     }
     function sharePreview() {
@@ -624,51 +652,34 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { V.classList.add("in"); }); });
   }
 
-  // ---------- 测试：消息读取 / 字体（给 sf-test.js 的按钮调用）----------
+  // ---------- 测试面板用：消息读取 / 字体 ----------
   async function testMessages() {
     var chars = await SF.chars(), cid = chars[0] ? chars[0].id : null;
     var L = SF.layer(SF.appRoot, "消息读取测试", { k: "TEST", key: "msgTest" }); if (!L) return;
     function paint(out) {
-      L.body.innerHTML = '<p class="tip">选一位角色，会依次试几种读取方式，结果截图发给我。</p>' + SF.chipRow(chars.map(function (x) { return '<span class="sfchip' + (cid === x.id ? " on" : "") + '" data-c="' + e(x.id) + '">' + e(SF.cname(x)) + "</span>"; }).join("")) + '<button class="sfb block" style="margin:12px 0" data-a="go" type="button">开始测试</button><div class="sf-card" style="white-space:pre-wrap;font-size:12.5px;line-height:1.7;word-break:break-all">' + e(out || "（还没开始）") + "</div>"; SF.fadeRows(L.body);
+      L.body.innerHTML = '<p class="tip">选一位角色，测一下能读到多少条聊天。</p><div class="sfs scr">' + chars.map(function (x) { return '<span data-c="' + e(x.id) + '" class="' + (cid === x.id ? "on" : "") + '">' + e(SF.cname(x)) + "</span>"; }).join("") + '</div><button class="sfb block" style="margin:16px 0" data-a="go" type="button">开始测试</button><p class="tip" style="white-space:pre-wrap;word-break:break-all">' + e(out || "（还没开始）") + "</p>";
     }
-    function rep(arr0) {
-      var ts = arr0.map(tsOf).filter(Boolean).sort(function (a, b) { return a - b; });
-      return { n: arr0.length, from: ts.length ? ts[0] : 0, to: ts.length ? ts[ts.length - 1] : 0 };
-    }
-    function line(name, r, base) { return name + " → " + r.n + " 条" + (r.from ? " · " + cnDate(r.from) + " ～ " + cnDate(r.to) : "") + (base && r.from && base.from && r.from < base.from ? "  ★比基准更早" : ""); }
+    function rep(list) { var ts = list.map(tsOf).filter(Boolean).sort(function (a, b) { return a - b; }); return list.length + " 条" + (ts.length ? " · " + cnDate(ts[0]) + " ～ " + cnDate(ts[ts.length - 1]) : ""); }
     paint("");
     L.body.addEventListener("click", async function (ev) {
       var a = ev.target.closest("[data-c],[data-a]"); if (!a) return;
       if (a.dataset.c) { cid = a.dataset.c; return paint(""); }
       var ch = chars.filter(function (x) { return x.id === cid; })[0]; if (!ch || !ch.conversationId) { SF.toast("这个角色没有单聊会话"); return; }
-      var out = [], conv = ch.conversationId, M = SF.roche.memory;
+      var M = SF.roche.memory, conv = ch.conversationId, out = [];
       paint("测试中…");
-      var base = [];
-      try { base = (await M.getShortTerm({ conversationId: conv, limit: 5000 })) || []; } catch (x) { out.push("基准 getShortTerm(limit:5000) 出错：" + (x.message || x)); }
-      var b = rep(base); out.push(line("基准 limit:5000", b));
-      var older = b.from ? b.from - 1 : 0;
-      var vars = [["limit:100000", { limit: 100000 }], ["limit:20000", { limit: 20000 }], ["offset:基准条数", { limit: 5000, offset: base.length }], ["skip:基准条数", { limit: 5000, skip: base.length }], ["page:2", { limit: 5000, page: 2 }], ["before:最早时间", { limit: 5000, before: older }], ["beforeTimestamp", { limit: 5000, beforeTimestamp: older }], ["cursor:最早时间", { limit: 5000, cursor: older }], ["endTime:最早时间", { limit: 5000, endTime: older }]];
-      for (var i = 0; i < vars.length; i++) {
-        try { var o = Object.assign({ conversationId: conv }, vars[i][1]); out.push(line("getShortTerm " + vars[i][0], rep((await M.getShortTerm(o)) || []), b)); }
-        catch (x) { out.push("getShortTerm " + vars[i][0] + " 出错：" + (x.message || x)); }
-      }
-      var qs = ["", "的", "。", "a"];
-      for (var j = 0; j < qs.length; j++) {
-        try { var rs = (await M.search({ conversationId: conv, query: qs[j], limit: 5000 })) || [], ms = rs.filter(function (r) { return r && r.kind === "message"; }).map(function (r) { return r.item; }); out.push(line("search 「" + qs[j] + "」(共 " + rs.length + " 项)", rep(ms), b)); }
-        catch (x) { out.push("search 「" + qs[j] + "」出错：" + (x.message || x)); }
-      }
-      out.push("\n带 ★ 的就是能读到更早消息的方式。");
+      try { out.push("单次读取 → " + rep((await M.getShortTerm({ conversationId: conv, limit: 5000 })) || [])); } catch (x) { out.push("单次读取出错：" + (x.message || x)); }
+      try { out.push("接力读取（正式流程用的）→ " + rep(await readAll(M, conv))); } catch (x) { out.push("接力读取出错：" + (x.message || x)); }
       paint(out.join("\n"));
     });
   }
   async function testFonts() {
     var L = SF.layer(SF.appRoot, "字体测试", { k: "TEST", key: "fontTest" }); if (!L) return;
     var items = [["中文", "这一年，谢谢你一直在我身边。", FONTS.zh], ["English", "Thank you for staying by my side this year.", FONTS.en], ["Deutsch", "Danke, dass du bei mir warst. Größe ä ö ü ß", FONTS.en], ["日本語", "この一年、そばにいてくれてありがとう。", FONTS.ja], ["한국어", "올해도 내 곁에 있어 줘서 고마워.", FONTS.ko], ["Русский", "Спасибо, что был рядом весь этот год.", FONTS.ru]];
-    L.body.innerHTML = '<p class="tip">字体来自 jsDelivr（fontsource）。下面每一行用的就是手写信的字体，状态显示加载有没有成功。</p>' + items.map(function (it, i) { return '<div class="sf-card" style="margin-bottom:10px"><small style="color:var(--k)">' + it[0] + " · " + e(it[2].web) + '</small><div style="font-family:' + it[2].fam.replace(/"/g, "&quot;") + ";font-size:" + it[2].size + 'px;line-height:1.6;color:var(--tx)">' + e(it[1]) + '</div><small data-s="' + i + '">加载中…</small></div>'; }).join("");
+    L.body.innerHTML = '<p class="tip">字体来自 jsDelivr（fontsource）。每行用的就是手写信的字体，下面一行是加载状态。</p>' + items.map(function (it, i) { return '<div style="margin-bottom:18px"><small style="color:var(--k)">' + it[0] + " · " + e(it[2].web) + '</small><div style="font-family:' + it[2].fam.replace(/"/g, "&quot;") + ";font-size:" + it[2].size + 'px;line-height:1.6;color:var(--tx)">' + e(it[1]) + '</div><small data-s="' + i + '" style="color:var(--k)">加载中…</small></div>'; }).join("");
     items.forEach(function (it, i) {
       ensureFont(it[2], it[1]).then(function (r) {
         var el = L.body.querySelector('[data-s="' + i + '"]'); if (!el) return;
-        el.textContent = r.loaded ? "在线字体已加载 ✓" : r.css ? "样式表到了，但字体没加载（字符不在字体里或下载失败），当前是系统字体" : "样式表没加载（jsDelivr 可能被限制），当前是系统字体";
+        el.textContent = r.loaded ? "在线字体已加载" : r.css ? "样式表到了，但字体没加载，当前是系统字体" : "样式表没加载（jsDelivr 可能被限制），当前是系统字体";
       });
     });
   }
@@ -686,72 +697,81 @@
 
   SF.cssApp.push(`
 .sf-spot.ready::after{content:"";position:absolute;right:12%;top:6%;width:14px;height:14px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 3px rgba(255,255,255,.7);animation:sfGlow 1.6s ease-in-out infinite}
+.mlb{margin:26px 0 10px;font-size:12px;letter-spacing:.3em;color:var(--k)}
+.sfs{display:flex;padding:3px;border:1px solid var(--cbd);border-radius:12px;background:rgba(0,0,0,.14)}
+.sfs>span{flex:1;padding:12px 0;border-radius:9px;text-align:center;font-size:15px;color:var(--k);transition:background .2s,color .2s}
+.sfs>span.on{background:rgba(255,255,255,.14);color:var(--big)}
+.sfs>span.dis{opacity:.3}
+.sft-day .sfs>span.on,.sft-morning .sfs>span.on,.sft-noon .sfs>span.on,.sft-dusk .sfs>span.on{background:rgba(255,255,255,.7)}
+.sfs.scr{overflow-x:auto;scrollbar-width:none}.sfs.scr::-webkit-scrollbar{display:none}
+.sfs.scr>span{flex:0 0 auto;padding:12px 20px}
+.mrow{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;color:var(--tx)}.mrow b{font-weight:400;color:var(--k)}
+.mst{display:flex;justify-content:space-between}.mst>div{flex:1;text-align:center}
+.mst b{display:block;font:300 24px/1.2 -apple-system,"PingFang SC",sans-serif;color:var(--big)}.mst small{display:block;margin-top:6px;font-size:12px;color:var(--k)}
 .sfm{position:absolute;inset:0;display:flex;flex-direction:column;background:#eadcc4;color:#3a2410;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;transition:opacity .35s;-webkit-user-select:none;user-select:none}
 .sfm.in{opacity:1}.sfm *{box-sizing:border-box}
 .sfm-bgd{position:absolute;inset:0;background:linear-gradient(180deg,#f4e9d6,#e5d0b0);overflow:hidden}
 .sfm-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#d9a93a;animation:sfmTw 3s ease-in-out infinite}
 @keyframes sfmTw{0%,100%{opacity:.1}50%{opacity:.8}}
 .sfm-stage{position:relative;flex:1 1 auto;min-height:0;perspective:1500px;overflow:hidden;touch-action:pan-y}
-.sfm-L{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);bottom:8px;border-radius:6px 16px 16px 6px;background:#fffaf0 radial-gradient(rgba(150,110,60,.2) 1px,transparent 1.2px) 0 0/14px 14px;box-shadow:0 6px 22px rgba(120,80,30,.28);backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:0 50%;overflow:hidden}
-.sfm-L::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;z-index:2;border-left:2px dashed rgba(184,138,46,.55)}
+.sfm-L{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);bottom:8px;border-radius:16px;background:#fffaf0 radial-gradient(rgba(150,110,60,.2) 1px,transparent 1.2px) 0 0/14px 14px;box-shadow:0 6px 22px rgba(120,80,30,.28);backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:0 50%;overflow:hidden}
 .sfm-L .tp{position:absolute;left:50%;top:-4px;z-index:3;width:92px;height:22px;margin-left:-46px;background:rgba(226,87,58,.55);clip-path:polygon(0 0,100% 0,97% 25%,100% 50%,97% 75%,100% 100%,0 100%,3% 75%,0 50%,3% 25%)}
 .sfm-L .cr{position:absolute;right:8px;bottom:8px;z-index:3;width:30px;height:30px;opacity:.85;pointer-events:none}
-.sfm-L .in{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 34px 28px}
+.sfm-L .in{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 34px}
 .pgw.fx{height:100%;display:flex;flex-direction:column}
 .sfm-sh{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(80,45,15,.6),rgba(80,45,15,0) 70%)}
 .sfm-ov{position:absolute;inset:0;z-index:9;pointer-events:none}
-.sfm-ov .ob{position:absolute;top:calc(env(safe-area-inset-top) + 24px);width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(138,90,28,.4);background:rgba(255,250,240,.9);color:#8a5a1c;font-size:14px;pointer-events:auto}
-.sfm-ov .ob.l{left:26px}.sfm-ov .ob.r{right:26px}.sfm-ov .ob.off{opacity:.55;font-size:12px}
-.sfm-pn{position:absolute;left:30px;bottom:16px;font-size:11px;letter-spacing:.15em;color:#9a7a55}
-.sfm-hd{text-align:center;margin-bottom:14px;min-height:50px}.sfm-hd small{display:block;font:italic 13px Georgia,serif;letter-spacing:.3em;color:#b88a2e}.sfm-hd b{display:inline-block;padding-bottom:6px;font:600 22px/1.4 "Songti SC","STSong",serif;letter-spacing:.3em;color:#3a2410;background:linear-gradient(90deg,transparent,#b88a2e,transparent) bottom/100% 1px no-repeat}
-.sfm-cd{padding:10px 14px;border-radius:12px;background:#fff;border:1px solid rgba(184,138,46,.4);box-shadow:0 2px 8px rgba(120,80,30,.12)}.sfm-cd.red{border-left:5px solid #d9302a}
+.sfm-ov .ob{position:absolute;top:calc(env(safe-area-inset-top) + 24px);width:34px;height:34px;padding:0;border:0;background:transparent;color:#8a5a1c;font-size:16px;pointer-events:auto}
+.sfm-ov .ob.l{left:24px}.sfm-ov .ob.r{right:24px}.sfm-ov .ob.off{opacity:.5;font-size:13px}
+.sfm-pn{position:absolute;left:28px;bottom:16px;font-size:11px;letter-spacing:.15em;color:#9a7a55}
+.sfm-hd{text-align:center;margin-bottom:16px;min-height:50px}.sfm-hd small{display:block;font:italic 13px Georgia,serif;letter-spacing:.3em;color:#b88a2e}.sfm-hd b{display:block;margin-top:2px;font:600 22px/1.4 "Songti SC","STSong",serif;letter-spacing:.3em;color:#3a2410}
 .sfm-cv{position:relative;text-align:center;padding-top:6px}.sfm-cv small{font:italic 13px Georgia,serif;letter-spacing:.3em;color:#b88a2e}
 .sfm-cv h2{margin:8px 0 14px;font:700 28px/1.3 "Songti SC","STSong",serif;letter-spacing:.12em;background:linear-gradient(90deg,#b88a2e,#f1d27a,#b88a2e);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sfm-cvi{width:62%;max-width:240px;aspect-ratio:3/4;margin:0 auto 14px;border-radius:12px;overflow:hidden;border:6px solid #fff;box-shadow:0 6px 16px rgba(80,40,10,.35)}.sfm-cvi img{width:100%;height:100%;object-fit:cover;display:block}
+.sfm-cvi{width:62%;max-width:240px;aspect-ratio:3/4;margin:0 auto 14px;overflow:hidden;border:6px solid #fff;box-shadow:0 6px 16px rgba(80,40,10,.35)}.sfm-cvi img{width:100%;height:100%;object-fit:cover;display:block}
 .sfm-fu{display:flex;align-items:center;justify-content:center;background:#c8202b;color:#ffe29a;font:700 110px/1 var(--hz)}
 .sfm-cv p{margin:0;font-size:15px;color:#7a5a3a;letter-spacing:.1em}
-.rib{position:absolute;right:-12px;top:0;width:22px;height:120px;background:#d9302a}.rib u{position:absolute;left:3px;bottom:12px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#f6dc8a,#b88a2e)}
+.rib{position:absolute;right:-18px;top:0;width:22px;height:120px;background:#d9302a}.rib u{position:absolute;left:3px;bottom:12px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#f6dc8a,#b88a2e)}
 .sfm-seal{display:inline-block;margin-top:10px;width:38px;height:38px;border-radius:50%;background:#c8202b;color:#ffe29a;font:700 22px/38px var(--hz)}.sfm-seal.big{width:84px;height:84px;font-size:50px;line-height:84px;margin:6px auto 4px}
-.sfm-g{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px dashed rgba(90,58,24,.3)}.sfm-g:last-child{border-bottom:0}
-.sfm-g i{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #b59a78;font-style:normal;text-align:center;font-size:14px;line-height:20px;color:#fff}.sfm-g.ok i{background:#4f9d63;border-color:#4f9d63}
+.sfm-g{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(90,58,24,.1)}.sfm-g:last-child{border-bottom:0}
+.sfm-g i{flex:0 0 22px;font-style:normal;font-size:18px;text-align:center;color:#b59a78}.sfm-g i.ok{color:#4f9d63}
 .sfm-g span{flex:1;font:17px var(--hz)}.sfm-g b{font:700 22px Georgia,serif;color:#c8402a}
-.sfm-ic{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid rgba(184,138,46,.5);box-shadow:0 2px 8px rgba(120,80,30,.12)}
-.sfm-ia{flex:0 0 52px;width:52px;height:52px;border-radius:50%;overflow:hidden;border:3px solid #c9535f;background:#6a4a2a;color:#f3e6c8;font-size:24px;line-height:46px;text-align:center}.sfm-ia img{width:100%;height:100%;object-fit:cover;display:block}
+.sfm-ic{display:flex;align-items:center;gap:12px}
+.sfm-ia{flex:0 0 52px;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#6a4a2a;color:#f3e6c8;font-size:24px;line-height:52px;text-align:center}.sfm-ia img{width:100%;height:100%;object-fit:cover;display:block}
 .sfm-ic b{display:block;font:600 19px var(--hz)}.sfm-ic small{display:block;font-size:11px;color:#9a7a55;letter-spacing:.1em}
-.sfm-nums{display:flex;justify-content:space-around;text-align:center;margin-top:10px}.sfm-nums b{display:block;font:700 26px Georgia,serif;color:#c8402a}.sfm-nums small{font-size:11px;color:#7a5a3a}
-.sfm-bar2{height:7px;margin:8px 0 3px;border-radius:4px;background:#f0b79e;overflow:hidden}.sfm-bar2 i{display:block;height:100%;background:#a8331f}
+.sfm-nums{display:flex;justify-content:space-around;text-align:center;margin-top:12px}.sfm-nums b{display:block;font:700 26px Georgia,serif;color:#c8402a}.sfm-nums small{font-size:11px;color:#7a5a3a}
+.sfm-bar2{height:6px;margin:10px 0 3px;background:#f0b79e;overflow:hidden}.sfm-bar2 i{display:block;height:100%;background:#a8331f}
 .sfm-bl{display:flex;justify-content:space-between;margin:0;font-size:12px;color:#7a5a3a}
 .sfm-sl{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;font-size:12.5px;color:#7a5a3a}.sfm-sl b{font-weight:500;color:#3a2410;text-align:right}
-.sfm-mg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0 8px}
-.sfm-mo{text-align:center;padding:5px 0 4px;border:1px solid rgba(90,58,24,.28);border-radius:9px;background:rgba(255,255,255,.5)}.sfm-mo i{display:block;width:8px;height:8px;margin:1px auto 3px;border-radius:50%}
+.sfm-mg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:12px 0 8px}
+.sfm-mo{text-align:center;padding:4px 0}.sfm-mo i{display:block;width:8px;height:8px;margin:1px auto 3px;border-radius:50%}
 .sfm-mo.l1 i{background:#f0b79e;width:12px;height:12px}.sfm-mo.l2 i{background:#e2573a;width:16px;height:16px}.sfm-mo.l3 i{background:#a8331f;width:20px;height:20px}
-.sfm-mo b{display:block;font-size:11px;font-weight:500}.sfm-mo small{font-size:10px;color:#9a7a55}.sfm-mo.na{opacity:.55}
-.sfm-cal{padding:8px 12px;border-radius:12px;background:#fff3d6;font:15px/1.6 var(--hz);color:#5a2a14;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sfm-mo b{display:block;font-size:11px;font-weight:500}.sfm-mo small{font-size:10px;color:#9a7a55}.sfm-mo.na{opacity:.5}
+.sfm-cal{margin:8px 0 0;font:15px/1.6 var(--hz);color:#5a2a14;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sfm-cv2{margin:6px 0 0;text-align:center;font-size:10.5px;color:#9a7a55}
-.sfm-mi{aspect-ratio:4/3;margin:0 4px 14px;border:6px solid #fff;border-radius:6px;overflow:hidden;box-shadow:0 4px 14px rgba(80,40,10,.35);transform:rotate(-1.2deg)}.sfm-mi img{width:100%;height:100%;object-fit:cover;display:block}
+.sfm-mi{aspect-ratio:4/3;margin:0 4px 14px;border:6px solid #fff;overflow:hidden;box-shadow:0 4px 14px rgba(80,40,10,.35);transform:rotate(-1.2deg)}.sfm-mi img{width:100%;height:100%;object-fit:cover;display:block}
 .sfm-mt{margin:0 0 8px;text-align:center;font:600 21px var(--hz);color:#a3293a}
 .sfm-mp{margin:0;font:17px/1.9 var(--hz);color:#3a2410}
-.sfm-nb{margin-bottom:12px;padding:8px 14px 4px;border-radius:10px;background:#fffdf6;border:1px solid rgba(184,138,46,.4);box-shadow:0 2px 6px rgba(120,80,30,.1)}.sfm-nb.red{border-left:5px solid #d9302a}
+.sfm-nb{margin-bottom:12px}
 .sfm-nb b{display:block;margin-bottom:2px;font:600 16px var(--hz);color:#a3293a}
-.sfm-nb p{margin:0;padding:7px 2px;border-bottom:1px solid rgba(90,58,24,.22);font:16px var(--hz)}.sfm-nb p:last-child{border-bottom:0}
-.sfm-ex{padding:10px 14px;background:#fff3b0;box-shadow:0 3px 8px rgba(120,80,30,.2);transform:rotate(1deg);font:16px/1.7 var(--hz);color:#7a2418}.sfm-ex small{display:block;margin-top:4px;text-align:right;font-size:11px;color:#9a7a55}
-.sfm-pr{display:flex;align-items:center;gap:8px}.sfm-pr button{flex:0 0 28px;height:28px;padding:0;border:0;border-radius:50%;background:#c8402a;color:#fff;font-size:12px}
+.sfm-nb p{margin:0;padding:7px 0;border-bottom:1px solid rgba(90,58,24,.1);font:16px var(--hz)}.sfm-nb p:last-child{border-bottom:0}
+.sfm-ex{margin:12px 0 0;font:16px/1.7 var(--hz);color:#7a2418}.sfm-ex small{display:block;margin-top:4px;text-align:right;font-size:11px;color:#9a7a55}
+.sfm-pr{display:flex;align-items:center;gap:8px}.sfm-pr button{flex:0 0 28px;height:28px;padding:0;border:0;background:transparent;color:#c8402a;font-size:15px}
 .sfm-pr input{flex:1;min-width:0;height:24px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none}
 .sfm-pr input::-webkit-slider-runnable-track{height:3px;background:rgba(138,90,28,.3);border-radius:2px}.sfm-pr input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:#c8402a;border:2px solid #fff}
 .sfm-pr span{flex:0 0 auto;font-size:11px;color:#9a7a55;font-variant-numeric:tabular-nums}
 .sfm-lpr{margin-bottom:4px;flex:0 0 auto}
-.sfm-sub{flex:0 0 auto;min-height:40px;margin-bottom:6px;padding:6px 10px;border-radius:10px;background:rgba(138,90,28,.1);font-size:13px;line-height:1.6;color:#7a5a3a;text-align:center}
+.sfm-sub{flex:0 0 auto;min-height:40px;margin-bottom:6px;font-size:13px;line-height:1.6;color:#7a5a3a;text-align:center}
 .sfm-lt{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 4px 10px;background:repeating-linear-gradient(transparent 0 33px,rgba(138,90,28,.18) 33px 34px)}
-.lp{margin:0 0 12px;padding:2px 6px;border-radius:8px;transition:background .3s}.lp.on{background:rgba(255,215,122,.4)}
+.lp{margin:0 0 12px;padding:2px 6px;transition:background .3s}.lp.on{background:rgba(255,215,122,.4)}
 .lp p{margin:0;font-family:var(--hl);font-size:var(--hls);line-height:34px;color:#33200f}.lp small{display:block;font-size:12px;line-height:1.6;color:#9a7a55}
 .sfm-sg{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:6px;font:20px var(--hz);color:#a3293a}.sfm-sg i{width:28px;height:28px;border-radius:50%;background:#c8202b;color:#ffe29a;font:700 17px/28px var(--hz);text-align:center}
 .sfm-end{display:flex;flex-direction:column;gap:12px;margin-top:20px;text-align:center}
 .sfm-bar{position:relative;z-index:7;flex:0 0 auto;display:flex;gap:12px;align-items:flex-end;padding:6px 14px calc(10px + env(safe-area-inset-bottom))}
-.sfm-av{flex:0 0 48px;height:48px;margin-bottom:6px;border-radius:50%;overflow:hidden;border:2px solid #d9a93a;background:#6a4a2a;color:#f3e6c8;font-size:20px;line-height:44px;text-align:center}.sfm-av img{width:100%;height:100%;object-fit:cover;display:block}
+.sfm-av{flex:0 0 48px;height:48px;margin-bottom:6px;border-radius:50%;overflow:hidden;background:#6a4a2a;color:#f3e6c8;font-size:20px;line-height:48px;text-align:center}.sfm-av img{width:100%;height:100%;object-fit:cover;display:block}
 .sfm-bub{position:relative;flex:1;min-width:0;min-height:96px;padding:9px 14px 20px;border-radius:16px;background:#fffdf7;border:1.5px solid rgba(184,138,46,.45);box-shadow:0 3px 10px rgba(120,80,30,.18);color:#2b1a10}
 .sfm-bub::before{content:"";position:absolute;left:-8px;bottom:18px;border:8px solid transparent;border-left:0;border-right-color:#fffdf7}
 .sfm-bub .r1{display:flex;align-items:center;gap:8px;min-height:26px}.sfm-bub .r1 small{font-size:15px;color:#9a4a3a;font-family:"Iowan Old Style",Georgia,serif}
-.sfm-bub .ctl{display:flex;align-items:center;gap:6px}.sfm-bub .ctl button{width:24px;height:24px;padding:0;border:1.5px solid #9a4a3a;border-radius:50%;background:transparent;color:#9a4a3a;font-size:10px;line-height:1}
+.sfm-bub .ctl{display:flex;align-items:center;gap:6px}.sfm-bub .ctl button{width:24px;height:24px;padding:0;border:0;background:transparent;color:#9a4a3a;font-size:14px;line-height:1}
 .sfm-bub .ctl span{font:11.5px ui-monospace,Menlo,monospace;color:#a0937e}
 .sfm-bub .nx{margin-left:auto;font-style:normal;font-size:13px;color:#b0955a}
 .sfm-bub p.o{margin:4px 0 0;font:15.5px/1.6 "Iowan Old Style","Songti SC",Georgia,serif}
@@ -759,7 +779,7 @@
 .sfm-bub input.pg{position:absolute;left:12px;right:12px;bottom:2px;width:auto;height:16px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none}
 .sfm-bub input.pg::-webkit-slider-runnable-track{height:3px;background:rgba(138,90,28,.25);border-radius:2px}.sfm-bub input.pg::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3.5px;border-radius:50%;background:#9a4a3a;border:0}
 .sfm-sw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 8px;margin:0 -20px;scrollbar-width:none}.sfm-sw::-webkit-scrollbar{display:none}
-.sfm-sw img{flex:0 0 78%;max-width:340px;scroll-snap-align:center;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.sfm-sw img{flex:0 0 78%;max-width:340px;scroll-snap-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.sfm-star{animation:none}}
 `);
 })(window.__SF);
