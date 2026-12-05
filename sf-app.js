@@ -11,7 +11,7 @@
     { id: "board", label: "春联", en: "COUPLETS", box: [655, 1360, 915, 1605], tag: [.45, .5], act: function () { return SF.cp.open(); } },
     { id: "cut", label: "剪纸", en: "PAPERCUT", box: [920, 1475, 1220, 1795], tag: [.1, .5], act: function () { return SF.pc.open(); } },
     { id: "lantern", label: "灯谜", en: "RIDDLES", box: [55, 1360, 395, 1585], act: function () { return SF.rd.open(); } },
-    { id: "home", label: "走亲戚", en: "VISITING", box: [75, 1585, 725, 2055], locked: 1 },
+    { id: "home", label: "走亲戚", en: "VISITING", box: [75, 1585, 725, 2055], tag: [.5, .5], act: function () { return SF.visit.open(); } },
     { id: "gate", label: "集五福", en: "BLESSINGS", box: [575, 2035, 1090, 2495], tag: [.5, .38], act: function () { return SF.fortune.open(); } },
     { id: "shed", label: "测试", en: "TEST", box: [105, 1915, 325, 2095], tag: [.5, .45], act: function () { return SF.test.open(); } }
   ];
@@ -35,7 +35,7 @@
     var u = "sfs" + s.id;
     return '<span class="sf-tagi"><b class="sf-en">' + s.en + "</b>" + silk(u, s.locked) +
       '<span class="sf-cn">' + s.label + '</span><i class="sf-cap"></i><i class="sf-star s1"></i><i class="sf-star s2"></i><u class="sf-dot d1"></u><u class="sf-dot d2"></u><u class="sf-dot d3"></u>' +
-      (s.locked ? '<small class="sf-soon">即将开放</small>' : "") + "</span>";
+      "</span>";
   }
 
   function loadScene(force) {
@@ -107,7 +107,7 @@
         if (b) {
           var s = byId[b.dataset.id], rr = b.getBoundingClientRect(), vr = view.getBoundingClientRect();
           var rip = SF.h("i", "sf-rip"); b.appendChild(rip); setTimeout(function () { rip.remove(); }, 800);
-          if (s.locked) { SF.toast(s.label + "：即将开放"); return; }
+          if (s.locked) return;
           if (root._sfl > 0 || S.lock) return; // 已经有页面打开，或刚点过：忽略
           if (S.half && S.half.alive) { S.half.close(); S.half = null; if (s.id === S.halfId) { S.halfId = null; return; } }
           S.lock = true; setTimeout(function () { S.lock = false; }, 500);
@@ -170,7 +170,6 @@
 .sf-star.s1{right:-1em;bottom:-.2em}.sf-star.s2{width:.36em;height:.36em;right:-1.6em;bottom:.12em;animation-delay:-1.1s}
 .sf-dot{position:absolute;z-index:3;width:.2em;height:.2em;border-radius:50%;background:#f4efe6;opacity:.85}
 .sf-dot.d1{left:62%;top:-.35em}.sf-dot.d2{left:-.5em;top:55%;width:.14em;height:.14em}.sf-dot.d3{right:-.4em;top:-.1em;width:.12em;height:.12em}
-.sf-soon{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:.5em;white-space:nowrap;font:400 .62em/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.6em;margin-right:-.6em;color:rgba(255,255,255,.78);text-shadow:0 0 .6em rgba(20,8,12,.8)}
 .sf-spot.lock .sf-cn{color:rgba(240,232,224,.82)}
 .sf-spot.lock .sf-en{color:rgba(255,255,255,.26)}
 .sf-spot.lock .sf-cap{background:linear-gradient(180deg,#d6cdc8,#b8aca6);box-shadow:none;opacity:.8;animation:none}
