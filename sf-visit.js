@@ -5,24 +5,24 @@
   "use strict";
   var SEGS = ["上午", "中午", "晚上"];
   var TPL = [
-    { s: 0, n: 2, e: "📜", t: "贴春联", L: [[0, "左边高一点，再高一点！"], [1, "你站的是梯子，不是裁判席。"], [0, "好，歪了，不过歪得很有福气。"]] },
-    { s: 0, n: 2, e: "🥟", t: "包饺子", L: [[0, "我包的这个像元宝！"], [1, "那是馅漏了，叫破财消灾。"], [0, "……下锅前别告诉别人是我包的。"]] },
-    { s: 0, n: 2, e: "🙇", t: "上门拜年", L: [[0, "新年好，给您拜年了！"], [1, "来就来，还带这么大一个礼盒？"], [0, "里面是我的诚意，和一点零食。"]] },
-    { s: 0, n: 2, e: "🚪", t: "走错门", L: [[0, "咦，这家的春联怎么不一样？"], [1, "因为这是我家，你的在隔壁。"], [0, "那既然来了，我坐会儿再走。"]] },
-    { s: 0, n: 1, e: "🛍️", t: "买年货", L: [[0, "年货清单第一条：别买多。第二条：算了，都买。"], [0, "袋子好沉，但红色的东西看起来都很对。"]] },
-    { s: 1, n: 3, e: "🍲", t: "团圆饭", L: [[0, "人到齐了，开饭！"], [1, "这条鱼要留着，年年有余。"], [2, "那我只吃鱼旁边的菜。"], [0, "{2}说得对，年年有余，菜也有余。"]] },
-    { s: 1, n: 2, e: "🍚", t: "互相夹菜", L: [[0, "这碗饺子我给你留着。"], [1, "那我把最大的那个夹给你。"], [0, "夹来夹去，饭都凉了。"]] },
-    { s: 1, n: 2, e: "🧧", t: "抢红包", L: [[0, "红包来了！我先——"], [1, "手速这种事，不能让。"], [0, "你抢了八块八，我抢了零点零一。"], [1, "这叫运气守恒。"]] },
-    { s: 1, n: 2, e: "💍", t: "被催婚", L: [[0, "今年有没有打算？"], [1, "有，打算把这碗饭吃完。"], [0, "我是问……"], [1, "我也是在回答。"]] },
-    { s: 1, n: 3, e: "🀄", t: "凑一桌", L: [[0, "来来来，凑一桌。"], [1, "我手气不好，先说好。"], [2, "这句话我听{1}说了三年了。"], [1, "今年我说的是真的。"]] },
-    { s: 1, n: 2, e: "🃏", t: "斗地主", L: [[0, "这把我叫地主！"], [1, "你叫了我就压。"], [0, "你是在压我，还是在压岁钱？"]] },
-    { s: 1, n: 1, e: "😴", t: "饭后犯困", L: [[0, "就眯五分钟……"], [0, "（醒来）怎么天都黑了一半？"]] },
-    { s: 2, n: 2, e: "📺", t: "看春晚", L: [[0, "这个小品我去年好像看过。"], [1, "你每年都这么说，每年还都笑。"], [0, "因为笑点会自己长腿跑回来。"]] },
-    { s: 2, n: 2, e: "🧨", t: "放鞭炮", L: [[0, "点火的人往后站！"], [1, "我在后面，是你离得太近。"], [0, "我只是想听得更清楚一点。"]] },
-    { s: 2, n: 2, e: "🕯️", t: "守岁打瞌睡", L: [[0, "我们说好一起熬到零点的。"], [1, "我现在是在闭目养神。"], [0, "你的养神声音有点大。"]] },
-    { s: 2, n: 3, e: "💰", t: "发压岁钱", L: [[0, "来，一人一个，不许当面拆。"], [1, "我可以背对着你拆吗？"], [2, "他拆的时候，我也想看。"], [0, "都有，都有，今年大家都平安。"]] },
-    { s: 2, n: 2, e: "🎆", t: "看烟花", L: [[0, "看，那朵是金色的。"], [1, "你每一朵都说是金色的。"], [0, "因为每一朵都值得被这样叫。"]] },
-    { s: 2, n: 1, e: "🌙", t: "悄悄许愿", L: [[0, "新年的愿望，不说出来才灵。"], [0, "但我可以悄悄说一句：愿大家都在。"]] }
+    { s: 0, n: 2, e: "📜", t: "贴春联", L: [[0, "左边高一点，再高一点！", "n"], [1, "你站的是梯子，不是裁判席。", "n"], [0, "好，歪了，不过歪得很有福气。", "h"]] },
+    { s: 0, n: 2, e: "🥟", t: "包饺子", L: [[0, "我包的这个像元宝！", "h"], [1, "那是馅漏了，叫破财消灾。", "n"], [0, "……下锅前别告诉别人是我包的。", "b"]] },
+    { s: 0, n: 2, e: "🙇", t: "上门拜年", L: [[0, "新年好，给您拜年了！", "n"], [1, "来就来，还带这么大一个礼盒？", "s"], [0, "里面是我的诚意，和一点零食。", "b"]] },
+    { s: 0, n: 2, e: "🚪", t: "走错门", L: [[0, "咦，这家的春联怎么不一样？", "s"], [1, "因为这是我家，你的在隔壁。", "n"], [0, "那既然来了，我坐会儿再走。", "b"]] },
+    { s: 0, n: 1, e: "🛍️", t: "买年货", L: [[0, "年货清单第一条：别买多。第二条：算了，都买。", "h"], [0, "袋子好沉，但红色的东西看起来都很对。", "n"]] },
+    { s: 1, n: 3, e: "🍲", t: "团圆饭", L: [[0, "人到齐了，开饭！", "h"], [1, "这条鱼要留着，年年有余。", "n"], [2, "那我只吃鱼旁边的菜。", "h"], [0, "{2}说得对，年年有余，菜也有余。", "h"]] },
+    { s: 1, n: 2, e: "🍚", t: "互相夹菜", L: [[0, "这碗饺子我给你留着。", "n"], [1, "那我把最大的那个夹给你。", "b"], [0, "夹来夹去，饭都凉了。", "h"]] },
+    { s: 1, n: 2, e: "🧧", t: "抢红包", L: [[0, "红包来了！我先——", "s"], [1, "手速这种事，不能让。", "h"], [0, "你抢了八块八，我抢了零点零一。", "a"], [1, "这叫运气守恒。", "h"]] },
+    { s: 1, n: 2, e: "💍", t: "被催婚", L: [[0, "今年有没有打算？", "n"], [1, "有，打算把这碗饭吃完。", "n"], [0, "我是问……", "a"], [1, "我也是在回答。", "h"]] },
+    { s: 1, n: 3, e: "🀄", t: "凑一桌", L: [[0, "来来来，凑一桌。", "n"], [1, "我手气不好，先说好。", "b"], [2, "这句话我听{1}说了三年了。", "h"], [1, "今年我说的是真的。", "a"]] },
+    { s: 1, n: 2, e: "🃏", t: "斗地主", L: [[0, "这把我叫地主！", "h"], [1, "你叫了我就压。", "a"], [0, "你是在压我，还是在压岁钱？", "s"]] },
+    { s: 1, n: 1, e: "😴", t: "饭后犯困", L: [[0, "就眯五分钟……", "z"], [0, "（醒来）怎么天都黑了一半？", "s"]] },
+    { s: 2, n: 2, e: "📺", t: "看春晚", L: [[0, "这个小品我去年好像看过。", "n"], [1, "你每年都这么说，每年还都笑。", "h"], [0, "因为笑点会自己长腿跑回来。", "h"]] },
+    { s: 2, n: 2, e: "🧨", t: "放鞭炮", L: [[0, "点火的人往后站！", "s"], [1, "我在后面，是你离得太近。", "n"], [0, "我只是想听得更清楚一点。", "b"]] },
+    { s: 2, n: 2, e: "🕯️", t: "守岁打瞌睡", L: [[0, "我们说好一起熬到零点的。", "a"], [1, "我现在是在闭目养神。", "z"], [0, "你的养神声音有点大。", "h"]] },
+    { s: 2, n: 3, e: "💰", t: "发压岁钱", L: [[0, "来，一人一个，不许当面拆。", "n"], [1, "我可以背对着你拆吗？", "b"], [2, "他拆的时候，我也想看。", "h"], [0, "都有，都有，今年大家都平安。", "h"]] },
+    { s: 2, n: 2, e: "🎆", t: "看烟花", L: [[0, "看，那朵是金色的。", "h"], [1, "你每一朵都说是金色的。", "n"], [0, "因为每一朵都值得被这样叫。", "b"]] },
+    { s: 2, n: 1, e: "🌙", t: "悄悄许愿", L: [[0, "新年的愿望，不说出来才灵。", "n"], [0, "但我可以悄悄说一句：愿大家都在。", "b"]] }
   ];
   var ENDS = [
     "这一天走了好几家，吃了好几顿，笑了好几回。新的一年，大家都要好好的。",
@@ -31,7 +31,10 @@
   ];
   var EMO = [[/红包|压岁/, "🧧"], [/饺|汤圆|元宵/, "🥟"], [/饭|宴|菜|吃|厨/, "🍲"], [/春联|对联|福字/, "📜"], [/牌|麻将|地主/, "🀄"], [/鞭炮|炮|爆竹/, "🧨"], [/烟花|焰火/, "🎆"], [/春晚|电视|小品/, "📺"], [/睡|瞌睡|困|守岁/, "😴"], [/婚|相亲/, "💍"], [/门/, "🚪"], [/拜年|串门/, "🙇"], [/愿/, "🌙"], [/灯/, "🏮"]];
   var STOP = /[，。！？!?,.…~、；：（）()“”"\s]/, POOL = [1, 1.122, 1.26, 1.5, 1.68, 2];
+  var MOODS = [["笑", "h"], ["惊", "s"], ["害羞", "b"], ["生气", "a"], ["困", "z"]];
+  var MJ = { h: "😄", s: "❗", b: "😳", a: "💢", z: "💤" };
   var menuRender = null;
+  function moodOf(x) { x = String(x || ""); for (var i = 0; i < MOODS.length; i++) if (x.indexOf(MOODS[i][0]) >= 0) return MOODS[i][1]; return "n"; }
 
   function emojiOf(t) { for (var i = 0; i < EMO.length; i++) if (EMO[i][0].test(t)) return EMO[i][1]; return "🏮"; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -68,7 +71,7 @@
         var tp = TPL[ti], actors = pickActors(tp.n), names = actors.map(function (c) { return c.name; });
         events.push({
           seg: sg, title: tp.t, e: tp.e, who: actors.map(function (c) { return c.id; }),
-          lines: tp.L.map(function (l) { return { w: actors[l[0] % actors.length].id, t: l[1].replace(/\{(\d)\}/g, function (m, d) { return names[(+d) % names.length]; }) }; })
+          lines: tp.L.map(function (l) { return { w: actors[l[0] % actors.length].id, t: l[1].replace(/\{(\d)\}/g, function (m, d) { return names[(+d) % names.length]; }), m: l[2] || "n" }; })
         });
       }
     });
@@ -81,8 +84,8 @@
     var n = 6 + Math.floor(Math.random() * 3);
     var usr = "请让上面这些角色在春节这一天互相串门，碰上各种小事。共 " + n + " 个事件，按时间分成上午、中午、晚上三段（seg 用 0、1、2，每段至少 2 个）。" +
       "事件可以是抢红包、被催婚、吃团圆饭、贴春联、包饺子、打牌、守岁打瞌睡、走错门、放鞭炮……也可以自己想，要有笑点或温情。" +
-      "每个事件 1 到 3 位角色参与（名字只能从上面选），每个事件 2 到 4 句台词，每句 30 字以内，口语化，不要旁白，不要提分数或系统。每位角色至少出场一次。" +
-      "再写一句 end：这一天的收尾总结，40 字以内。只输出 JSON：{\"events\":[{\"seg\":0,\"title\":\"事件名(6字内)\",\"who\":[\"名字\"],\"lines\":[{\"who\":\"名字\",\"text\":\"台词\"}]}],\"end\":\"\"}";
+      "每个事件 1 到 3 位角色参与（名字只能从上面选），每个事件 2 到 4 句台词，每句 30 字以内，口语化，不要旁白，不要提分数或系统。每句台词再给一个 mood（说这句话时的情绪，只能从 平常、笑、惊、害羞、生气、困 里选一个，要符合台词和角色性格，不要全写平常）。每位角色至少出场一次。" +
+      "再写一句 end：这一天的收尾总结，40 字以内。只输出 JSON：{\"events\":[{\"seg\":0,\"title\":\"事件名(6字内)\",\"who\":[\"名字\"],\"lines\":[{\"who\":\"名字\",\"text\":\"台词\",\"mood\":\"笑\"}]}],\"end\":\"\"}";
     var j = SF.parseJson(await SF.ai(sys, usr, 0.95));
     if (!j || !Array.isArray(j.events)) throw new Error("没有拿到事件，请再试一次");
     var events = [];
@@ -93,7 +96,7 @@
         var id = idByName(cast, l && l.who), t = clean(l && l.text, 40);
         if (!id || !t) return;
         if (who.indexOf(id) < 0) { if (who.length >= 3) return; who.push(id); }
-        lines.push({ w: id, t: t });
+        lines.push({ w: id, t: t, m: moodOf(l && l.mood) });
       });
       lines = lines.slice(0, 5);
       var title = clean(ev && ev.title, 8);
@@ -156,36 +159,57 @@
     };
   }
 
-  // ---------- 演出：头像 + 对话气泡 ----------
+  // ---------- 演出：头像贴着台词，红幕换场，每句台词带情绪 ----------
+  var SKY = ["linear-gradient(180deg,#d1d8dd 0%,#e4e0d9 46%,#ecd8c4 100%)", "linear-gradient(180deg,#bfe0f2 0%,#e8f1f0 50%,#f6e7c8 100%)", "linear-gradient(180deg,#10283a 0%,#5d2130 55%,#a8392c 100%)"];
+  var THEME = ["morning", "noon", "night"];
+
   async function play(it, onEnd) {
     if (!SF.appRoot || SF._visitP) return;
     var cs = []; try { cs = await SF.chars(); } catch (x) {}
     var av = {}; cs.forEach(function (c) { av[c.id] = c.avatar || ""; });
     if (!SF.appRoot || SF._visitP) return;
-    var steps = [];
-    it.events.forEach(function (ev, ei) { ev.lines.forEach(function (l) { steps.push({ k: "line", ei: ei, w: l.w, t: l.t }); }); });
+    var steps = [], castIds = it.cast.map(function (c) { return c.id; });
+    it.events.forEach(function (ev, ei) { ev.lines.forEach(function (l) { steps.push({ k: "line", ei: ei, w: l.w, t: l.t, m: l.m || "n" }); }); });
     steps.push({ k: "end" });
-    var V = SF.h("div", "sfvp " + SF.themeCls());
+    var V = SF.h("div", "sfvp cl " + SF.themeFor(THEME[0]));
     V.style.zIndex = SF.zTop(); SF._visitP = V;
-    V.innerHTML = '<div class="sfvp-top"><button class="sfvp-x" type="button">✕</button><span class="sfvp-seg"></span><span class="sfvp-pg"></span></div>' +
-      '<div class="sfvp-ev"><em></em><b></b></div><div class="sfvp-stage"></div>' +
-      '<div class="sfvp-bub"><small></small><p></p><i></i></div><div class="sfvp-ban"></div>';
+    V.innerHTML = SKY.map(function (g, i) { return '<i class="sfvp-sk" data-s="' + i + '" style="background:' + g + '"></i>'; }).join("") + '<i class="sfvp-sun"></i>' +
+      '<div class="sfvp-top"><button class="sfvp-x" type="button">✕</button><span class="sfvp-seg"></span><span class="sfvp-evt"><em></em><b></b></span><span class="sfvp-pg"></span></div>' +
+      '<div class="sfvp-mid"></div><div class="sfvp-stage"></div>' +
+      '<div class="sfvp-bub"><small></small><p></p><i></i></div><div class="sfvp-ban"></div>' +
+      '<div class="sfvp-cl"></div><div class="sfvp-cr"></div><div class="sfvp-ct"><em></em><b></b></div>';
     SF.appRoot.appendChild(V);
     function $(s) { return V.querySelector(s); }
-    var si = -1, typeT = 0, typing = false, full = "", curEv = -1, curSeg = -1, closed = false;
+    var si = -1, typeT = 0, typing = false, full = "", curEv = -2, curSeg = -1, closed = false, tr = null;
 
     function avatarHtml(id, anim) {
       var nm = nameOf(it, id), im = av[id] ? '<img src="' + SF.esc(av[id]) + '" alt="" draggable="false">' : SF.esc(nm.slice(0, 1));
-      return '<div class="sfvp-a' + (anim ? " in2" : "") + '" data-id="' + SF.esc(id) + '"><div class="im">' + im + "</div><small>" + SF.esc(nm) + "</small></div>";
+      return '<div class="sfvp-a' + (anim ? " in2" : "") + '" data-id="' + SF.esc(id) + '"><div class="bx"><div class="im">' + im + '</div><span class="fx"></span></div><small>' + SF.esc(nm) + "</small></div>";
     }
-    function stage(ids) { $(".sfvp-stage").innerHTML = ids.map(function (id) { return avatarHtml(id, true); }).join(""); }
+    function stage(ids) {
+      var st = $(".sfvp-stage"); st.classList.toggle("many", ids.length > 3);
+      st.innerHTML = ids.map(function (id) { return avatarHtml(id, true); }).join("");
+    }
+    function avatarOf(id) { var l = V.querySelectorAll(".sfvp-a"); for (var i = 0; i < l.length; i++) if (l[i].dataset.id === id) return l[i]; return null; }
     function mark(speaker) {
       [].forEach.call(V.querySelectorAll(".sfvp-a"), function (d) {
         d.classList.toggle("on", !!speaker && d.dataset.id === speaker);
         d.classList.toggle("off", !!speaker && d.dataset.id !== speaker);
       });
     }
+    // 情绪动作：抖、跳、缩、震、点头，头顶飘一个小表情
+    function mood(id, m) {
+      var a = avatarOf(id); if (!a) return;
+      var bx = a.querySelector(".bx"), fx = a.querySelector(".fx");
+      bx.className = "bx"; void bx.offsetWidth; bx.className = "bx m-" + (m || "n");
+      fx.classList.remove("go"); fx.textContent = MJ[m] || ""; void fx.offsetWidth; if (MJ[m]) fx.classList.add("go");
+    }
     function banner(txt) { var b = $(".sfvp-ban"); b.textContent = txt; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); }
+    function sunRun(seg) { var s = $(".sfvp-sun"); s.className = "sfvp-sun " + (seg === 2 ? "moon" : "sun"); void s.offsetWidth; s.classList.add("go"); }
+    function setSky(seg) {
+      [].forEach.call(V.querySelectorAll(".sfvp-sk"), function (e, i) { e.classList.toggle("on", i === seg); });
+      V.classList.remove("sft-morning", "sft-noon", "sft-night"); V.classList.add(SF.themeFor(THEME[seg]));
+    }
     function type(text, id) {
       clearTimeout(typeT); full = text;
       var p = $(".sfvp-bub p"), i = 0, base = 260 + hash(id) % 220;
@@ -198,30 +222,51 @@
         if (i < text.length) typeT = setTimeout(tick, 40); else typing = false;
       })();
     }
-    function go(n) {
-      clearTimeout(typeT); si = n;
-      var s = steps[si], ev;
+    function beginLine(n) {
+      var s = steps[n];
       if (s.k === "end") {
-        $(".sfvp-seg").textContent = "尾声"; $(".sfvp-pg").textContent = "";
-        $(".sfvp-ev em").textContent = "🏮"; $(".sfvp-ev b").textContent = it.title;
-        stage(it.cast.map(function (c) { return c.id; })); mark(null);
-        $(".sfvp-bub small").textContent = "尾声"; $(".sfvp-bub i").textContent = "点一下结束";
-        type(it.end, "host");
-        return;
+        mark(null); $(".sfvp-bub small").textContent = "尾声"; $(".sfvp-bub i").textContent = "点一下结束"; type(it.end, "host");
+      } else {
+        mark(s.w); mood(s.w, s.m);
+        $(".sfvp-bub small").textContent = nameOf(it, s.w); $(".sfvp-bub i").textContent = "点一下继续"; type(s.t, s.w);
       }
-      if (s.ei !== curEv) {
-        curEv = s.ei; ev = it.events[curEv];
-        if (ev.seg !== curSeg) { curSeg = ev.seg; $(".sfvp-seg").textContent = SEGS[curSeg]; banner(SEGS[curSeg]); }
-        $(".sfvp-pg").textContent = (curEv + 1) + " / " + it.events.length;
-        $(".sfvp-ev em").textContent = ev.e; $(".sfvp-ev b").textContent = ev.title;
-        stage(ev.who);
+    }
+    // 换场：红幕合拢 → 幕后换内容（换时段时天色渐变）→ 红幕拉开 → 台词开始
+    function transit(meta, n) {
+      var first = curEv === -2, segCh = !meta.end && meta.seg !== curSeg, swapped = false, opened = false, begun = false, tms = [];
+      if (segCh) curSeg = meta.seg;
+      $(".sfvp-ct em").textContent = meta.e; $(".sfvp-ct b").textContent = meta.title;
+      if (!first) V.classList.add("cl");
+      function swap() {
+        if (swapped || closed) return; swapped = true;
+        if (segCh) setSky(meta.seg);
+        $(".sfvp-seg").textContent = meta.label; $(".sfvp-pg").textContent = meta.pg;
+        $(".sfvp-evt em").textContent = meta.e; $(".sfvp-evt b").textContent = meta.title;
+        $(".sfvp-stage").innerHTML = ""; $(".sfvp-bub small").textContent = ""; $(".sfvp-bub p").textContent = ""; $(".sfvp-bub i").textContent = "";
       }
-      mark(s.w);
-      $(".sfvp-bub small").textContent = nameOf(it, s.w); $(".sfvp-bub i").textContent = "点一下继续";
-      type(s.t, s.w);
+      function open() {
+        if (opened || closed) return; opened = true;
+        V.classList.remove("cl"); stage(meta.who);
+        if (segCh) { banner(meta.label); sunRun(meta.seg); }
+        tms.push(setTimeout(begin, 220));
+      }
+      function begin() {
+        if (begun || closed) return; begun = true; tr = null; beginLine(n);
+      }
+      tr = { finish: function () { tms.forEach(clearTimeout); tms = []; swap(); open(); tms.forEach(clearTimeout); tms = []; begin(); }, kill: function () { tms.forEach(clearTimeout); tms = []; } };
+      tms.push(setTimeout(swap, first ? 0 : 380));
+      tms.push(setTimeout(open, first ? 600 : 380 + (segCh ? 750 : 450)));
+    }
+    function go(n) {
+      clearTimeout(typeT); typing = false; si = n;
+      var s = steps[n], key, meta;
+      if (s.k === "end") meta = { end: true, seg: curSeg, e: "🏮", title: it.title, who: castIds, pg: "", label: "尾声" }, key = -1;
+      else { key = s.ei; var ev = it.events[key]; meta = { seg: ev.seg, e: ev.e, title: ev.title, who: ev.who, pg: (key + 1) + " / " + it.events.length, label: SEGS[ev.seg] }; }
+      if (key !== curEv) { curEv = key; transit(meta, n); }
+      else beginLine(n);
     }
     function close(done) {
-      if (closed) return; closed = true; clearTimeout(typeT);
+      if (closed) return; closed = true; clearTimeout(typeT); if (tr) tr.kill();
       if (SF._visitP === V) SF._visitP = null;
       V.style.transition = "opacity .3s"; V.style.opacity = 0;
       setTimeout(function () { V.remove(); }, 320);
@@ -230,6 +275,7 @@
     V.addEventListener("click", function (e) {
       if (e.target.closest(".sfvp-x")) { close(false); return; }
       SF.audio.unlock();
+      if (tr) { tr.finish(); return; }
       if (typing) { clearTimeout(typeT); $(".sfvp-bub p").textContent = full; typing = false; }
       else if (si < steps.length - 1) go(si + 1);
       else close(true);
@@ -321,33 +367,64 @@
 .sfvt-e p{margin:4px 0 0;font-size:13.5px;line-height:1.7;color:var(--tx)}
 .sfvt-e p i{font-style:normal;margin-right:8px;font-size:12.5px;color:var(--ctx)}
 .sfvt-end{margin:18px 4px 0;text-align:center;font-size:13.5px;line-height:1.8;color:var(--ctx)}
-.sfvp{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--panel);color:var(--tx);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;transition:opacity .35s;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.sfvp{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:#10283a;color:var(--tx);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;overflow:hidden;transition:opacity .35s;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .sfvp.in{opacity:1}.sfvp *{box-sizing:border-box}
-.sfvp-top{display:flex;align-items:center;gap:12px;padding:10px 16px 0}
-.sfvp-x{flex:0 0 36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:14px}
-.sfvp-seg{flex:1;font-size:11px;letter-spacing:.4em;color:var(--k)}
-.sfvp-pg{font-size:12px;letter-spacing:.15em;color:var(--k);font-variant-numeric:tabular-nums}
-.sfvp-ev{margin-top:6vh;text-align:center}
-.sfvp-ev em{display:block;min-height:40px;font-style:normal;font-size:34px;line-height:40px}
-.sfvp-ev b{display:block;margin-top:8px;font:300 24px/1.3 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--big)}
-.sfvp-stage{flex:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px;padding:0 16px}
+.sfvp-sk{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .9s}.sfvp-sk.on{opacity:1}
+.sfvp-sun{position:absolute;z-index:0;width:58px;height:58px;margin-left:-29px;border-radius:50%;opacity:0;pointer-events:none}
+.sfvp-sun.sun{background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd98a);box-shadow:0 0 28px rgba(255,220,140,.85)}
+.sfvp-sun.moon{background:radial-gradient(circle at 35% 30%,#fff,#d9dcf2);box-shadow:inset -12px -4px 0 0 rgba(120,130,175,.4),0 0 24px rgba(200,210,255,.7)}
+.sfvp-sun.go{animation:sfvpSun 4.8s ease-in-out forwards}
+@keyframes sfvpSun{0%{left:-10%;top:30%;opacity:0}12%{opacity:1}50%{left:50%;top:11%}88%{opacity:1}100%{left:110%;top:30%;opacity:0}}
+.sfvp-top{position:relative;display:flex;align-items:center;gap:10px;padding:10px 16px 0}
+.sfvp-x{position:relative;z-index:8;flex:0 0 36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:14px}
+.sfvp-seg{flex:0 0 auto;font-size:11px;letter-spacing:.3em;color:var(--k)}
+.sfvp-evt{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--big);white-space:nowrap;overflow:hidden}
+.sfvp-evt em{font-style:normal;font-size:16px}
+.sfvp-evt b{font-weight:500;letter-spacing:.12em;overflow:hidden;text-overflow:ellipsis}
+.sfvp-pg{flex:0 0 auto;font-size:12px;letter-spacing:.12em;color:var(--k);font-variant-numeric:tabular-nums}
+.sfvp-mid{flex:1}
+.sfvp-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:22px;min-height:132px;margin-bottom:14px;padding:0 16px}
 .sfvp-a{display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .3s,transform .3s}
 .sfvp-a.in2{animation:sfvpUp .45s cubic-bezier(.22,1,.36,1) both}
-.sfvp-a .im{width:76px;height:76px;border-radius:50%;overflow:hidden;border:1.5px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:30px;line-height:73px;text-align:center;transition:box-shadow .3s}
+.sfvp-a .bx{position:relative}
+.sfvp-a .im{width:92px;height:92px;border-radius:50%;overflow:hidden;border:1.5px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:36px;line-height:89px;text-align:center;transition:box-shadow .3s}
 .sfvp-a .im img{width:100%;height:100%;object-fit:cover;display:block}
 .sfvp-a small{font-size:12px;color:var(--ctx)}
 .sfvp-a.off{opacity:.45}
 .sfvp-a.on{transform:translateY(-6px) scale(1.06)}
-.sfvp-a.on .im{box-shadow:0 0 16px var(--glow)}
+.sfvp-a.on .im{box-shadow:0 0 18px var(--glow)}
+.sfvp-stage.many{gap:14px}.sfvp-stage.many .im{width:60px;height:60px;font-size:24px;line-height:57px}
+.sfvp-a .fx{position:absolute;left:50%;top:-12px;font-size:24px;line-height:1;opacity:0;transform:translateX(-50%);pointer-events:none}
+.sfvp-a .fx.go{animation:sfvpFx 1.2s ease-out forwards}
+.bx.m-n{animation:sfvpN .4s ease-out}
+.bx.m-h{animation:sfvpH .6s ease-in-out}
+.bx.m-s{animation:sfvpS .55s ease-out}
+.bx.m-b{animation:sfvpB .8s ease-out forwards}
+.bx.m-a{animation:sfvpA .5s linear}
+.bx.m-z{animation:sfvpZ 1.8s ease-in-out}
+@keyframes sfvpN{0%,100%{transform:translateY(0)}35%{transform:translateY(-7px)}70%{transform:translateY(0)}}
+@keyframes sfvpH{0%,100%{transform:translate(0,0)}15%{transform:translate(-3px,-2px)}30%{transform:translate(3px,0)}45%{transform:translate(-3px,-2px)}60%{transform:translate(3px,0)}75%{transform:translate(-2px,-1px)}}
+@keyframes sfvpS{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-13px) scale(.92)}60%{transform:translateY(0) scale(1.05)}100%{transform:translateY(0) scale(1)}}
+@keyframes sfvpB{0%{transform:scale(1) rotate(0)}40%{transform:scale(.88) rotate(-7deg)}100%{transform:scale(.94) rotate(-4deg)}}
+@keyframes sfvpA{0%,100%{transform:translateX(0)}10%{transform:translateX(-4px)}20%{transform:translateX(4px)}30%{transform:translateX(-4px)}40%{transform:translateX(4px)}50%{transform:translateX(-3px)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@keyframes sfvpZ{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(7deg) translateY(5px)}60%{transform:rotate(7deg) translateY(5px)}85%{transform:rotate(-2deg) translateY(1px)}}
+@keyframes sfvpFx{0%{opacity:0;transform:translate(-50%,6px)}20%{opacity:1}80%{opacity:1;transform:translate(-50%,-16px)}100%{opacity:0;transform:translate(-50%,-22px)}}
 .sfvp-bub{position:relative;min-height:112px;margin:0 18px calc(24px + env(safe-area-inset-bottom));padding:14px 18px 24px;border-radius:16px;background:var(--card);border:1px solid var(--hair)}
-.sfvp-bub small{display:block;font-size:12px;letter-spacing:.2em;color:var(--k)}
+.sfvp-bub small{display:block;min-height:15px;font-size:12px;letter-spacing:.2em;color:var(--k)}
 .sfvp-bub p{margin:6px 0 0;font-size:16px;line-height:1.7;color:var(--tx)}
 .sfvp-bub i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:11px;color:var(--k)}
-.sfvp-ban{position:absolute;left:0;right:0;top:32%;padding-left:.5em;text-align:center;font:600 30px/1.2 "Songti SC","STSong",serif;letter-spacing:.5em;color:var(--big);opacity:0;pointer-events:none}
+.sfvp-ban{position:absolute;left:0;right:0;top:30%;z-index:3;padding-left:.5em;text-align:center;font:600 30px/1.2 "Songti SC","STSong",serif;letter-spacing:.5em;color:var(--big);opacity:0;pointer-events:none}
 .sfvp-ban.on{animation:sfvpBan 1.8s ease-out}
+.sfvp-cl,.sfvp-cr{position:absolute;top:0;bottom:0;z-index:6;width:50.5%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 10px,rgba(255,200,170,.06) 10px 18px,rgba(0,0,0,.08) 18px 28px),linear-gradient(180deg,#8f1c27,#6a0f19);box-shadow:0 0 26px rgba(0,0,0,.45);transition:transform .38s cubic-bezier(.5,0,.3,1);pointer-events:none}
+.sfvp-cl{left:0;transform:translateX(-102%)}.sfvp-cr{right:0;transform:translateX(102%)}
+.sfvp.cl .sfvp-cl,.sfvp.cl .sfvp-cr{transform:none}
+.sfvp-ct{position:absolute;left:0;right:0;top:44%;z-index:7;text-align:center;opacity:0;transition:opacity .15s;pointer-events:none}
+.sfvp.cl .sfvp-ct{opacity:1;transition:opacity .25s .25s}
+.sfvp-ct em{display:block;font-style:normal;font-size:40px;line-height:1.2}
+.sfvp-ct b{display:block;margin-top:8px;font:400 22px/1.3 "PingFang SC",sans-serif;letter-spacing:.25em;color:#ffe9c8}
 @keyframes sfvpBan{0%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.02)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
 @keyframes sfvpUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sfvp-a.in2,.sfvp-ban.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.sfvp-a.in2,.sfvp-ban.on,.sfvp-sun.go,.bx,.sfvp-a .fx.go{animation:none!important}.sfvp-cl,.sfvp-cr,.sfvp-sk{transition:none}}
 `);
   SF.cssChat.push([
     ".sfc-vd{width:236px;max-width:100%;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f08a6e,#e25a44);color:#fff;box-shadow:0 6px 18px rgba(214,80,60,.28);font-family:-apple-system,'PingFang SC',sans-serif}",
