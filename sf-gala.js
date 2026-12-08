@@ -1209,10 +1209,18 @@
   }
 
   // ---------- 入口：排节目 / 我的春晚 ----------
+  // ---------- 后台生成：退出页面也继续写，写好弹提示 + 首页红点 ----------
+  var GJ = null, GUI = null; // GJ: 正在跑的任务 {kind}；GUI: 当前打开的春晚页 {L, onOutline, onShow}
+  function gbadge() {
+    var r = SF.appRoot; if (!r) return;
+    var b = r.querySelector('.sf-spot[data-id="stage"]'); if (b) b.classList.toggle("ready", !!SF.ls.get("gala_ready", 0));
+  }
+
   SF.gala = {
     play: play,
+    refreshBadge: gbadge,
     open: async function () {
-      var L = SF.layer(SF.appRoot, "自制春晚", { full: true, k: "GALA", key: "gala" });
+      var L = SF.layer(SF.appRoot, "自制春晚", { full: true, k: "GALA", key: "gala", onClose: function () { if (GUI && GUI.L === L) GUI = null; } });
       ensureThree().catch(function () { /* 失败就用 2D 备用画面 */ });
       if (!L) return;
       var view = "home", busy = false, chars = [], shows = [], st = { sel: [], n: 5, mode: "preset", pitch: [], pitchText: "", addText: "" }, draft = null;
@@ -1239,17 +1247,18 @@
           h += '<p class="tip" style="margin-top:8px">' + (st.mode === "ai" ? "AI 编排：先出大纲 1 次，你确认后再写台词、特效和角色反应 1 次，共 2 次。" : "预设：用现成的节目和台词，不调 AI。") + "</p>";
           h += '<h4>我想看的节目（可选，最多 3 个）</h4><div class="sfrow"><input type="text" class="sfg-pi" maxlength="10" placeholder="比如：猜拳大赛" value="' + SF.esc(st.pitchText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addpitch" type="button">添加</button></div>';
           if (st.pitch.length) h += '<div style="margin-top:10px">' + st.pitch.map(function (p, k) { return '<span class="sfchip on" data-x="' + k + '">《' + SF.esc(p) + "》 ✕</span>"; }).join("") + "</div>";
-          h += '<button class="sfb block" style="margin-top:18px" data-a="gen" type="button">生成节目单</button><div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="home">返回</span></div>';
+          h += (GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="gen" type="button">生成节目单</button>') + '<div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="home">返回</span></div>';
         } else if (view === "outline" && draft) {
           h += '<h4>晚会标题</h4><input type="text" class="sfg-ti" maxlength="10" value="' + SF.esc(draft.title) + '">';
           h += "<h4>节目单 · " + draft.programs.length + " 个</h4>" + (draft.programs.length ? '<div class="sf-card">' + draft.programs.map(function (p, k) {
             return '<div class="sfg-pc"><div class="sfg-pn"><b>' + (k + 1) + '</b></div><div class="sfg-pb"><strong>《' + SF.esc(p.name) + "》</strong><em>" + SF.esc(p.kind) + " · " + SF.esc(castNames(p)) + "</em>" + (p.blurb ? "<p>" + SF.esc(p.blurb) + "</p>" : "") + '</div><div class="sfg-pa"><span data-u="' + k + '">↑</span><span data-d="' + k + '">↓</span><span data-r="' + k + '">删</span></div></div>';
           }).join("") + "</div>" : '<p class="tip">节目单是空的，加一个吧。</p>');
           h += '<h4>再加一个我想看的</h4><div class="sfrow"><input type="text" class="sfg-ai" maxlength="10" placeholder="节目名" value="' + SF.esc(st.addText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addprog" type="button">加入</button></div>';
-          h += '<button class="sfb block" style="margin-top:18px" data-a="make" type="button">' + (st.mode === "ai" ? "确认，生成台词（AI 1 次）" : "确认，进场看春晚") + '</button>';
+          h += GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="make" type="button">' + (st.mode === "ai" ? "确认，生成台词（AI 1 次）" : "确认，进场看春晚") + '</button>';
           h += '<div class="sfrow" style="justify-content:center;gap:22px;margin-top:10px"><span class="sf-lnk" data-a="regen">重新排' + (st.mode === "ai" ? "（AI 1 次）" : "") + '</span><span class="sf-lnk" data-a="setup">返回设置</span></div>';
         }
-        L.body.innerHTML = h; SF.fadeRows(L.body);
+        var jobLine = GJ ? '<p class="tip">' + (GJ.kind === "outline" ? "AI 正在后台排节目单…" : "AI 正在后台写台词…") + "可以先去玩别的，写好会提醒你。</p>" : "";
+        L.body.innerHTML = jobLine + h; SF.fadeRows(L.body);
         var a = L.body.querySelector(".sfg-pi"); if (a) a.oninput = function () { st.pitchText = a.value; };
         var b = L.body.querySelector(".sfg-ai"); if (b) b.oninput = function () { st.addText = b.value; };
         var c = L.body.querySelector(".sfg-ti"); if (c) c.oninput = function () { if (draft) draft.title = c.value; };
@@ -1263,9 +1272,17 @@
         if (st.mode === "ai") {
           if (busy) return;
           if (!(await SF.confirm("调用 AI", "让 AI 排节目大纲，会消耗 1 次 AI。之后你确认了才会写台词。继续吗？"))) return;
-          busy = true; var btn = L.body.querySelector('[data-a="gen"],[data-a="regen"]'); if (btn) btn.textContent = "排节目中…";
-          try { draft = await aiOutline(roster, st); } catch (e) { SF.toast("失败：" + (e.message || e)); busy = false; render(); return; }
-          busy = false;
+          if (GJ) { SF.toast("春晚正在后台写，请稍等"); return; }
+          GJ = { kind: "outline" }; render();
+          var snap = { mode: st.mode, n: st.n, pitch: st.pitch.slice(), sel: st.sel.slice() };
+          aiOutline(roster, st).then(async function (d) {
+            GJ = null; await SF.st.set("gala_draft", { draft: d, st: snap });
+            if (GUI && GUI.L.alive) GUI.onOutline(d);
+            else { SF.toast("春晚节目单排好了，进去确认一下"); SF.ls.set("gala_ready", 1); gbadge(); }
+          }).catch(function (e) {
+            GJ = null; SF.toast("春晚排节目失败：" + (e.message || e)); if (GUI && GUI.L.alive) render();
+          });
+          return;
         } else draft = presetOutline(roster, st);
         view = "outline"; render();
       }
@@ -1275,11 +1292,21 @@
         var roster = pickedRoster(), show;
         if (st.mode === "ai") {
           if (!(await SF.confirm("调用 AI", "让 AI 把 " + draft.programs.length + " 个节目的台词、特效、弹幕和角色反应一次写好，会消耗 1 次 AI。继续吗？"))) return;
-          busy = true; var btn = L.body.querySelector('[data-a="make"]'); if (btn) { btn.disabled = true; btn.textContent = "写台词中…"; }
-          try { show = await aiScript(roster, draft); } catch (e) { SF.toast("失败：" + (e.message || e)); busy = false; render(); return; }
-          busy = false;
+          if (GJ) { SF.toast("春晚正在后台写，请稍等"); return; }
+          GJ = { kind: "script" }; render(); SF.audio.unlock();
+          var dd = draft;
+          aiScript(roster, dd).then(async function (sh) {
+            GJ = null;
+            var arr = (await SF.st.get("gala_shows", [])) || []; arr.unshift(sh); arr = arr.slice(0, 6);
+            await SF.st.set("gala_shows", arr); await SF.st.del("gala_draft");
+            if (GUI && GUI.L.alive) GUI.onShow(sh, arr);
+            else { SF.toast("春晚台词写好了，进去看吧"); SF.ls.set("gala_ready", 1); gbadge(); }
+          }).catch(function (e) {
+            GJ = null; SF.toast("春晚写台词失败：" + (e.message || e)); if (GUI && GUI.L.alive) render();
+          });
+          return;
         } else show = presetScript(roster, draft);
-        shows.unshift(show); shows = shows.slice(0, 6); await SF.st.set("gala_shows", shows);
+        shows.unshift(show); shows = shows.slice(0, 6); await SF.st.set("gala_shows", shows); await SF.st.del("gala_draft");
         view = "home"; draft = null; render();
         play(show, 0);
       }
@@ -1328,9 +1355,25 @@
 
       chars = await SF.chars();
       shows = (await SF.st.get("gala_shows", [])) || [];
+      GUI = {
+        L: L,
+        onOutline: function (d) { draft = d; view = "outline"; render(); },
+        onShow: function (sh, arr) { shows = arr; draft = null; view = "home"; render(); SF.audio.unlock(); play(sh, 0); }
+      };
       var cfg = await SF.st.get("gala_cfg", null);
       if (cfg) { st.n = cfg.n || 5; st.mode = cfg.mode || "preset"; st.sel = (cfg.sel || []).filter(function (id) { return chars.some(function (c) { return c.id === id; }); }); }
       if (!st.sel.length) st.sel = chars.slice(0, 3).map(function (c) { return c.id; });
+      var sd = await SF.st.get("gala_draft", null);
+      if (sd && sd.draft && Array.isArray(sd.draft.programs)) {
+        draft = sd.draft;
+        if (sd.st) {
+          st.mode = sd.st.mode || st.mode; st.n = sd.st.n || st.n; st.pitch = sd.st.pitch || [];
+          var ss = (sd.st.sel || []).filter(function (id) { return chars.some(function (c) { return c.id === id; }); });
+          if (ss.length) st.sel = ss;
+        }
+        view = "outline";
+      }
+      SF.ls.del("gala_ready"); gbadge();
       render();
     }
   };

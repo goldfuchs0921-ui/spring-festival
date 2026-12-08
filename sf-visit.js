@@ -33,7 +33,11 @@
   var STOP = /[，。！？!?,.…~、；：（）()“”"\s]/, POOL = [1, 1.122, 1.26, 1.5, 1.68, 2];
   var MOODS = [["笑", "h"], ["惊", "s"], ["害羞", "b"], ["生气", "a"], ["困", "z"]];
   var MJ = { h: "😄", s: "❗", b: "😳", a: "💢", z: "💤" };
-  var menuRender = null;
+  var menuRender = null, job = null; // job: 后台正在写的任务
+  function vbadge() {
+    var r = SF.appRoot; if (!r) return;
+    var b = r.querySelector('.sf-spot[data-id="home"]'); if (b) b.classList.toggle("ready", !!SF.ls.get("visit_ready", 0));
+  }
   function moodOf(x) { x = String(x || ""); for (var i = 0; i < MOODS.length; i++) if (x.indexOf(MOODS[i][0]) >= 0) return MOODS[i][1]; return "n"; }
 
   function emojiOf(t) { for (var i = 0; i < EMO.length; i++) if (EMO[i][0].test(t)) return EMO[i][1]; return "🏮"; }
@@ -176,7 +180,7 @@
     V.innerHTML = SKY.map(function (g, i) { return '<i class="sfvp-sk" data-s="' + i + '" style="background:' + g + '"></i>'; }).join("") + '<i class="sfvp-sun"></i>' +
       '<div class="sfvp-top"><button class="sfvp-x" type="button">✕</button><span class="sfvp-seg"></span><span class="sfvp-evt"><em></em><b></b></span><span class="sfvp-pg"></span></div>' +
       '<div class="sfvp-mid"></div><div class="sfvp-stage"></div>' +
-      '<div class="sfvp-bub"><small></small><p></p><i></i></div><div class="sfvp-ban"></div>' +
+      '<div class="sfvp-bub"><small></small><p></p><i></i></div><div class="sfvp-ft"></div><div class="sfvp-ban"></div>' +
       '<div class="sfvp-cl"></div><div class="sfvp-cr"></div><div class="sfvp-ct"><em></em><b></b></div>';
     SF.appRoot.appendChild(V);
     function $(s) { return V.querySelector(s); }
@@ -288,6 +292,7 @@
   async function open() {
     var L = SF.layer(SF.appRoot, "走亲戚", { full: true, k: "VISITING", key: "visit", onClose: function () { menuRender = null; } });
     if (!L) return L;
+    SF.ls.del("visit_ready"); vbadge();
     var chars = await SF.chars(), items = (await SF.st.get("visits", [])) || [], cfg = (await SF.st.get("visit_cfg", null)) || {}, busy = false;
     var st = { sel: (cfg.sel || []).filter(function (id) { return chars.some(function (c) { return c.id === id; }); }), mode: cfg.mode === "ai" ? "ai" : "preset" };
     if (!st.sel.length) st.sel = chars.slice(0, 3).map(function (c) { return c.id; });
@@ -300,7 +305,7 @@
         }).join("")) : '<p class="tip">没有读取到角色</p>') +
         '<h4>怎么写</h4><div class="sf-seg"><span data-m="preset" class="' + (st.mode === "preset" ? "on" : "") + '">预设（免费）</span><span data-m="ai" class="' + (st.mode === "ai" ? "on" : "") + '">AI 来写</span></div>' +
         '<p class="tip" style="margin-top:8px">' + (st.mode === "ai" ? "AI 一次写完整篇，开始前会确认，消耗 1 次 AI。" : "用现成的事件和台词，不调 AI。") + "</p>" +
-        '<button class="sfb block" style="margin-top:12px" data-a="go" type="button">出发走亲戚</button>' +
+        (job ? '<button class="sfb block" style="margin-top:12px" disabled type="button">AI 正在后台写日记…</button><p class="tip" style="margin-top:8px">可以先去玩别的，写好会提醒你。</p>' : '<button class="sfb block" style="margin-top:12px" data-a="go" type="button">出发走亲戚</button>') +
         "<h4>我的日记 · " + items.length + "</h4>" +
         (items.length ? '<div class="sf-card">' + items.map(function (it, k) {
           return '<div class="sfvt-r"><div class="m"><strong>' + SF.esc(it.title) + "</strong><em>" + fmtDate(it.t) + " · " + SF.esc(it.cast.map(function (c) { return c.name; }).join("、")) + " · " + it.events.length + " 个事件 · " + (it.mode === "ai" ? "AI" : "预设") + '</em></div><div class="a"><span data-v="' + k + '">回看</span><span data-del="' + k + '">删除</span></div></div>';
@@ -328,10 +333,19 @@
         var cast = picks.map(function (c) { return { id: c.id, name: SF.cname(c) }; }), story;
         if (st.mode === "ai") {
           if (!(await SF.confirm("调用 AI", "让 AI 一次写完这一天的 6 到 8 个事件和台词，会消耗 1 次 AI。继续吗？"))) return;
-          busy = true; a.disabled = true; a.textContent = "写日记中…";
-          try { story = await aiStory(picks, cast); }
-          catch (err) { SF.toast("失败：" + (err.message || err)); busy = false; render(); return; }
-          busy = false;
+          if (job) { SF.toast("正在后台写，请稍等"); return; }
+          job = { run: true }; render(); SF.audio.unlock();
+          aiStory(picks, cast).then(async function (sty) {
+            job = null;
+            var it2 = { id: Date.now(), t: Date.now(), mode: "ai", title: "春节群像日记", cast: cast, events: sty.events, end: sty.end };
+            var arr = (await SF.st.get("visits", [])) || []; arr.unshift(it2); arr = arr.slice(0, 10);
+            if (!(await SF.st.set("visits", arr))) SF.toast("保存失败，存储空间可能不足");
+            if (menuRender) { await menuRender(); play(it2, function () { showDiary(it2); }); }
+            else { SF.toast("走亲戚日记写好了，进去看看"); SF.ls.set("visit_ready", 1); vbadge(); }
+          }).catch(function (err) {
+            job = null; SF.toast("走亲戚写作失败：" + (err.message || err)); if (menuRender) menuRender();
+          });
+          return;
         } else story = presetStory(cast);
         var item = { id: Date.now(), t: Date.now(), mode: st.mode, title: "春节群像日记", cast: cast, events: story.events, end: story.end };
         items.unshift(item); items = items.slice(0, 10);
@@ -346,6 +360,7 @@
 
   SF.visit = {
     open: open,
+    refreshBadge: vbadge,
     mountCard: function (c, m, r) {
       SF.setRoche(r);
       var cd = m.cardData || {}, ts = Array.isArray(cd.titles) ? cd.titles.slice(0, 4).join(" · ") : "";
@@ -383,6 +398,7 @@
 .sfvp-evt b{font-weight:500;letter-spacing:.12em;overflow:hidden;text-overflow:ellipsis}
 .sfvp-pg{flex:0 0 auto;font-size:12px;letter-spacing:.12em;color:var(--k);font-variant-numeric:tabular-nums}
 .sfvp-mid{flex:1}
+.sfvp-ft{flex:0 0 24%}
 .sfvp-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:22px;min-height:132px;margin-bottom:14px;padding:0 16px}
 .sfvp-a{display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .3s,transform .3s}
 .sfvp-a.in2{animation:sfvpUp .45s cubic-bezier(.22,1,.36,1) both}
@@ -409,7 +425,7 @@
 @keyframes sfvpA{0%,100%{transform:translateX(0)}10%{transform:translateX(-4px)}20%{transform:translateX(4px)}30%{transform:translateX(-4px)}40%{transform:translateX(4px)}50%{transform:translateX(-3px)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 @keyframes sfvpZ{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(7deg) translateY(5px)}60%{transform:rotate(7deg) translateY(5px)}85%{transform:rotate(-2deg) translateY(1px)}}
 @keyframes sfvpFx{0%{opacity:0;transform:translate(-50%,6px)}20%{opacity:1}80%{opacity:1;transform:translate(-50%,-16px)}100%{opacity:0;transform:translate(-50%,-22px)}}
-.sfvp-bub{position:relative;min-height:112px;margin:0 18px calc(24px + env(safe-area-inset-bottom));padding:14px 18px 24px;border-radius:16px;background:var(--card);border:1px solid var(--hair)}
+.sfvp-bub{position:relative;min-height:112px;margin:0 18px;padding:14px 18px 24px;border-radius:16px;background:var(--card);border:1px solid var(--hair)}
 .sfvp-bub small{display:block;min-height:15px;font-size:12px;letter-spacing:.2em;color:var(--k)}
 .sfvp-bub p{margin:6px 0 0;font-size:16px;line-height:1.7;color:var(--tx)}
 .sfvp-bub i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:11px;color:var(--k)}

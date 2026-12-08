@@ -845,6 +845,7 @@
 
   // ---------- 菜单 ----------
   SF.nian = {
+    openSettings: function () { return openSettings(); },
     mountCard: function (c, m, r) {
       SF.setRoche(r);
       var cd = m.cardData || {};

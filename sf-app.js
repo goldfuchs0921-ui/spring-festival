@@ -13,7 +13,7 @@
     { id: "lantern", label: "灯谜", en: "RIDDLES", box: [55, 1360, 395, 1585], act: function () { return SF.rd.open(); } },
     { id: "home", label: "走亲戚", en: "VISITING", box: [75, 1585, 725, 2055], tag: [.5, .5], act: function () { return SF.visit.open(); } },
     { id: "gate", label: "集五福", en: "BLESSINGS", box: [575, 2035, 1090, 2495], tag: [.5, .38], act: function () { return SF.fortune.open(); } },
-    { id: "shed", label: "测试", en: "TEST", box: [105, 1915, 325, 2095], tag: [.5, .45], act: function () { return SF.test.open(); } }
+    { id: "shed", label: "设置", en: "SETTINGS", box: [105, 1915, 325, 2095], tag: [.5, .45], act: function () { return SF.settings.open(); } }
   ];
   var IMG = { morning: "morning.png", noon: "noon.png", dusk: "dusk.png", night: "night.png" };
   var S = {};
@@ -91,6 +91,8 @@
       }
       SF.fx.attach(root.querySelector(".sf-fx"));
       if (SF.memoir) SF.memoir.refreshBadge();
+      if (SF.visit) SF.visit.refreshBadge();
+      if (SF.gala) SF.gala.refreshBadge();
       layout();
       if (window.ResizeObserver) { S.ro = new ResizeObserver(layout); S.ro.observe(view); }
       loadScene(true);
