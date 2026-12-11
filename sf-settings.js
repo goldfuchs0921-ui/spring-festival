@@ -62,10 +62,10 @@
           '<div class="sfst-v"><span>背景音量</span><b data-l="bgm">' + pct(v.bgm) + '%</b></div><input type="range" class="sfst-rg" data-k="bgm" min="0" max="100" step="5" value="' + pct(v.bgm) + '">' +
           '<div class="sfst-v"><span>命中音量</span><b data-l="hit">' + pct(v.hit) + '%</b></div><input type="range" class="sfst-rg" data-k="hit" min="0" max="100" step="5" value="' + pct(v.hit) + '">' +
           '<div class="sfrow" style="gap:10px;margin-top:14px"><button class="sfb sm" data-a="prev" type="button">试听</button><button class="sfb sm ghost" data-a="vdef" type="button">恢复默认音量</button></div>' +
-          '<div class="sfst-r" style="margin-top:6px"><span>音频排查与节拍校准</span><span class="sf-lnk" data-a="cal">打开</span></div>' +
+          '<div class="sfst-r" data-a="cal" style="margin-top:6px"><span>音频排查与节拍校准</span><span class="sf-lnk">打开</span></div>' +
           "</div>" +
           '<h4>储存空间</h4><div class="sf-card sfst-use"><p class="tip" style="margin:0">计算中…</p></div>' +
-          '<h4>其他</h4><div class="sf-card"><div class="sfst-r"><span>测试面板</span><span class="sf-lnk" data-a="test">打开</span></div></div>' +
+          '<h4>其他</h4><div class="sf-card"><div class="sfst-r" data-a="test"><span>测试面板</span><span class="sf-lnk">打开</span></div></div>' +
           '<p class="tip" style="margin-top:22px;text-align:center">新春年味 v' + SF.VER + "</p>";
         usage().then(function (rows) {
           var box = L.alive && L.body.querySelector(".sfst-use"); if (!box) return;

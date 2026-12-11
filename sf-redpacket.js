@@ -22,9 +22,9 @@
     return clean(await SF.ai("你是" + SF.cname(char) + "。" + SF.persona(char),
       "现在是春节，请你用自己的口吻，写一句送给「" + me + "」的红包祝福，30字以内，口语化，只输出这句话。", 0.95)).slice(0, 80);
   }
-  async function genPool(char) {
+  async function genPool(char, ask) {
     var me = await SF.userName();
-    var a = SF.parseJson(await SF.ai("你是" + SF.cname(char) + "。" + SF.persona(char),
+    var a = SF.parseJson(await (ask || SF.ai)("你是" + SF.cname(char) + "。" + SF.persona(char),
       "春节到了，请你用自己的口吻，写12条不同的红包祝福，对象是「" + me + "」，每条30字以内，口语化，风格有变化。只输出 JSON 数组，例如：[\"祝福一\",\"祝福二\"]", 0.95));
     if (!Array.isArray(a)) throw new Error("没有解析到祝福列表，请重试");
     return a.map(clean).filter(Boolean).slice(0, 20);
@@ -122,6 +122,10 @@
   }
 
   SF.rp = {
+    addPool: async function (char, ask) {
+      var add = await genPool(char, ask), old = await getPool(char.id);
+      await SF.ls.set("rp_pool_" + char.id, old.concat(add).slice(-40));
+    },
     // ---------- 聊天里的红包卡片 ----------
     mountCard: function (c, m, r) {
       SF.setRoche(r);

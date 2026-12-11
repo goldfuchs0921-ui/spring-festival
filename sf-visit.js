@@ -83,14 +83,14 @@
   }
 
   // ---------- AI：一次写完 ----------
-  async function aiStory(chars, cast) {
+  async function aiStory(chars, cast, ask) {
     var sys = "你是春节群像日记的编剧，熟悉每位角色的性格，所有台词必须符合各自的人设。角色资料：\n" + chars.map(function (c) { return "- " + SF.cname(c) + "（" + SF.persona(c).slice(0, 180).replace(/\s+/g, " ") + "）"; }).join("\n");
     var n = 6 + Math.floor(Math.random() * 3);
     var usr = "请让上面这些角色在春节这一天互相串门，碰上各种小事。共 " + n + " 个事件，按时间分成上午、中午、晚上三段（seg 用 0、1、2，每段至少 2 个）。" +
       "事件可以是抢红包、被催婚、吃团圆饭、贴春联、包饺子、打牌、守岁打瞌睡、走错门、放鞭炮……也可以自己想，要有笑点或温情。" +
       "每个事件 1 到 3 位角色参与（名字只能从上面选），每个事件 2 到 4 句台词，每句 30 字以内，口语化，不要旁白，不要提分数或系统。每句台词再给一个 mood（说这句话时的情绪，只能从 平常、笑、惊、害羞、生气、困 里选一个，要符合台词和角色性格，不要全写平常）。每位角色至少出场一次。" +
       "再写一句 end：这一天的收尾总结，40 字以内。只输出 JSON：{\"events\":[{\"seg\":0,\"title\":\"事件名(6字内)\",\"who\":[\"名字\"],\"lines\":[{\"who\":\"名字\",\"text\":\"台词\",\"mood\":\"笑\"}]}],\"end\":\"\"}";
-    var j = SF.parseJson(await SF.ai(sys, usr, 0.95));
+    var j = SF.parseJson(await (ask || SF.ai)(sys, usr, 0.95));
     if (!j || !Array.isArray(j.events)) throw new Error("没有拿到事件，请再试一次");
     var events = [];
     j.events.slice(0, 10).forEach(function (ev) {
@@ -359,6 +359,7 @@
   }
 
   SF.visit = {
+    story: aiStory,
     open: open,
     refreshBadge: vbadge,
     mountCard: function (c, m, r) {

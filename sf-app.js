@@ -64,7 +64,7 @@
       root.innerHTML =
         '<div class="sf-view"><div class="sf-scene"><div class="sf-bg"></div></div></div>' +
         '<canvas class="sf-fx"></canvas>' +
-        '<div class="sf-top"><button class="sf-back" type="button" aria-label="返回">‹</button><div class="sf-cd"><small>距新春零点</small><b>--</b></div><button class="sf-snd" type="button" aria-label="音效"></button></div>';
+        '<div class="sf-top"><button class="sf-back" type="button" aria-label="返回">‹</button><div class="sf-cd"><small>距新春零点</small><b>--</b></div><button class="sf-all" type="button">梭哈</button></div>';
       container.replaceChildren(root);
       SF.appRoot = root;
       setTimeout(function () { SF.inbox.drain(); }, 700);
@@ -99,10 +99,8 @@
 
       root.addEventListener("pointerdown", function () { SF.audio.unlock(); });
       root.querySelector(".sf-back").onclick = function () { try { roche.ui.closeApp(); } catch (e) {} };
-      var snd = root.querySelector(".sf-snd");
-      function paintSnd() { var on = SF.sfx && SF.sfx.enabled(); snd.textContent = on ? "♪" : "静"; snd.classList.toggle("off", !on); }
-      snd.onclick = function () { SF.sfx.set(!SF.sfx.enabled()); paintSnd(); SF.sfx.tap(); };
-      paintSnd();
+      root.querySelector(".sf-all").onclick = function () { if (root._sfl > 0) return; SF.audio.unlock(); SF.allin.open(); };
+      if (SF.allin) SF.allin.refreshBadge();
 
       scene.addEventListener("click", function (e) {
         var b = e.target.closest(".sf-spot");
@@ -184,8 +182,8 @@
 @media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk,.sf-star{animation:none}.sf-view{transition:none}}
 .sf-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .sf-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
-.sf-back,.sf-snd{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sf-back{font-size:24px;padding-bottom:3px}.sf-snd{font-size:16px}.sf-snd.off{opacity:.55;font-size:13px}
+.sf-back,.sf-all{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sf-back{font-size:24px;padding-bottom:3px}.sf-all{position:relative;font-size:12px;font-weight:600}.sf-all.ready::after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:#ff3b3b}
 .sf-cd{padding:5px 16px 6px;border-radius:14px;text-align:center;background:rgba(36,10,20,.5);border:1px solid rgba(255,215,122,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sf-cd small{display:block;font-size:10.5px;color:rgba(255,243,220,.7)}
 .sf-cd b{font:700 17px/1.3 "PingFang SC",sans-serif;color:#ffd77a;letter-spacing:.06em;font-variant-numeric:tabular-nums}

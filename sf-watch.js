@@ -40,14 +40,14 @@
   }
 
   // 为一个角色合成并保存零点语音
-  async function prepare(char, mode) {
+  async function prepare(char, mode, ask) {
     var lang = (char.tts && char.tts.language) || "Chinese", zh = SF.isZh(lang), text = "", tr = "";
     if (mode === "ai") {
       var me = await SF.userName();
       var q = zh
         ? "现在是除夕零点，请你用自己的口吻，对「" + me + "」说一段新年祝福，口语化，2到3句，总共不超过70字。只输出 JSON：{\"speech\":\"祝福正文\"}"
         : "现在是除夕零点，请你用自己的口吻，对「" + me + "」说一段新年祝福。用" + lang + "写 speech（口语化，2到3句），并在 zh 里给出中文翻译。只输出 JSON：{\"speech\":\"\",\"zh\":\"\"}";
-      var raw = await SF.ai("你是" + SF.cname(char) + "。" + SF.persona(char), q, 0.9);
+      var raw = await (ask || SF.ai)("你是" + SF.cname(char) + "。" + SF.persona(char), q, 0.9);
       var j = SF.parseJson(raw);
       text = String((j && j.speech) || raw).trim(); tr = zh ? "" : String((j && j.zh) || "").trim();
     } else { text = SF.pick(SF.data.zero); lang = "Chinese"; }
@@ -60,6 +60,7 @@
   }
 
   SF.watch = {
+    prepare: prepare,
     midnight: midnight,
     open: async function () {
       var L = SF.layer(SF.appRoot, "守岁", { half: true, k: "VIGIL", onClose: function () { clearInterval(tk); } });

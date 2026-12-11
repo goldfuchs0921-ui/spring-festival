@@ -128,9 +128,9 @@
   }
 
   // ---------- AI ----------
-  async function aiCouplet(char) {
+  async function aiCouplet(char, ask) {
     var me = await SF.userName();
-    var raw = await SF.ai("你是" + SF.cname(char) + "。" + SF.persona(char),
+    var raw = await (ask || SF.ai)("你是" + SF.cname(char) + "。" + SF.persona(char),
       "春节到了，请你用自己的身份和口吻，为「" + me + "」写一副春联。上联下联各7个字，字数相同，对仗工整，上联末字用仄声、下联末字用平声，再给一个4字横批。内容吉祥，可以带一点你的性格。只输出 JSON：{\"up\":\"上联\",\"down\":\"下联\",\"top\":\"横批\"}", 0.9);
     var j = SF.parseJson(raw) || {};
     var up = zh(j.up), down = zh(j.down), top = zh(j.top);
@@ -147,6 +147,11 @@
   }
 
   SF.cp = {
+    make: async function (char, ask) {
+      var c = await aiCouplet(char, ask), arr = (await SF.st.get("couplets", [])) || [];
+      arr.unshift(Object.assign({ id: Date.now(), t: Date.now(), style: 0, img: draw(c, 0) }, c));
+      if (!(await SF.st.set("couplets", arr.slice(0, 30)))) throw new Error("保存失败");
+    },
     mountCard: function (c, m, r) {
       SF.setRoche(r);
       var cd = m.cardData || {};

@@ -168,7 +168,7 @@
       imgP: { cover: "a cozy Chinese New Year notebook cover with red lanterns, paper-cut flowers and a gold ribbon", memory: S.seed.kind === "preset" ? "a quiet winter evening by a window, warm lantern light, snowflakes outside" : "two cups of tea on a small table, warm lantern light, a cozy winter room" }
     };
   }
-  async function aiContent(char, S, un, ac) {
+  async function aiContent(char, S, un, ac, ask) {
     var lang = (char.tts && char.tts.language) || "Chinese", zh = SF.isZh(lang), cn = SF.cname(char), c = preset(char, S, un);
     var info = "年份：" + S.yr + "；总消息 " + S.total + " 条（" + un + " 发 " + S.me + " 条，你发 " + S.ta + " 条）；聊天天数 " + S.activeDays + "；最长连续 " + S.streak + " 天；" + (S.best ? "最热闹的一天：" + S.best.label + "（" + S.best.count + " 句）；" : "") + (S.peak ? "常聊时段：" + S.peak + "；" : "") + "每月消息数：" + S.months.join("/") + "（统计只覆盖 " + S.covered.from + " 之后的聊天，更早的月份没有数据，不代表没聊过，不要说“前几个月一片空白”之类的话）。\n新春活动：" + ac.map(function (a) { return a.t + " " + a.d; }).join("，") + "。";
     var mem = (S.core ? "核心记忆：" + S.core + "\n" : "") + (S.facts.length ? "事实记忆：\n" + S.facts.slice(0, 20).join("\n") : "");
@@ -179,7 +179,7 @@
       "\n只输出 JSON：{\"say\":{" + keys + "},\"cal\":\"\",\"mem\":{\"title\":\"\",\"text\":\"\",\"img\":\"\"},\"notes\":{\"ta\":[\"\",\"\",\"\",\"\",\"\"],\"me\":[\"\",\"\",\"\"]},\"letter\":[" + item + "," + item + "," + item + "],\"imgCover\":\"\"}" +
       "\n要求：say 各页 2-3 项，自然像聊天，数字只能用上面给的真实数据；id 页要点评聊天数据和 12 个月日历；goals 页点评新春活动；cal 是对 12 个月日历的一句中文评语（30 字内）；mem.title 8 字内，mem.text 是 80-130 字的中文回忆小场景，mem.img 是描述该场景的英文画面提示（无人脸、无文字）；notes.ta 是你记事本里记下的「" + un + "」的习惯（中文，5 条，每条 22 字内，第一人称）；notes.me 是" + un + "眼中的你（中文，3 条，每条 22 字内，只基于你的人设和记忆）；letter 是写给" + un + "的手写信，共 3 段，真诚、符合你的口吻，不要列表；imgCover 是封面插画的英文提示（无文字）。" +
       (zh ? "say 每项不超过 36 字；letter 3 段共 260-400 字。" : "\n你的语言是 " + lang + "：say 和 letter 的每一项都写成 {\"o\":\"用" + lang + "写的原文，口语化，不超过 80 字符\",\"t\":\"对应的中文译文，不超过 40 字\"}；letter 每段 o 不超过 160 字符。o 里只放" + lang + "，不要夹中文。其余字段仍用中文。");
-    var j = SF.parseJson(await SF.ai("你是" + cn + "。" + SF.persona(char), q, 0.9));
+    var j = SF.parseJson(await (ask || SF.ai)("你是" + cn + "。" + SF.persona(char), q, 0.9));
     if (!j) throw new Error("没有解析到内容，请重试");
     c.by = "ai"; c.bi = !zh; c.lang = lang;
     if (j.say) KEYS.forEach(function (k) { var a = pairs(j.say[k], 3, 90, 60); if (a.length >= 2) c.say[k] = a; });
@@ -649,6 +649,16 @@
   }
 
   SF.memoir = {
+    // 梭哈用：文字走合并调用，配音和插图沿用回忆录自己的步骤
+    fromAllin: async function (char, ask) {
+      if (job && job.run) throw new Error("回忆录正在整理中");
+      var S = await gather(char), c = await aiContent(char, S, await SF.userName(), await acts(), ask);
+      var o = SF.ls.get("memoir_cfg", { voice: true, img: true });
+      var cfg = { src: "ai", img: !!o.img, voice: !!o.voice && (await SF.hasVoice(char)) };
+      await clearKeys(char.id);
+      await SF.st.set(SK(char.id), { stats: S, content: c, have: { tts: {}, img: {} }, cfg: cfg, done: false });
+      run(char, cfg, true);
+    },
     open: openMenu,
     refreshBadge: refreshBadge,
     clearAll: async function () {

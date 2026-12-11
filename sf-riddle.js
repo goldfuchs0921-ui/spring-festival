@@ -44,9 +44,9 @@
       box.appendChild(s); setTimeout(function (x) { return function () { x.remove(); }; }(s), 1100);
     }
   }
-  async function aiRiddle(char) {
+  async function aiRiddle(char, ask) {
     var me = await SF.userName();
-    var raw = await SF.ai("你是" + SF.cname(char) + "。" + SF.persona(char),
+    var raw = await (ask || SF.ai)("你是" + SF.cname(char) + "。" + SF.persona(char),
       "春节到了，请你用自己的口吻，给「" + me + "」出一道适合春节猜的灯谜（字谜、物谜、春节习俗都可以），答案必须是常见的词，不超过4个字，谜面20到40字。只输出 JSON：" +
       "{\"q\":\"谜面\",\"a\":\"答案\",\"alt\":[\"其他也算对的说法\"],\"h\":\"一句提示\",\"say\":\"揭晓答案时你用自己口吻说的一句话，30字内\",\"wrong\":\"对方猜错时你说的一句话，20字内\"}", 0.9);
     var j = SF.parseJson(raw) || {};
@@ -64,6 +64,10 @@
   }
 
   SF.rd = {
+    make: async function (char, ask) {
+      var r = await aiRiddle(char, ask); r.cid = char.id;
+      if (!(await SF.st.set("riddle_ai", r))) throw new Error("保存失败");
+    },
     mountCard: function (c, m, r) {
       SF.setRoche(r);
       var cd = m.cardData || {};
@@ -173,6 +177,7 @@
           render();
         }
         else if (act === "next") {
+          if (isAi) SF.st.del("riddle_ai");
           if (isAi) { ai = null; state = "ask"; hinted = false; wrongLine = ""; lastGuess = ""; sayLine = ""; render(); }
           else { nextPreset(); render(); }
         }
@@ -189,8 +194,9 @@
         }
       });
 
+      SF.st.get("riddle_ai", null).then(function (x) { if (x) { ai = x; cid = x.cid; tab = "ai"; state = "ask"; render(); } });
       SF.st.get("riddles", { done: {}, ok: 0 }).then(function (s) { st = s || { done: {}, ok: 0 }; st.done = st.done || {}; st.ok = st.ok || 0; if (!cur) nextPreset(); render(); });
-      SF.chars().then(function (c) { chars = c; cid = c[0] ? c[0].id : null; render(); });
+      SF.chars().then(function (c) { chars = c; cid = cid || (c[0] ? c[0].id : null); render(); });
       nextPreset(); render();
     }
   };
