@@ -44,9 +44,12 @@
     S.period = p;
     var bg = S.bg; if (!bg) return;
     function tryLoad(name, ok, fail) {
-      var im = new Image();
-      im.onload = function () { ok(im.src); }; im.onerror = fail;
-      im.src = SF.BASE + name + "?v=" + SF.VER;
+      var viaCache = SF.getBlobUrl ? SF.getBlobUrl(name) : Promise.reject();
+      viaCache.then(ok, function () {
+        var im = new Image();
+        im.onload = function () { ok(im.src); }; im.onerror = fail;
+        im.src = SF.BASE + name + "?v=" + SF.VER;
+      });
     }
     function apply(src) { if (S.bg !== bg) return; bg.style.backgroundImage = 'url("' + src + '")'; bg.style.opacity = 1; }
     function giveUp() { if (S.bg === bg) bg.style.opacity = 1; }
@@ -64,7 +67,7 @@
       root.innerHTML =
         '<div class="sf-view"><div class="sf-scene"><div class="sf-bg"></div></div></div>' +
         '<canvas class="sf-fx"></canvas>' +
-        '<div class="sf-top"><button class="sf-back" type="button" aria-label="返回">‹</button><div class="sf-cd"><small>距新春零点</small><b>--</b></div><button class="sf-all" type="button">梭哈</button></div>';
+        '<div class="sf-top"><button class="sf-back" type="button" aria-label="返回">‹</button><div class="sf-cd"><small>距新春零点</small><b>--</b></div><button class="sf-snd" type="button" aria-label="音效"></button></div>';
       container.replaceChildren(root);
       SF.appRoot = root;
       setTimeout(function () { SF.inbox.drain(); }, 700);
@@ -99,8 +102,10 @@
 
       root.addEventListener("pointerdown", function () { SF.audio.unlock(); });
       root.querySelector(".sf-back").onclick = function () { try { roche.ui.closeApp(); } catch (e) {} };
-      root.querySelector(".sf-all").onclick = function () { if (root._sfl > 0) return; SF.audio.unlock(); SF.allin.open(); };
-      if (SF.allin) SF.allin.refreshBadge();
+      var snd = root.querySelector(".sf-snd");
+      function paintSnd() { var on = SF.sfx && SF.sfx.enabled(); snd.textContent = on ? "♪" : "静"; snd.classList.toggle("off", !on); }
+      snd.onclick = function () { SF.sfx.set(!SF.sfx.enabled()); paintSnd(); SF.sfx.tap(); };
+      paintSnd();
 
       scene.addEventListener("click", function (e) {
         var b = e.target.closest(".sf-spot");
@@ -148,10 +153,10 @@
   SF.cssApp.push(`
 .roche-plugin-spring-festival{position:relative;display:flex;flex-direction:column;width:calc(100% + env(safe-area-inset-left) + env(safe-area-inset-right));height:calc(100% + env(safe-area-inset-top) + env(safe-area-inset-bottom));margin:calc(0px - env(safe-area-inset-top)) calc(0px - env(safe-area-inset-right)) calc(0px - env(safe-area-inset-bottom)) calc(0px - env(safe-area-inset-left));min-width:0;min-height:0;overflow:hidden;background:#141a3c;color:#fff3dc;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none}
 .roche-plugin-spring-festival *{box-sizing:border-box}
-.sf-view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .7s cubic-bezier(.22,1,.36,1),filter .7s}
+.sf-view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .5s cubic-bezier(.23,1,.32,1),filter .5s}
 .sfl-open .sf-view{transform:scale(1.1);filter:brightness(.68) saturate(.9)}
 .sf-scene{position:relative}
-.sf-bg{position:absolute;inset:0;background:linear-gradient(#141a3c,#2a2450) center/100% 100% no-repeat;background-size:100% 100%;opacity:0;transition:opacity .6s}
+.sf-bg{position:absolute;inset:0;background:linear-gradient(#141a3c,#2a2450) center/100% 100% no-repeat;background-size:100% 100%;opacity:0;transition:opacity .45s}
 .sf-spot{position:absolute;margin:0;padding:0;border:0;background:none;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sf-glow{position:absolute;inset:-6%;border-radius:18%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.3),rgba(255,214,120,0) 74%);animation:sfGlow 3.4s ease-in-out infinite}
 .sf-spot.lock .sf-glow{background:radial-gradient(closest-side,rgba(150,160,220,.14),rgba(150,160,220,0) 72%)}
@@ -182,11 +187,27 @@
 @media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk,.sf-star{animation:none}.sf-view{transition:none}}
 .sf-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .sf-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
-.sf-back,.sf-all{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sf-back{font-size:24px;padding-bottom:3px}.sf-all{position:relative;font-size:12px;font-weight:600}.sf-all.ready::after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:#ff3b3b}
+.sf-back,.sf-snd{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sf-back{font-size:24px;padding-bottom:3px}.sf-snd{font-size:16px}.sf-snd.off{opacity:.55;font-size:13px}
 .sf-cd{padding:5px 16px 6px;border-radius:14px;text-align:center;background:rgba(36,10,20,.5);border:1px solid rgba(255,215,122,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sf-cd small{display:block;font-size:10.5px;color:rgba(255,243,220,.7)}
 .sf-cd b{font:700 17px/1.3 "PingFang SC",sans-serif;color:#ffd77a;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+`);
+
+  // ---------- 全插件统一：动效曲线、按钮尺寸、按压反馈、减少动态 ----------
+  SF.cssApp.push(`
+.sf-root,.sfl,.sfx{--sf-ease:cubic-bezier(.23,1,.32,1)}
+@keyframes sfRootIn{from{opacity:0}}
+@keyframes sfOvIn{from{opacity:0}}
+.roche-plugin-spring-festival{animation:sfRootIn .4s var(--sf-ease) both}
+.roche-plugin-spring-festival button,.sfx button,.sfl button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sfl-x,.sfv-x,.sfv-gd,.sfvp-x,.sfn-x,.sfg-x,.sfg-pz,.sf-back,.sf-snd{flex:0 0 36px;width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--sf-ease),opacity .2s}
+.sfl-x:active,.sfv-x:active,.sfv-gd:active,.sfvp-x:active,.sfn-x:active,.sfg-x:active,.sfg-pz:active,.sf-back:active,.sf-snd:active,.sfg-bt:active{transform:scale(.92)}
+.sfg-bt{transition:transform .16s var(--sf-ease)}
+.sfn-g,.sfg-g{animation:sfOvIn .28s var(--sf-ease) both}
+.sfv{transition:opacity .28s var(--sf-ease),transform .38s var(--sf-ease)}
+.sf-spot:active .sf-tag{transform:translate(-50%,-50%) scale(.96)}
+@media (prefers-reduced-motion:reduce){.roche-plugin-spring-festival,.roche-plugin-spring-festival *,.sfx *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `);
 
   SF.injectChatCss(); // 所有模块都加载完后，把聊天卡片样式常驻注入

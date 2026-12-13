@@ -168,7 +168,7 @@
       imgP: { cover: "a cozy Chinese New Year notebook cover with red lanterns, paper-cut flowers and a gold ribbon", memory: S.seed.kind === "preset" ? "a quiet winter evening by a window, warm lantern light, snowflakes outside" : "two cups of tea on a small table, warm lantern light, a cozy winter room" }
     };
   }
-  async function aiContent(char, S, un, ac, ask) {
+  async function aiContent(char, S, un, ac) {
     var lang = (char.tts && char.tts.language) || "Chinese", zh = SF.isZh(lang), cn = SF.cname(char), c = preset(char, S, un);
     var info = "年份：" + S.yr + "；总消息 " + S.total + " 条（" + un + " 发 " + S.me + " 条，你发 " + S.ta + " 条）；聊天天数 " + S.activeDays + "；最长连续 " + S.streak + " 天；" + (S.best ? "最热闹的一天：" + S.best.label + "（" + S.best.count + " 句）；" : "") + (S.peak ? "常聊时段：" + S.peak + "；" : "") + "每月消息数：" + S.months.join("/") + "（统计只覆盖 " + S.covered.from + " 之后的聊天，更早的月份没有数据，不代表没聊过，不要说“前几个月一片空白”之类的话）。\n新春活动：" + ac.map(function (a) { return a.t + " " + a.d; }).join("，") + "。";
     var mem = (S.core ? "核心记忆：" + S.core + "\n" : "") + (S.facts.length ? "事实记忆：\n" + S.facts.slice(0, 20).join("\n") : "");
@@ -179,7 +179,7 @@
       "\n只输出 JSON：{\"say\":{" + keys + "},\"cal\":\"\",\"mem\":{\"title\":\"\",\"text\":\"\",\"img\":\"\"},\"notes\":{\"ta\":[\"\",\"\",\"\",\"\",\"\"],\"me\":[\"\",\"\",\"\"]},\"letter\":[" + item + "," + item + "," + item + "],\"imgCover\":\"\"}" +
       "\n要求：say 各页 2-3 项，自然像聊天，数字只能用上面给的真实数据；id 页要点评聊天数据和 12 个月日历；goals 页点评新春活动；cal 是对 12 个月日历的一句中文评语（30 字内）；mem.title 8 字内，mem.text 是 80-130 字的中文回忆小场景，mem.img 是描述该场景的英文画面提示（无人脸、无文字）；notes.ta 是你记事本里记下的「" + un + "」的习惯（中文，5 条，每条 22 字内，第一人称）；notes.me 是" + un + "眼中的你（中文，3 条，每条 22 字内，只基于你的人设和记忆）；letter 是写给" + un + "的手写信，共 3 段，真诚、符合你的口吻，不要列表；imgCover 是封面插画的英文提示（无文字）。" +
       (zh ? "say 每项不超过 36 字；letter 3 段共 260-400 字。" : "\n你的语言是 " + lang + "：say 和 letter 的每一项都写成 {\"o\":\"用" + lang + "写的原文，口语化，不超过 80 字符\",\"t\":\"对应的中文译文，不超过 40 字\"}；letter 每段 o 不超过 160 字符。o 里只放" + lang + "，不要夹中文。其余字段仍用中文。");
-    var j = SF.parseJson(await (ask || SF.ai)("你是" + cn + "。" + SF.persona(char), q, 0.9));
+    var j = SF.parseJson(await SF.ai("你是" + cn + "。" + SF.persona(char), q, 0.9));
     if (!j) throw new Error("没有解析到内容，请重试");
     c.by = "ai"; c.bi = !zh; c.lang = lang;
     if (j.say) KEYS.forEach(function (k) { var a = pairs(j.say[k], 3, 90, 60); if (a.length >= 2) c.say[k] = a; });
@@ -287,36 +287,44 @@
     var chars = await SF.chars(), cid = SF.ls.get("memoir_last", null), cfg = SF.ls.get("memoir_cfg", { src: "ai", voice: true, img: true });
     if (!chars.some(function (c) { return c.id === cid; })) cid = chars[0] ? chars[0].id : null;
     function cur() { return chars.filter(function (c) { return c.id === cid; })[0] || null; }
-    // 分段开关：三行统一，左“开”右“关”
-    function sw(k, on, label, off) {
-      return '<div class="mlb">' + label + '</div><div class="sfs"><span data-o="' + k + '" data-v="' + (k === "src" ? "ai" : "true") + '" class="' + (on ? "on" : "") + (off ? " dis" : "") + '">开</span><span data-o="' + k + '" data-v="' + (k === "src" ? "preset" : "false") + '" class="' + (on ? "" : "on") + '">关</span></div>';
+    // 分段选项：和春晚的设置页同一套样式（sf-seg）
+    function seg(k, list, curv, offTrue) {
+      return '<div class="sf-seg">' + list.map(function (o) {
+        return '<span data-o="' + k + '" data-v="' + o[0] + '" class="' + (String(curv) === o[0] ? "on" : "") + (offTrue && o[0] === "true" ? " dis" : "") + '">' + o[1] + "</span>";
+      }).join("") + "</div>";
     }
     async function render() {
       if (!L.alive) return;
-      var c = cur(), h = '<p class="tip">和 TA 一起翻一本属于你们的年度手账。整理在后台进行，可以先去玩别的，好了会提醒你。</p><div class="mlb">选一位角色</div>' +
-        (chars.length ? '<div class="sfs scr">' + chars.map(function (x) { return '<span data-c="' + e(x.id) + '" class="' + (cid === x.id ? "on" : "") + '">' + e(SF.cname(x)) + "</span>"; }).join("") + "</div>" : '<p class="tip">没有读取到角色</p>');
+      var c = cur(), h = '<div class="sfg-hero"><small>ANNUAL MEMOIR</small><b>年度回忆录</b><p>和 TA 一起翻一本属于你们的年度手账</p></div>' +
+        "<h4>选一位角色</h4>" + (chars.length ? SF.chipRow(chars.map(function (x) {
+          return '<span class="sfchip' + (cid === x.id ? " on" : "") + '" data-c="' + e(x.id) + '">' + e(SF.cname(x)) + "</span>";
+        }).join("")) : '<p class="tip">没有读取到角色</p>');
       if (c) {
         var rec = await SF.st.get(SK(c.id), null); if (rec && rec.content && rec.content.ver !== 2) rec = null;
         var mine = job && job.cid === c.id, running = mine && job.run, vOK = await SF.hasVoice(c);
         if (job && job.run && !mine) h += '<p class="tip" style="margin-top:20px">另一位角色正在整理，等它好了再开始。</p>';
         else if (running) {
           var S2 = { wait: "等待", run: "进行中…", ok: "完成", fail: "部分失败", skip: "未开启" };
-          h += '<div class="mlb">整理中</div>' + [["text", "文字"], ["img", "插图"], ["tts", "配音"]].map(function (x) { return '<div class="mrow"><span>' + x[1] + "</span><b>" + S2[job.step[x[0]]] + "</b></div>"; }).join("") + '<p class="tip" style="margin-top:14px">' + e(job.msg) + "<br>可以退出去玩别的，不要关掉整个页面。</p>";
+          h += "<h4>整理中</h4>" + '<div class="sf-card">' + [["text", "文字"], ["img", "插图"], ["tts", "配音"]].map(function (x) { return '<div class="mrow"><span>' + x[1] + "</span><b>" + S2[job.step[x[0]]] + "</b></div>"; }).join("") + "</div>" +
+            '<p class="tip" style="margin-top:12px">' + e(job.msg) + "<br>可以退出去玩别的，不要关掉整个页面。</p>";
         } else if (rec && rec.done) {
           var hv = rec.have || { tts: {}, img: {} }, nf = rec.fails ? (rec.fails.img || 0) + (rec.fails.tts || 0) : 0;
-          h += '<div class="mlb">已整理好</div><div class="mst"><div><b>' + (rec.content.by === "ai" ? "AI 写的" : "预设") + "</b><small>文字</small></div><div><b>" + Object.keys(hv.img).length + "/2</b><small>插图</small></div><div><b>" + Object.keys(hv.tts).length + "/" + TTSK.length + "</b><small>配音</small></div></div>" +
-            '<button class="sfb block" style="margin-top:22px" data-a="read" type="button">翻开回忆录</button>';
+          h += "<h4>已整理好</h4>" + '<div class="sf-card"><div class="mst"><div><b>' + (rec.content.by === "ai" ? "AI 写的" : "预设") + "</b><small>文字</small></div><div><b>" + Object.keys(hv.img).length + "/2</b><small>插图</small></div><div><b>" + Object.keys(hv.tts).length + "/" + TTSK.length + "</b><small>配音</small></div></div></div>" +
+            '<button class="sfb block" style="margin-top:18px" data-a="read" type="button">翻开回忆录</button>';
           if (nf) h += '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" data-a="retry">重试失败的 ' + nf + " 项</span></div>";
           h += '<div style="text-align:center;margin-top:6px"><span class="sf-lnk" data-a="redo">重新整理</span></div>';
         } else if (rec && rec.content) {
-          h += '<p class="tip" style="margin-top:20px">上次整理没完成，已完成的部分都保存了。</p><button class="sfb block" style="margin-top:8px" data-a="retry" type="button">继续整理</button><div style="text-align:center;margin-top:6px"><span class="sf-lnk" data-a="redo">重新开始</span></div>';
+          h += '<p class="tip" style="margin-top:20px">上次整理没完成，已完成的部分都保存了。</p><button class="sfb block" style="margin-top:8px" data-a="retry" type="button">继续整理</button><div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="redo">重新开始</span></div>';
         } else {
-          h += sw("src", cfg.src === "ai", "角色来写文字（AI 1 次）关闭则用预设，免费") + sw("voice", cfg.voice && vOK, "配音（语音 " + TTSK.length + " 次）", !vOK) +
-            (vOK ? "" : '<p class="tip" style="margin-top:8px">这位角色没绑定当前供应商的 Voice ID，所以配音只能关。</p>') + sw("img", cfg.img, "插图（生图 2 次）") +
-            '<p class="tip" style="margin-top:14px">配音和插图失败不影响阅读，会自动用文字和纸张排版。</p><button class="sfb block" style="margin-top:8px" data-a="go" type="button">开始整理</button>';
+          h += "<h4>文字</h4>" + seg("src", [["ai", "角色来写（AI 1 次）"], ["preset", "预设（免费）"]], cfg.src) +
+            "<h4>配音</h4>" + seg("voice", [["true", "开（语音 " + TTSK.length + " 次）"], ["false", "关"]], !!(cfg.voice && vOK), !vOK) +
+            (vOK ? "" : '<p class="tip" style="margin-top:8px">这位角色没绑定当前供应商的 Voice ID，所以配音只能关。</p>') +
+            "<h4>插图</h4>" + seg("img", [["true", "开（生图 2 次）"], ["false", "关"]], !!cfg.img) +
+            '<p class="tip" style="margin-top:12px">配音和插图失败不影响阅读，会自动用文字和纸张排版。整理在后台进行，可以先去玩别的，好了会提醒你。</p>' +
+            '<button class="sfb block" style="margin-top:12px" data-a="go" type="button">开始整理</button>';
         }
       }
-      L.body.innerHTML = h;
+      L.body.innerHTML = h; SF.fadeRows(L.body);
     }
     menuRefresh = render;
     L.body.addEventListener("click", async function (ev) {
@@ -356,6 +364,7 @@
     await Promise.all(TTSK.filter(function (k) { return hv.tts[k]; }).map(function (k) { return SF.st.get(AK(cid, k), null).then(function (v) { if (v) au[k] = v; }); })
       .concat(IMGK.filter(function (k) { return hv.img[k]; }).map(function (k) { return SF.st.get(IK(cid, k), null).then(function (v) { if (v) im[k] = v; }); })));
     SF.ls.set("memoir_ready", (SF.ls.get("memoir_ready", []) || []).filter(function (x) { return x !== cid; })); refreshBadge();
+    if (SF.fortune) SF.fortune.award("memoir");
 
     var letterTxt = C.letter.map(function (x) { return x.o; }).join(" "), LF = fontFor(letterTxt, bi);
     var last = KEYS.length - 1, idx = clamp((await SF.st.get("memoir_pos_" + cid, 0)) | 0, 0, last), busy = false, closed = false, typeT = 0, apT = 0, fitT = 0, lines = [], li = 0, typing = false;
@@ -649,16 +658,6 @@
   }
 
   SF.memoir = {
-    // 梭哈用：文字走合并调用，配音和插图沿用回忆录自己的步骤
-    fromAllin: async function (char, ask) {
-      if (job && job.run) throw new Error("回忆录正在整理中");
-      var S = await gather(char), c = await aiContent(char, S, await SF.userName(), await acts(), ask);
-      var o = SF.ls.get("memoir_cfg", { voice: true, img: true });
-      var cfg = { src: "ai", img: !!o.img, voice: !!o.voice && (await SF.hasVoice(char)) };
-      await clearKeys(char.id);
-      await SF.st.set(SK(char.id), { stats: S, content: c, have: { tts: {}, img: {} }, cfg: cfg, done: false });
-      run(char, cfg, true);
-    },
     open: openMenu,
     refreshBadge: refreshBadge,
     clearAll: async function () {
@@ -678,6 +677,7 @@
 .sft-day .sfs>span.on,.sft-morning .sfs>span.on,.sft-noon .sfs>span.on,.sft-dusk .sfs>span.on{background:#fffaf2;box-shadow:0 1px 3px rgba(90,58,24,.12)}
 .sfs.scr{overflow-x:auto;scrollbar-width:none}.sfs.scr::-webkit-scrollbar{display:none}
 .sfs.scr>span{flex:0 0 auto;padding:12px 20px}
+.sf-seg>span.dis{opacity:.35}
 .mrow{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;color:var(--tx)}.mrow b{font-weight:400;color:var(--k)}
 .mst{display:flex;justify-content:space-between}.mst>div{flex:1;text-align:center}
 .mst b{display:block;font:300 24px/1.2 -apple-system,"PingFang SC",sans-serif;color:var(--big)}.mst small{display:block;margin-top:6px;font-size:12px;color:var(--k)}

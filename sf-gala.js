@@ -236,7 +236,7 @@
     if (SF.threeFail) return Promise.reject(SF.threeFail);
     if (SF.threeP) return SF.threeP;
     function viaFetch(url) {
-      return fetch(url).then(function (r) { if (!r.ok) throw new Error("three " + r.status); return r.text(); }).then(function (code) {
+      return (SF.getText ? SF.getText("three.min.js") : fetch(url).then(function (r) { if (!r.ok) throw new Error("three " + r.status); return r.text(); })).then(function (code) {
         return new Promise(function (res, rej) {
           var u = URL.createObjectURL(new Blob([code + "\n//# sourceURL=three.min.js"], { type: "text/javascript" })), sc = document.createElement("script");
           sc.onload = function () { URL.revokeObjectURL(u); sc.remove(); window.THREE ? res(window.THREE) : rej(new Error("no THREE")); };
@@ -775,6 +775,22 @@
     // 台上演员画在上层 2D 画布：位置 / 大小由 3D 相机投影得到，透视、斜侧、缩放都跟着镜头走。
     // 不走 WebGL Sprite：角色头像是远程图片，会把 canvas 污染，iOS 上纹理上传失败 → 头像整块消失。
     // 这块画布和「偷跑演员」共用，真机上已经验证能正常画出头像。
+    // 头像是一块"立牌"：站在舞台上、朝向观众席正前方（相声/小品的两位搭档会略微朝向对方）。
+    // 用 3D 相机把牌子的左右、上下两个方向投到屏幕上，得到透视变换：你坐到侧面，牌子就会斜过去，不再永远正对你。
+    function facing(a, gm, pr) {
+      var yw = 0, k = pr[2];
+      if (me.actors.length === 2 && me.prog && (me.prog.kind === "相声" || me.prog.kind === "小品") && !a.exit && me.sk !== "fin") {
+        var o = me.actors[0] === a ? me.actors[1] : me.actors[0];
+        yw = clamp((o.x - a.x) * 0.1, -0.45, 0.45);
+      }
+      var c = Math.cos(yw), s = Math.sin(yw);
+      var qx = g3.projectGame(a.x + c, gm.yc, a.z - s), qy = g3.projectGame(a.x, gm.yc + 1, a.z);
+      if (!qx || !qy || !k) return [1, 0, 0, 1];
+      var m = [(qx[0] - pr[0]) / k, (qx[1] - pr[1]) / k, -(qy[0] - pr[0]) / k, -(qy[1] - pr[1]) / k];
+      for (var i = 0; i < 4; i++) if (!isFinite(m[i])) return [1, 0, 0, 1];
+      m[0] = Math.max(0.2, m[0]);
+      return m;
+    }
     function drawActorsGL(t) {
       if (!g3) return;
       var list = me.actors.slice().sort(function (a, b) { return a.z - b.z; });
@@ -796,7 +812,8 @@
         }
         var sxv = (typeof a.sx === "number" && isFinite(a.sx)) ? a.sx : 1;
         g.save();
-        g.translate(px, py); g.rotate(a.rot + a.tilt); g.scale(sxv, 1); g.globalAlpha = op;
+        var fm = facing(a, gm, pr);
+        g.translate(px, py); g.transform(fm[0], fm[1], fm[2], fm[3], 0, 0); g.rotate(a.rot + a.tilt); g.scale(sxv, 1); g.globalAlpha = op;
         bodyOn(g, a, r, t, gm.speaking);
         g.restore();
         g.save(); g.globalAlpha = op * 0.9;
@@ -1039,7 +1056,7 @@
           COLS.forEach(function (c) { var key = r + "," + c; h += (c === 1 ? '<span class="sfg-gap"></span>' : "") + '<i class="sfg-s' + (key === me.seat ? " on" : "") + '" data-s="' + key + '"></i>'; });
           h += "</div>";
         }
-        h += '<div class="sfrow" style="margin-top:12px;gap:8px">' + Object.keys(BOX).map(function (k) { return '<span class="sfchip' + (me.seat === k ? " on" : "") + '" data-s="' + k + '" style="margin:0">' + BOX[k].n + "</span>"; }).join("") + "</div>";
+        h += '<div class="sfrow" style="margin-top:12px;gap:8px;justify-content:center">' + ["BL", "UM", "BR"].map(function (k) { return '<span class="sfchip' + (me.seat === k ? " on" : "") + '" data-s="' + k + '" style="margin:0">' + BOX[k].n + "</span>"; }).join("") + "</div>";
         h += '<button class="sfb block" style="margin-top:14px" data-ok="1" type="button">就坐</button>';
         D.body.innerHTML = h;
       }
@@ -1141,7 +1158,7 @@
         if (me.sk === "bow" && me.stT > me.cur.d * 0.55) me.actors.forEach(function (a, k) { if (!a.exit) { a.exit = true; a.ex = k % 2 ? 10 : -10; a.ctrl = 0; } });
         if (me.stT >= me.cur.d) {
           if (me.si + 1 < me.steps.length) enter(me.si + 1);
-          else { me.ended = true; $(".sfg-end").classList.add("on"); $(".sfg-pz").style.display = "none"; }
+          else { me.ended = true; $(".sfg-end").classList.add("on"); $(".sfg-pz").style.display = "none"; if (SF.fortune) SF.fortune.award("gala"); }
         }
         me.npcT -= dt2; if (me.npcT <= 0 && !me.sneakO) { dan(SF.pick(NPC), "npc"); me.npcT = rnd(2.4, 5.2); }
         if (me.burst > 0) { me.burstT -= dt2; if (me.burstT <= 0) { dan(SF.pick(NPC_AP), "npc"); me.burst--; me.burstT = 0.22; } }

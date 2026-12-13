@@ -26,7 +26,11 @@
     { n: "朱红墨字", c1: "#e8573a", c2: "#c93f27", ink: "#2b0f0a", bd: "#5a1a10", fleck: 0 },
     { n: "洒金红", c1: "#c8202b", c2: "#9a1624", ink: "#fff0c0", bd: "#f0c35a", fleck: 1 }
   ];
-  var KAI = '"STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif SC",serif';
+  var KAI = '"Ma Shan Zheng","STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif SC",serif';
+  // 毛笔字：马善政（网络字体，加载失败自动退回系统楷体）。以后想换赵孟頫集字：把字体文件放进仓库，改这里的字体名和加载方式即可。
+  var brushTried = {};
+  function textOf(c) { return String((c && (c.up || "")) || "") + String((c && c.down) || "") + String((c && c.top) || ""); }
+  function brush(text) { return SF.font("ma-shan-zheng", "Ma Shan Zheng", zh(text) || "春"); }
 
   function zh(s) { return String(s || "").replace(/[^\u4e00-\u9fa5]/g, ""); }
   function rr(g, x, y, w, h, r) {
@@ -77,8 +81,8 @@
 
   // ---------- 画红纸 ----------
   function vtext(g, str, cx, y, h, st) {
-    var ch = Array.from(str), n = Math.max(1, ch.length), step = (h - 70) / n, size = Math.min(104, step * 0.86);
-    g.fillStyle = st.ink; g.font = "700 " + size + "px " + KAI; g.textAlign = "center"; g.textBaseline = "middle";
+    var ch = Array.from(str), n = Math.max(1, ch.length), step = (h - 70) / n, size = Math.min(110, step * 0.9);
+    g.fillStyle = st.ink; g.font = "400 " + size + "px " + KAI; g.textAlign = "center"; g.textBaseline = "middle";
     ch.forEach(function (c, i) { g.fillText(c, cx, y + 35 + step * (i + 0.5)); });
   }
   function strip(g, x, y, w, h, st, seed) {
@@ -104,7 +108,7 @@
     strip(g, 370, 186, 190, 724, st, 23); // 上联在右
     strip(g, 80, 186, 190, 724, st, 37);  // 下联在左
     var top = Array.from(c.top || ""), tn = Math.max(1, top.length), ts = Math.min(76, 400 / tn * 0.8);
-    g.fillStyle = st.ink; g.font = "700 " + ts + "px " + KAI; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = st.ink; g.font = "400 " + ts + "px " + KAI; g.textAlign = "center"; g.textBaseline = "middle";
     top.forEach(function (ch, i) { g.fillText(ch, 90 + 460 * (i + 0.5) / tn, 104); });
     vtext(g, c.up || "", 465, 186, 724, st);
     vtext(g, c.down || "", 175, 186, 724, st);
@@ -119,6 +123,7 @@
       "：上联「" + it.up + "」，下联「" + it.down + "」，横批「" + it.top + "」。";
   }
   async function cardOf(it, si) {
+    if (!it.img) await brush(textOf(it));
     var img = it.img || draw(it, si);
     return {
       messageType: "couplet",
@@ -128,9 +133,9 @@
   }
 
   // ---------- AI ----------
-  async function aiCouplet(char, ask) {
+  async function aiCouplet(char) {
     var me = await SF.userName();
-    var raw = await (ask || SF.ai)("你是" + SF.cname(char) + "。" + SF.persona(char),
+    var raw = await SF.ai("你是" + SF.cname(char) + "。" + SF.persona(char),
       "春节到了，请你用自己的身份和口吻，为「" + me + "」写一副春联。上联下联各7个字，字数相同，对仗工整，上联末字用仄声、下联末字用平声，再给一个4字横批。内容吉祥，可以带一点你的性格。只输出 JSON：{\"up\":\"上联\",\"down\":\"下联\",\"top\":\"横批\"}", 0.9);
     var j = SF.parseJson(raw) || {};
     var up = zh(j.up), down = zh(j.down), top = zh(j.top);
@@ -147,11 +152,6 @@
   }
 
   SF.cp = {
-    make: async function (char, ask) {
-      var c = await aiCouplet(char, ask), arr = (await SF.st.get("couplets", [])) || [];
-      arr.unshift(Object.assign({ id: Date.now(), t: Date.now(), style: 0, img: draw(c, 0) }, c));
-      if (!(await SF.st.set("couplets", arr.slice(0, 30)))) throw new Error("保存失败");
-    },
     mountCard: function (c, m, r) {
       SF.setRoche(r);
       var cd = m.cardData || {};
@@ -176,6 +176,8 @@
       }
       function preview() {
         if (!cur) return "";
+        var bk = textOf(cur);
+        if (!brushTried[bk]) { brushTried[bk] = 1; brush(bk).then(function () { if (L.alive) render(); }); }
         return '<div class="sfcp-pv"><img src="' + draw(cur, si) + '"></div>' +
           '<div class="sfrow" style="margin-top:14px"><button class="sfb" style="flex:1" data-a="save" type="button">贴到门上</button></div>' +
           '<div class="sfrow" style="justify-content:center;gap:22px;margin-top:6px"><span class="sf-lnk" data-a="exp">导出图片</span><span class="sf-lnk" data-a="send">发给聊天</span></div>';
@@ -208,6 +210,7 @@
       }
       async function saveCur() {
         if (!cur) return;
+        await brush(textOf(cur));
         var arr = await SF.st.get("couplets", []);
         arr.unshift({ id: Date.now(), t: Date.now(), up: cur.up, down: cur.down, top: cur.top, by: cur.by || "", kind: cur.kind || "mk", style: si, img: draw(cur, si) });
         if (arr.length > 30) arr.length = 30;
@@ -241,7 +244,7 @@
         else if (d.k != null) { cur = tries[+d.k] || cur; render(); }
         else if (d.m != null) detail(+d.m);
         else if (d.a === "save") saveCur();
-        else if (d.a === "exp") { if (cur) SF.exportImg(draw(cur, si), "新春对联.jpg"); }
+        else if (d.a === "exp") { if (cur) { await brush(textOf(cur)); SF.exportImg(draw(cur, si), "新春对联.jpg"); } }
         else if (d.a === "send") { if (cur) SF.sendCard("春联会作为卡片发过去，角色能读到上下联和横批。", function () { return cardOf(cur, si); }); }
         else if (d.a === "gen" || d.a === "dui") {
           if (busy) return;

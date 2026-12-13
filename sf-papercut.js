@@ -84,12 +84,12 @@
     var V = SF.h("div", "sfv " + SF.themeCls());
     V.style.zIndex = SF.zTop(); SF._viewer = V; // 盖在所有已打开的弹窗上面
     V.innerHTML = '<div class="sfv-bg"></div>' +
-      '<div class="sfv-top"><button class="sfv-x" type="button">✕</button><span class="sfv-cnt"></span><button class="sfv-hr" type="button">♡</button></div>' +
+      '<div class="sfv-top"><button class="sfv-x" type="button">✕</button><span class="sfv-cnt"></span><button class="sfv-gd" type="button" aria-label="拼贴"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>' +
       '<div class="sfv-stage"><div class="sfv-pg" data-s="p"><img draggable="false"></div><div class="sfv-pg" data-s="c"><img draggable="false"></div><div class="sfv-pg" data-s="n"><img draggable="false"></div></div>' +
       '<div class="sfv-info"><div class="sfv-meta"><small>PAPERCUT</small><em></em></div><div class="sfv-name"><b></b><button class="sfv-ed" type="button">✎</button></div>' +
       '<p class="sfv-desc" data-a="ds"></p><p class="sfv-sub"></p>' +
       '<div class="sfrow" style="gap:10px;margin-top:14px"><button class="sfb" style="flex:1" data-a="s" type="button">发给 TA</button><button class="sfb ghost" style="flex:1" data-a="x" type="button">导出</button></div>' +
-      '<div class="sfv-more"><span class="sf-lnk" data-a="sh"></span><span class="sf-lnk" data-a="d">删除</span></div></div>' +
+      '<div class="sfv-more"><span class="sf-lnk" data-a="fv"></span><span class="sf-lnk" data-a="sh"></span><span class="sf-lnk" data-a="d">删除</span></div></div>' +
       '<div class="sfv-strip"></div>';
     SF.appRoot.appendChild(V);
     var stage = V.querySelector(".sfv-stage"), strip = V.querySelector(".sfv-strip"), bgEl = V.querySelector(".sfv-bg"), pg = {};
@@ -118,7 +118,7 @@
       var d = V.querySelector(".sfv-desc"); d.textContent = it.desc || "点此添加描述"; d.classList.toggle("empty", !it.desc);
       V.querySelector(".sfv-sub").textContent = it.fold + " 折 · " + (it.shape === "ci" ? "圆形" : "方形") + " · " + dateStr(it.t);
       V.querySelector('[data-a="sh"]').textContent = it.shape === "ci" ? "改为方形显示" : "改为圆形显示";
-      var hr = V.querySelector(".sfv-hr"); hr.textContent = it.fav ? "♥" : "♡"; hr.classList.toggle("on", !!it.fav);
+      V.querySelector('[data-a="fv"]').textContent = it.fav ? "♥ 已收藏" : "♡ 收藏";
     }
 
     // ----- 底部缩略图条：滚动聚焦 -----
@@ -142,10 +142,29 @@
       strip.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - strip.clientWidth / 2, behavior: smooth ? "smooth" : "auto" });
       setTimeout(function () { prog = 0; focus(); }, smooth ? 480 : 60);
     }
+    // 像手机相册：手指拖缩略图条，上方大图每一帧都跟着走（按滚动位置算出"第几张"，连小数一起跟）
+    var sraf = 0;
+    function fIndex() {
+      var ts = strip.querySelectorAll(".sfv-t"); if (ts.length < 2) return 0;
+      var pitch = (ts[1].offsetLeft - ts[0].offsetLeft) || 1, c0 = ts[0].offsetLeft + ts[0].offsetWidth / 2;
+      return Math.max(0, Math.min(ts.length - 1, (strip.scrollLeft + strip.clientWidth / 2 - c0) / pitch));
+    }
+    function scrub() {
+      sraf = 0; if (closed || drag || prog || busy) return;
+      var f = fIndex(), n = Math.round(f);
+      if (n !== idx) { idx = n; fill(); info(); }
+      place(-(f - idx) * (stage.clientWidth || 1), false);
+    }
     strip.addEventListener("scroll", function () {
-      focus(); if (prog) return;
+      focus(); if (prog || busy) return;
+      if (!sraf) sraf = requestAnimationFrame(scrub);
       clearTimeout(tmr);
-      tmr = setTimeout(function () { var b = focus(); if (b !== idx) goTo(b, true, true); }, 120);
+      tmr = setTimeout(function () {
+        if (prog || busy || drag || closed) return;
+        var n = Math.round(fIndex());
+        if (n !== idx) { idx = n; fill(); info(); }
+        place(0, true);
+      }, 90);
     }, { passive: true });
     strip.addEventListener("click", function (e) { var t = e.target.closest(".sfv-t"); if (t) { goTo(+t.dataset.i, true); scrollStrip(+t.dataset.i, true); } });
 
@@ -204,7 +223,7 @@
       if (onClose) onClose();
     }
     V.querySelector(".sfv-x").onclick = closeV;
-    V.querySelector(".sfv-hr").onclick = function () { var it = items[idx]; it.fav = !it.fav; persist(); info(); buildStrip(); scrollStrip(idx, false); };
+    V.querySelector(".sfv-gd").onclick = function () { collage(); };
     V.querySelector(".sfv-ed").onclick = function () {
       var nb = V.querySelector(".sfv-name b"), it = items[idx], done = false;
       var inp = SF.h("input", "sfv-in"); inp.type = "text"; inp.maxLength = 12; inp.value = it.name || "窗花";
@@ -233,6 +252,7 @@
       if (a === "ds") editDesc();
       else if (a === "x") exportImg(it);
       else if (a === "s") sendTo(it);
+      else if (a === "fv") { it.fav = !it.fav; persist(); info(); buildStrip(); scrollStrip(idx, false); }
       else if (a === "sh") { it.shape = it.shape === "ci" ? "sq" : "ci"; persist(); fill(); info(); buildStrip(); scrollStrip(idx, false); }
       else if (a === "d") {
         if (!(await SF.confirm("删除窗花", "确定删除这张窗花吗？"))) return;
@@ -244,13 +264,23 @@
       }
     });
 
+    V._go = function (n) {
+      n = Math.max(0, Math.min(items.length - 1, n));
+      if (n !== idx) { idx = n; fill(); place(0, false); info(); scrollStrip(idx, false); }
+    };
     fill(); place(0, false); info(); buildStrip();
     requestAnimationFrame(function () { requestAnimationFrame(function () { V.classList.add("in"); scrollStrip(idx, false); }); });
   }
 
   // ---------- 作品墙：拼贴版式 ----------
+  // 作品墙入口：直接进"浏览全部"；右上角按钮进拼贴页
   async function wall() {
-    var L = SF.layer(SF.appRoot, "作品墙", { full: true, k: "GALLERY", key: "wall" });
+    var list = await SF.st.get("cuts", []);
+    if (!list.length) { SF.toast("还没有作品，先去剪一张"); return; }
+    viewer(list, 0);
+  }
+  async function collage() {
+    var L = SF.layer(SF.appRoot, "拼贴", { full: true, k: "GALLERY", key: "wall" });
     if (!L) return;
     var items = await SF.st.get("cuts", []);
     var st = await SF.st.get("cut_wall", { tpl: 3, cells: {} });
@@ -283,7 +313,7 @@
           (w ? '<img src="' + w.img + '" draggable="false">' + (w.desc ? '<em class="sfp-cap">' + SF.esc(w.desc) + "</em>" : "") : "<span>+</span>") + "</div>" +
           (w ? '<button class="sfp-sw" data-sw="' + i + '" type="button">⇄</button>' : "") + "</div>";
       }).join("") + "</div>";
-      h += '<div class="sfp-acts2"><button class="sfb" style="flex:1" data-a="exp" type="button">导出拼贴图</button><span class="sf-lnk" data-a="all">浏览全部 ' + items.length + "</span></div>";
+      h += '<div class="sfp-acts2"><button class="sfb" style="flex:1" data-a="exp" type="button">导出拼贴图</button><span class="sf-lnk" data-a="all">返回浏览（' + items.length + "）</span></div>";
       L.body.innerHTML = h; SF.fadeRows(L.body);
     }
     function pick(i) {
@@ -325,6 +355,10 @@
       P.body.innerHTML = '<div class="sfp-big"><img src="' + url + '"></div><button class="sfb block" style="margin-top:14px" type="button">导出 / 分享</button>';
       P.body.querySelector("button").onclick = function () { exportImg({ img: url }); };
     }
+    function jump(i) {
+      if (SF._viewer && SF._viewer._go) { L.close(); SF._viewer._go(i); }
+      else viewer(items, i, function () {});
+    }
     L.body.onclick = async function (e) {
       var t = e.target.closest("[data-t],[data-sw],[data-c],[data-a]"); if (!t) return;
       var reload = async function () { st = (await SF.st.get("cut_wall", st)) || st; if (!st.cells) st.cells = {}; render(); };
@@ -332,9 +366,9 @@
       else if (t.dataset.sw != null) pick(+t.dataset.sw);
       else if (t.dataset.c != null) {
         var i = +t.dataset.c, w = assign()[i];
-        if (w) viewer(items, items.indexOf(w), reload); else pick(i);
+        if (w) jump(items.indexOf(w)); else pick(i);
       } else if (t.dataset.a === "exp") exportCollage();
-      else if (t.dataset.a === "all") { if (items.length) viewer(items, 0, reload); else SF.toast("还没有作品"); }
+      else if (t.dataset.a === "all") { if (SF._viewer) L.close(); else if (items.length) viewer(items, 0, reload); }
     };
     render();
   }
@@ -492,8 +526,8 @@
 .sfv.in{opacity:1;transform:none}.sfv *{box-sizing:border-box}
 .sfv-bg{position:absolute;inset:0;background:var(--panel);z-index:0}
 .sfv-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0}
-.sfv-x,.sfv-hr{width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:17px}
-.sfv-hr.on{color:#ff5b6e}.sfv-cnt{font-size:13px;letter-spacing:.2em;color:var(--k)}
+.sfv-x,.sfv-gd{border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:17px}
+.sfv-cnt{font-size:13px;letter-spacing:.2em;color:var(--k)}
 .sfv-stage{position:relative;z-index:2;flex:0 0 42%;margin-top:6px;overflow:hidden;touch-action:none}
 .sfv-pg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
 .sfv-pg img{width:auto;height:auto;max-width:72%;max-height:92%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.4);box-shadow:0 14px 40px rgba(0,0,0,.3);-webkit-user-drag:none}
