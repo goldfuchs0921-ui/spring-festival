@@ -311,7 +311,7 @@
 .sfl-head::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--cbd) 16%,var(--cbd) 84%,transparent)}
 .sfl-k{display:block;min-height:11px;margin-bottom:3px;font-size:9px;letter-spacing:5px;color:var(--k);text-transform:uppercase}
 .sfl-head b{font:300 22px/1.2 "PingFang SC","Noto Sans SC",sans-serif;letter-spacing:.14em;color:var(--big)}
-.sfl-x{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:13px}
+.sfl-x{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:13px}
 .sfl-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:auto;padding:16px 20px 30px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 20px),transparent)}
 .sfl h4{display:flex;align-items:center;gap:12px;margin:22px 0 10px;font:400 10.5px/1.3 -apple-system,"PingFang SC",sans-serif;letter-spacing:5px;color:var(--k)}
 .sfl h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--cbd),transparent)}
