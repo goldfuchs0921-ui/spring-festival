@@ -178,7 +178,7 @@
     var V = SF.h("div", "sfvp cl " + SF.themeFor(THEME[0]));
     V.style.zIndex = SF.zTop(); SF._visitP = V;
     V.innerHTML = SKY.map(function (g, i) { return '<i class="sfvp-sk" data-s="' + i + '" style="background:' + g + '"></i>'; }).join("") + '<i class="sfvp-sun"></i>' +
-      '<div class="sfvp-top"><button class="sfvp-x" type="button">✕</button><span class="sfvp-seg"></span><span class="sfvp-evt"><em></em><b></b></span><span class="sfvp-pg"></span></div>' +
+      '<div class="sfvp-top"><span class="sfvp-seg"></span><span class="sfvp-evt"><em></em><b></b></span><span class="sfvp-pg"></span><button class="sfvp-x" type="button">✕</button></div>' +
       '<div class="sfvp-mid"></div><div class="sfvp-stage"></div>' +
       '<div class="sfvp-bub"><small></small><p></p><i></i></div><div class="sfvp-ft"></div><div class="sfvp-ban"></div>' +
       '<div class="sfvp-cl"></div><div class="sfvp-cr"></div><div class="sfvp-ct"><em></em><b></b></div>';
