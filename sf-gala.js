@@ -836,7 +836,7 @@
     function drawGL() {
       var t = me.t, i;
       var pos = [me.P3[0] + Math.sin(t * 0.6) * 0.03, me.P3[1] + Math.sin(t * 1.1) * 0.02, me.P3[2]];
-      if (me.shake > 0.02) { pos[0] += (Math.random() - 0.5) * 0.2 * me.shake; pos[1] += (Math.random() - 0.5) * 0.2 * me.shake; }
+      if (me.shake > 0.02 && !SF.reduce()) { pos[0] += (Math.random() - 0.5) * 0.2 * me.shake; pos[1] += (Math.random() - 0.5) * 0.2 * me.shake; }
       g3.setView(pos, me.yaw, me.pit, (0.46 - me.hy) * H);
       g3.setCurtain(me.open);
       g3.setLights(me.lightK, me.mood, me.spot, me.spotOnlyT > 0);
@@ -1184,7 +1184,7 @@
       cR = [r[0] / rl, r[1] / rl, r[2] / rl];
       cU = [cR[1] * cF[2] - cR[2] * cF[1], cR[2] * cF[0] - cR[0] * cF[2], cR[0] * cF[1] - cR[1] * cF[0]];
       g.save();
-      if (me.shake > 0.02) g.translate((Math.random() - 0.5) * 12 * me.shake, (Math.random() - 0.5) * 12 * me.shake);
+      if (me.shake > 0.02 && !SF.reduce()) g.translate((Math.random() - 0.5) * 12 * me.shake, (Math.random() - 0.5) * 12 * me.shake);
       drawHall(t); drawOverlay(t); g.restore();
     }
 
@@ -1443,5 +1443,7 @@
 .sfg-end h3{margin:10px 0 4px;font:600 28px/1.3 "Songti SC","STSong",serif;letter-spacing:.3em;color:#ffe29a}
 .sfg-end p{margin:0;font-size:13px;color:rgba(255,243,220,.8)}
 .sfg-eb{display:flex;gap:10px;margin-top:22px}
+@keyframes sfgFade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sfg-ban.on{animation:sfgFade 2.6s}}
 `);
 })(window.__SF);
