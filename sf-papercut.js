@@ -84,7 +84,7 @@
     var V = SF.h("div", "sfv " + SF.themeCls());
     V.style.zIndex = SF.zTop(); SF._viewer = V; // 盖在所有已打开的弹窗上面
     V.innerHTML = '<div class="sfv-bg"></div>' +
-      '<div class="sfv-top"><button class="sfv-x" type="button">✕</button><span class="sfv-cnt"></span><button class="sfv-gd" type="button" aria-label="拼贴"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>' +
+      '<div class="sfv-top"><button class="sfv-gd" type="button" aria-label="拼贴"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>' +
       '<div class="sfv-stage"><div class="sfv-pg" data-s="p"><img draggable="false"></div><div class="sfv-pg" data-s="c"><img draggable="false"></div><div class="sfv-pg" data-s="n"><img draggable="false"></div></div>' +
       '<div class="sfv-info"><div class="sfv-meta"><small>PAPERCUT</small><em></em></div><div class="sfv-name"><b></b><button class="sfv-ed" type="button">✎</button></div>' +
       '<p class="sfv-desc" data-a="ds"></p><p class="sfv-sub"></p>' +
