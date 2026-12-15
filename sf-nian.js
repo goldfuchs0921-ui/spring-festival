@@ -261,7 +261,7 @@
     var ov = SF.h("div", "sfn-g");
     ov.style.zIndex = SF.zTop();
     ov.innerHTML = '<canvas class="sfn-cv"></canvas>' +
-      '<div class="sfn-hud"><button class="sfn-x" type="button">✕</button><div class="sfn-bl"><span>年兽</span><div><i></i></div></div><div class="sfn-sc"><b>0</b><small>连击 0</small></div></div>' +
+      '<div class="sfn-hud"><div class="sfn-bl"><span>年兽</span><div><i></i></div></div><div class="sfn-sc"><b>0</b><small>连击 0</small></div><button class="sfn-x" type="button">✕</button></div>' +
       '<div class="sfn-prot"></div><div class="sfn-hint"></div><div class="sfn-ban"></div><div class="sfn-bub c"></div><div class="sfn-bub n"></div>';
     root.appendChild(ov);
     var cv = ov.querySelector(".sfn-cv"), g = cv.getContext("2d");
