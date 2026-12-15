@@ -162,7 +162,7 @@
     return {
       add: function (x) { var t = performance.now(); s.push([t, x]); while (s.length > 1 && t - s[0][0] > 120) s.shift(); },
       get: function () {
-        if (s.length < 2) return 0;
+        if (s.length < 2 || performance.now() - s[s.length - 1][0] > 80) return 0;
         var a = s[0], b = s[s.length - 1], dt = (b[0] - a[0]) / 1000;
         return dt > 0 ? (b[1] - a[1]) / dt : 0;
       }
@@ -227,24 +227,24 @@
     mask.onclick = function () { L.close(); };
 
     // 抽屉下拉关闭：进度完全跟手；拖过 50% 或速度 > 500px/s 才关闭，否则弹回
-    var grab = w.querySelector(".sfl-grab"), y0 = 0, dy = 0, drag = false, ve = SF.velo();
+    var grab = w.querySelector(".sfl-grab"), y0 = 0, dy = 0, drag = false, pid = -1, ve = SF.velo();
     grab.addEventListener("pointerdown", function (e) {
-      if (e.target.closest(".sfl-x") || closed) return;
-      drag = true; y0 = e.clientY; dy = 0; ve = SF.velo(); ve.add(e.clientY);
+      if (e.target.closest(".sfl-x") || closed || drag) return;
+      drag = true; pid = e.pointerId; y0 = e.clientY; dy = 0; ve = SF.velo(); ve.add(e.clientY);
       try { grab.setPointerCapture(e.pointerId); } catch (x) {}
       panel.style.transition = "none"; mask.style.transition = "none";
     });
     grab.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      dy = Math.max(0, e.clientY - y0); ve.add(e.clientY);
+      if (!drag || e.pointerId !== pid) return;
+      var raw = e.clientY - y0; dy = raw >= 0 ? raw : -Math.min(28, Math.pow(-raw, 0.7)); ve.add(e.clientY);
       panel.style.transform = "translateY(" + dy + "px)";
-      mask.style.opacity = Math.max(0, 1 - dy / Math.max(1, panel.offsetHeight));
+      mask.style.opacity = Math.min(1, Math.max(0, 1 - dy / Math.max(1, panel.offsetHeight)));
     });
-    function endDrag() {
-      if (!drag) return; drag = false;
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== pid)) return; drag = false;
       var h = panel.offsetHeight, v = ve.get();
       panel.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; mask.style.transition = "opacity .3s";
-      if (dy > 0 && (dy > h * 0.5 || v > 500)) {
+      if (dy > 0 && (dy > h * 0.5 || (dy > 40 && v > 110))) {
         panel.style.transform = "translateY(" + h + "px)"; mask.style.opacity = 0;
         setTimeout(function () { L.close(true); }, 300);
       } else {
@@ -280,7 +280,8 @@
 
   // ---------- 公共样式（抽屉、按钮、主题）----------
   var stagger = "";
-  for (var si = 1; si <= 9; si++) stagger += ".sfl.enter .sfl-body>*:nth-child(" + si + "){animation-delay:" + (0.04 + si * 0.035).toFixed(3) + "s}\n";
+  var sd = [0.02, 0.05, 0.085, 0.125, 0.17, 0.215, 0.215, 0.215, 0.215];
+  for (var si = 1; si <= 9; si++) stagger += ".sfl.enter .sfl-body>*:nth-child(" + si + "){animation-delay:" + sd[si - 1] + "s}\n";
   SF.cssChat.push(`
 .sft-night{--panel:linear-gradient(180deg,#10283a 0%,#5d2130 55%,#a8392c 100%);--tx:#fdeee2;--k:#dca898;--big:#fff8ef;--acc:#f2b394;--hair:rgba(240,201,135,.2);--line:linear-gradient(90deg,rgba(240,201,135,.65),transparent);--cbd:rgba(240,201,135,.34);--ctx:#f7dcb4;--cbg:rgba(255,255,255,.06);--btn:linear-gradient(135deg,#f7dca6,#d4833f);--btx:#2c0f0a;--inp:rgba(0,0,0,.28);--glow:rgba(255,190,130,.42);--halo:rgba(255,205,140,.5);--br:#ffd9c4;--dot:#fff;--shd:rgba(0,0,0,.45);--card:rgba(255,255,255,.07)}
 .sft-day{--panel:linear-gradient(180deg,#cfe6ee 0%,#f2e2d4 46%,#e9b6a2 78%,#d9704f 100%);--tx:#3a2318;--k:#9a5c46;--big:#31170c;--acc:#a8402a;--hair:rgba(168,52,34,.2);--line:linear-gradient(90deg,rgba(168,52,34,.45),transparent);--cbd:rgba(150,60,35,.36);--ctx:#8e3520;--cbg:rgba(255,255,255,.3);--btn:linear-gradient(135deg,#e2573a,#a8331f);--btx:#fff6ec;--inp:rgba(255,255,255,.55);--glow:rgba(255,214,160,.75);--halo:rgba(255,226,150,.85);--br:#c66a4a;--dot:#fff3d8;--shd:rgba(120,40,20,.28);--card:rgba(255,252,247,.62)}
@@ -338,8 +339,10 @@
 .sf-seg>.on{background:var(--btn);color:var(--btx);font-weight:600}
 .sf-lnk{display:inline-block;padding:4px 2px;font-size:12px;color:var(--acc);text-decoration:none;letter-spacing:.06em}
 .sfb.block{display:block;width:100%;padding:14px}
-.sfl.enter .sfl-body>*{animation:sfUp .42s cubic-bezier(.23,1,.32,1) both}
+.sfl.enter .sfl-body>*{animation:sfUp .28s cubic-bezier(.23,1,.32,1) both}
 ${stagger}@keyframes sfUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sfl *,.sfl{animation:none!important;transition:none!important}}
+.sfl-x,.sfn-x,.sfg-x,.sfg-bt,.sfg-pz,.sfvp-x,.sfv-x,.sfv-gd,.sfv-ed,.sfm-ov .ob{transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.sfl-x:active,.sfn-x:active,.sfg-x:active,.sfg-bt:active,.sfg-pz:active,.sfvp-x:active,.sfv-x:active,.sfv-gd:active,.sfv-ed:active,.sfm-ov .ob:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.sfl *{animation:none!important}.sfl-panel{transform:none;opacity:0;transition:opacity .2s}.sfl.in .sfl-panel{opacity:1}.sfl.out .sfl-panel{transform:none;opacity:0;transition:opacity .2s}.sfl-mask{transition:opacity .2s}}
 `);
 })(window.__SF);
