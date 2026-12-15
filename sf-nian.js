@@ -344,7 +344,7 @@
 
     // ----- 判定 -----
     function updHud() {
-      els.blood.style.width = clamp(me.blood, 0, 100) + "%"; els.score.textContent = me.score; els.combo.innerHTML = me.brk > 0 ? '<span class="sfn-brk">连击中断</span>' : "连击 " + me.combo + (me.combo > 1 ? ' <span class="sfn-up">↑</span>' : "");
+      els.blood.style.transform = "scaleX(" + clamp(me.blood, 0, 100) / 100 + ")"; els.score.textContent = me.score; els.combo.innerHTML = me.brk > 0 ? '<span class="sfn-brk">连击中断</span>' : "连击 " + me.combo + (me.combo > 1 ? ' <span class="sfn-up">↑</span>' : "");
       els.prot.textContent = me.prot > 0 ? "🧧 福袋保护" : ""; els.prot.classList.toggle("on", me.prot > 0);
     }
     function hitNote(n, q, mult) {
@@ -648,7 +648,7 @@
     function draw(t, dt) {
       var L = me.L, tt = t / 1000;
       g.save();
-      if (me.shake > 0) g.translate((Math.random() - 0.5) * 8 * me.shake * 2, (Math.random() - 0.5) * 8 * me.shake * 2);
+      if (me.shake > 0 && !SF.reduce()) g.translate((Math.random() - 0.5) * 8 * me.shake * 2, (Math.random() - 0.5) * 8 * me.shake * 2);
       drawBg(t);
       // 年兽
       var pose = "fight", sc = null, nx = L.cx, ny = L.cy, ns = L.s, nrot = 0, u = null;
@@ -926,13 +926,15 @@
 .sfn-hud{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 .sfn-x{pointer-events:auto;flex:0 0 36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;font-size:14px}
 .sfn-bl{flex:1;min-width:0}.sfn-bl span{display:block;font-size:10px;letter-spacing:.4em;color:rgba(255,243,220,.7);margin-bottom:4px}
-.sfn-bl div{height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}.sfn-bl i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5b3a,#ffb35a);transition:width .25s}
+.sfn-bl div{height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}.sfn-bl i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5b3a,#ffb35a);transform-origin:0 50%;transition:transform .25s cubic-bezier(.23,1,.32,1)}
 .sfn-sc{text-align:right}.sfn-sc b{display:block;font:300 24px/1 -apple-system,sans-serif;color:#ffd77a;font-variant-numeric:tabular-nums}.sfn-sc small{font-size:11px;color:rgba(255,243,220,.7)}
 .sfn-prot{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));z-index:5;text-align:center;font-size:12px;color:#ffd77a;opacity:0;transition:opacity .3s;pointer-events:none}.sfn-prot.on{opacity:1}
 .sfn-hint{position:absolute;left:10%;right:10%;top:56%;z-index:8;padding:10px 14px;border-radius:14px;text-align:center;font-size:14px;background:rgba(36,10,20,.82);border:1px solid rgba(255,215,122,.5);color:#fff3dc;opacity:0;transition:opacity .25s;pointer-events:none}.sfn-hint.on{opacity:1}
 .sfn-ban{position:absolute;left:0;right:0;top:44%;z-index:6;text-align:center;font:600 28px/1.2 "Songti SC","STSong",serif;letter-spacing:.3em;color:#ffe29a;text-shadow:0 0 18px rgba(255,150,80,.8);opacity:0;pointer-events:none}
 .sfn-ban.on{animation:sfnBan 1.2s ease-out}
 @keyframes sfnBan{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.05)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes sfnFade{0%{opacity:0}18%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sfn-ban.on{animation:sfnFade 1.2s}}
 .sfn-bub{position:absolute;z-index:7;width:160px;padding:8px 11px;border-radius:14px;background:rgba(255,248,232,.95);color:#4a1a12;font-size:13px;line-height:1.5;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
 .sfn-bub.on{opacity:1;transform:none}.sfn-bub.n{background:rgba(255,226,170,.95)}
 .sfn-res{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(10,6,20,.82)}
