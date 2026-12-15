@@ -508,18 +508,18 @@
       var w = st.clientWidth || 1;
       if (Math.abs(n - idx) === 1 && !SF.reduce()) { busy = true; place(n > idx ? -w : w, true); setTimeout(function () { commit(n); }, 350); } else commit(n);
     }
-    var x0 = 0, y0 = 0, dx = 0, axis = "", drag = false, vx = SF.velo();
-    st.addEventListener("pointerdown", function (ev) { if (busy || closed || ev.target.closest("input,button")) return; drag = true; axis = ""; x0 = ev.clientX; y0 = ev.clientY; dx = 0; vx = SF.velo(); vx.add(ev.clientX); });
+    var x0 = 0, y0 = 0, dx = 0, axis = "", drag = false, pid = -1, vx = SF.velo();
+    st.addEventListener("pointerdown", function (ev) { if (busy || closed || ev.target.closest("input,button") || drag) return; drag = true; pid = ev.pointerId; axis = ""; x0 = ev.clientX; y0 = ev.clientY; dx = 0; vx = SF.velo(); vx.add(ev.clientX); });
     st.addEventListener("pointermove", function (ev) {
-      if (!drag) return; var mx = ev.clientX - x0, my = ev.clientY - y0;
+      if (!drag || ev.pointerId !== pid) return; var mx = ev.clientX - x0, my = ev.clientY - y0;
       if (!axis) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; axis = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (axis === "x") { try { st.setPointerCapture(ev.pointerId); } catch (x) {} } }
       if (axis !== "x") return; dx = mx; vx.add(ev.clientX);
       var edge = (dx > 0 && idx === 0) || (dx < 0 && idx === last); place(edge ? dx * 0.25 : dx, false);
     });
-    function up() {
-      if (!drag) return; drag = false; if (axis !== "x") return;
+    function up(ev) {
+      if (!drag || (ev && ev.pointerId !== pid)) return; drag = false; if (axis !== "x") return;
       var w = st.clientWidth || 1, v = vx.get(), dir = dx < 0 ? 1 : -1, can = (dir === 1 && idx < last) || (dir === -1 && idx > 0);
-      if (can && (Math.abs(dx) > w * 0.3 || (Math.abs(v) > 500 && (v < 0) === (dx < 0)))) { busy = true; if (SF.sfx) SF.sfx.tap(); place(dir === 1 ? -w : w, true); setTimeout(function () { commit(idx + dir); }, 350); }
+      if (can && (Math.abs(dx) > w * 0.3 || (Math.abs(dx) > 40 && Math.abs(v) > 110 && (v < 0) === (dx < 0)))) { busy = true; if (SF.sfx) SF.sfx.tap(); place(dir === 1 ? -w : w, true); setTimeout(function () { commit(idx + dir); }, 350); }
       else place(0, true);
     }
     st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
