@@ -151,8 +151,10 @@
   SF.cssApp.push(`
 .roche-plugin-spring-festival{position:relative;display:flex;flex-direction:column;width:calc(100% + env(safe-area-inset-left) + env(safe-area-inset-right));height:calc(100% + env(safe-area-inset-top) + env(safe-area-inset-bottom));margin:calc(0px - env(safe-area-inset-top)) calc(0px - env(safe-area-inset-right)) calc(0px - env(safe-area-inset-bottom)) calc(0px - env(safe-area-inset-left));min-width:0;min-height:0;overflow:hidden;background:#141a3c;color:#fff3dc;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none}
 .roche-plugin-spring-festival *{box-sizing:border-box}
-.sf-view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .5s cubic-bezier(.23,1,.32,1),filter .5s}
-.sfl-open .sf-view{transform:scale(1.1);filter:brightness(.68) saturate(.9)}
+.sf-view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .45s cubic-bezier(.23,1,.32,1)}
+.sfl-open .sf-view{transform:scale(1.1)}
+.roche-plugin-spring-festival::after{content:"";position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .45s}
+.roche-plugin-spring-festival.sfl-open::after{opacity:1}
 .sf-scene{position:relative}
 .sf-bg{position:absolute;inset:0;background:linear-gradient(#141a3c,#2a2450) center/100% 100% no-repeat;background-size:100% 100%;opacity:0;transition:opacity .45s}
 .sf-spot{position:absolute;margin:0;padding:0;border:0;background:none;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -169,7 +171,7 @@
 .sf-cap{position:relative;z-index:1;display:block;width:calc(100% + .9em);height:.3em;margin-top:.22em;border-radius:999px;background:#fff;box-shadow:0 0 .7em rgba(255,255,255,.75);animation:sfCap 3s ease-in-out infinite}
 .sf-silk{position:absolute;left:50%;top:50%;width:calc(100% + 2.6em);height:1.9em;transform:translate(-50%,-66%);pointer-events:none;overflow:visible;animation:sfWob 6s ease-in-out infinite alternate}
 .sf-silk.back{z-index:1}.sf-silk.front{z-index:3;animation-delay:-1.2s}
-.sf-star{position:absolute;z-index:3;width:.55em;height:.55em;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #fff);animation:sfTw 2.4s ease-in-out infinite}
+.sf-star{position:absolute;z-index:3;width:.55em;height:.55em;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #fff)}
 .sf-star.s1{right:-1em;bottom:-.2em}.sf-star.s2{width:.36em;height:.36em;right:-1.6em;bottom:.12em;animation-delay:-1.1s}
 .sf-dot{position:absolute;z-index:3;width:.2em;height:.2em;border-radius:50%;background:#f4efe6;opacity:.85}
 .sf-dot.d1{left:62%;top:-.35em}.sf-dot.d2{left:-.5em;top:55%;width:.14em;height:.14em}.sf-dot.d3{right:-.4em;top:-.1em;width:.12em;height:.12em}
@@ -179,10 +181,10 @@
 .sf-spot.lock .sf-star{opacity:.5;animation:none}
 @keyframes sfGlow{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes sfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes sfCap{50%{box-shadow:0 0 1.1em rgba(255,240,210,.95)}}
+@keyframes sfCap{50%{opacity:.7}}
 @keyframes sfWob{from{transform:translate(-50%,-66%) rotate(-1.2deg) translateX(-3px)}to{transform:translate(-50%,-66%) rotate(1.2deg) translateX(3px)}}
 @keyframes sfTw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.5}}
-@media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk,.sf-star{animation:none}.sf-view{transition:none}}
+@media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk,.sf-star{animation:none}.sf-view{transition:none}.roche-plugin-spring-festival::after{transition:none}}
 .sf-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .sf-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 .sf-back,.sf-all{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
