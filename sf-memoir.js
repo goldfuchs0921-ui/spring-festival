@@ -380,7 +380,7 @@
     for (var s = 0; s < 12; s++) { var star = document.createElement("i"); star.className = "sfm-star"; star.style.cssText = "left:" + (Math.random() * 100).toFixed(1) + "%;top:" + (Math.random() * 100).toFixed(1) + "%;animation-delay:-" + (Math.random() * 3).toFixed(1) + "s"; V.querySelector(".sfm-bgd").appendChild(star); }
     function mk(z) { var d = SF.h("div", "sfm-L"); d.style.zIndex = z; d.innerHTML = '<div class="in"></div><i class="tp"></i>' + CORNER + '<i class="sfm-sh"></i>'; st.appendChild(d); return d; }
     var Ln = mk(1), Lc = mk(2), Lp = mk(3);
-    var ov = SF.h("div", "sfm-ov", '<button class="ob l" data-a="x" type="button">✕</button><button class="ob r sfm-ab" data-a="auto" type="button"></button><span class="sfm-pn"></span>'); st.appendChild(ov);
+    var ov = SF.h("div", "sfm-ov", '<button class="ob l sfm-ab" data-a="auto" type="button"></button><button class="ob r" data-a="x" type="button">✕</button><span class="sfm-pn"></span>'); st.appendChild(ov);
     var abtn = ov.querySelector(".sfm-ab");
     function sh(Ly, v) { Ly.querySelector(".sfm-sh").style.opacity = v; }
     function paintAuto() { abtn.textContent = auto ? "♪" : "静"; abtn.classList.toggle("off", !auto); }
@@ -705,7 +705,7 @@
 .sfm-sh{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(80,45,15,.6),rgba(80,45,15,0) 70%)}
 .sfm-ov{position:absolute;inset:0;z-index:9;pointer-events:none}
 .sfm-ov .ob{position:absolute;top:calc(env(safe-area-inset-top) + 24px);width:34px;height:34px;padding:0;border:0;background:transparent;color:#8a5a1c;font-size:16px;pointer-events:auto}
-.sfm-ov .ob.l{left:24px}.sfm-ov .ob.r{right:24px}.sfm-ov .ob.off{opacity:.5;font-size:13px}
+.sfm-ov .ob.l{left:24px}.sfm-ov .ob.r{right:24px}.sfm-ov .ob[data-a="x"]{box-sizing:border-box;width:36px;height:36px;border:1px solid rgba(138,90,28,.45);border-radius:50%;background:rgba(255,248,230,.35);display:flex;align-items:center;justify-content:center}.sfm-ov .ob.off{opacity:.5;font-size:13px}
 .sfm-pn{position:absolute;left:28px;bottom:16px;font-size:11px;letter-spacing:.15em;color:#9a7a55}
 .sfm-hd{text-align:center;margin-bottom:16px;min-height:50px}.sfm-hd small{display:block;font:italic 13px Georgia,serif;letter-spacing:.3em;color:#b88a2e}.sfm-hd b{display:block;margin-top:2px;font:600 22px/1.4 "Songti SC","STSong",serif;letter-spacing:.3em;color:#3a2410}
 .sfm-cv{position:relative;text-align:center;padding-top:6px}.sfm-cv small{font:italic 13px Georgia,serif;letter-spacing:.3em;color:#b88a2e}
