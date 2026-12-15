@@ -263,7 +263,7 @@
     var root = SF.appRoot; if (!root || G) return;
     startProg = startProg || 0;
     var ov = SF.h("div", "sfg-g"); ov.style.zIndex = SF.zTop();
-    ov.innerHTML = '<div class="sfg-top"><button class="sfg-x" type="button">✕</button><div class="sfg-now"><small>新春晚会</small><b></b></div><button class="sfg-bt" data-a="seat" type="button">座位</button></div>' +
+    ov.innerHTML = '<div class="sfg-top"><div class="sfg-now"><small>新春晚会</small><b></b></div><button class="sfg-bt" data-a="seat" type="button">座位</button><button class="sfg-x" type="button">✕</button></div>' +
       '<div class="sfg-ban"></div><div class="sfg-sub"><small></small><p></p></div>' +
       '<div class="sfg-wait"><button class="sfb" data-a="start" type="button" disabled>开　演</button><p>剧院准备中…</p></div>' +
       '<div class="sfg-bar"><button class="sfg-pz" data-a="pause" type="button" style="display:none">⏸</button><input type="text" maxlength="20" placeholder="发条弹幕…"><button class="sfb sm" data-a="send" type="button">发送</button></div>' +
@@ -1418,7 +1418,7 @@
 .sfg-cv2{pointer-events:none}
 .sfg-top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 .sfg-x,.sfg-bt{pointer-events:auto;flex:0 0 auto;height:36px;min-width:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sfg-x{padding:0;width:36px;font-size:14px}
+.sfg-x{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;font-size:14px}
 .sfg-now{flex:1;min-width:0;text-align:center;padding:4px 10px;border-radius:14px;background:rgba(36,10,20,.45)}
 .sfg-now small{display:block;font-size:10px;letter-spacing:.3em;color:rgba(255,243,220,.7)}
 .sfg-now b{display:block;font:600 14px/1.3 "Songti SC","STSong",serif;color:#ffd77a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
