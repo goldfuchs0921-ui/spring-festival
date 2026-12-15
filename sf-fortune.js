@@ -168,6 +168,8 @@
     '.sff-pop .sff-card b{font:700 60px/1 "STKaiti","KaiTi","Songti SC",serif;color:#ffe29a}.sff-pop p{margin-top:18px}',
     "@keyframes sffFlip{from{transform:rotateY(180deg) scale(.6);opacity:0}to{transform:none;opacity:1}}",
     '.sff-letter{margin:8px 0;padding:22px 20px;border-radius:6px;background:linear-gradient(180deg,#fff1cf,#f3d9a0);color:#6a1a14;font:16px/2 "STKaiti","KaiTi","Songti SC",serif;box-shadow:0 6px 24px rgba(0,0,0,.4)}',
-    ".sff-letter p{margin:0 0 10px;white-space:pre-wrap}.sff-letter em{display:block;text-align:right;font-style:normal;color:#9a2a20}"
+    ".sff-letter p{margin:0 0 10px;white-space:pre-wrap}.sff-letter em{display:block;text-align:right;font-style:normal;color:#9a2a20}",
+    "@keyframes sffFade{from{opacity:0}to{opacity:1}}",
+    "@media (prefers-reduced-motion:reduce){.sff-pop .sff-card{animation:sffFade .3s ease-out}}"
   ].join("\n"));
 })(window.__SF);
