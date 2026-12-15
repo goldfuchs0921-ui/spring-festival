@@ -112,8 +112,8 @@
         var done = function () { ov.remove(); resolve(); };
         if (SF.reduce()) return done();
         bg.style.opacity = 0; hint.style.opacity = 0;
-        var a = env.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + from.dx + "px," + from.dy + "px) scale(" + from.s + ")", opacity: 0 }], { duration: 400, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
-        a.onfinish = done; setTimeout(done, 520);
+        var a = env.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + from.dx + "px," + from.dy + "px) scale(" + from.s + ")", opacity: 0 }], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
+        a.onfinish = done; setTimeout(done, 400);
       }
       ov.querySelector(".sfx-open").onclick = function (e) { e.stopPropagation(); open(); };
       ov.addEventListener("click", function (e) { if (!opened && e.target.closest(".sfx-env")) return; close(); });
