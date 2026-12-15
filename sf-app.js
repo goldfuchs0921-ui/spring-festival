@@ -201,7 +201,7 @@
 @keyframes sfOvIn{from{opacity:0}}
 .roche-plugin-spring-festival{animation:sfRootIn .4s var(--sf-ease) both}
 .roche-plugin-spring-festival button,.sfx button,.sfl button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.sfl-x,.sfv-x,.sfv-gd,.sfvp-x,.sfn-x,.sfg-x,.sfg-pz,.sf-back,.sf-snd{flex:0 0 36px;width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--sf-ease),opacity .2s}
+.sfl-x,.sfv-x,.sfv-gd,.sfvp-x,.sfn-x,.sfg-x,.sfg-pz,.sf-back,.sf-snd{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--sf-ease),opacity .2s}
 .sfl-x:active,.sfv-x:active,.sfv-gd:active,.sfvp-x:active,.sfn-x:active,.sfg-x:active,.sfg-pz:active,.sf-back:active,.sf-snd:active,.sfg-bt:active{transform:scale(.92)}
 .sfg-bt{transition:transform .16s var(--sf-ease)}
 .sfn-g,.sfg-g{animation:sfOvIn .28s var(--sf-ease) both}
