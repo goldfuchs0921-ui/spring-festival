@@ -183,6 +183,7 @@
       '<div class="sfvp-bub"><small></small><p></p><i></i></div><div class="sfvp-ft"></div><div class="sfvp-ban"></div>' +
       '<div class="sfvp-cl"></div><div class="sfvp-cr"></div><div class="sfvp-ct"><em></em><b></b></div>';
     SF.appRoot.appendChild(V);
+    V.style.setProperty("--vw", V.clientWidth + "px"); V.style.setProperty("--vh", V.clientHeight + "px");
     function $(s) { return V.querySelector(s); }
     var si = -1, typeT = 0, typing = false, full = "", curEv = -2, curSeg = -1, closed = false, tr = null;
 
@@ -387,11 +388,11 @@
 .sfvp{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:#10283a;color:var(--tx);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;overflow:hidden;transition:opacity .35s;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .sfvp.in{opacity:1}.sfvp *{box-sizing:border-box}
 .sfvp-sk{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .9s}.sfvp-sk.on{opacity:1}
-.sfvp-sun{position:absolute;z-index:0;width:58px;height:58px;margin-left:-29px;border-radius:50%;opacity:0;pointer-events:none}
+.sfvp-sun{position:absolute;left:0;top:0;z-index:0;width:58px;height:58px;margin-left:-29px;border-radius:50%;opacity:0;pointer-events:none}
 .sfvp-sun.sun{background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd98a);box-shadow:0 0 28px rgba(255,220,140,.85)}
 .sfvp-sun.moon{background:radial-gradient(circle at 35% 30%,#fff,#d9dcf2);box-shadow:inset -12px -4px 0 0 rgba(120,130,175,.4),0 0 24px rgba(200,210,255,.7)}
 .sfvp-sun.go{animation:sfvpSun 4.8s ease-in-out forwards}
-@keyframes sfvpSun{0%{left:-10%;top:30%;opacity:0}12%{opacity:1}50%{left:50%;top:11%}88%{opacity:1}100%{left:110%;top:30%;opacity:0}}
+@keyframes sfvpSun{0%{transform:translate(calc(var(--vw)*-.1),calc(var(--vh)*.3));opacity:0}12%{opacity:1}50%{transform:translate(calc(var(--vw)*.5),calc(var(--vh)*.11))}88%{opacity:1}100%{transform:translate(calc(var(--vw)*1.1),calc(var(--vh)*.3));opacity:0}}
 .sfvp-top{position:relative;display:flex;align-items:center;gap:10px;padding:10px 16px 0}
 .sfvp-x{position:relative;z-index:8;flex:0 0 36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--cbd);background:var(--cbg);color:var(--ctx);font-size:14px}
 .sfvp-seg{flex:0 0 auto;font-size:11px;letter-spacing:.3em;color:var(--k)}
