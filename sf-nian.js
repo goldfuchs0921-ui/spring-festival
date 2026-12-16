@@ -1002,9 +1002,7 @@
 .sfn-tp{margin:12px 0 0;font-size:12px;color:#dca898}
 .sfn-bt{display:flex;gap:10px;margin-top:20px}
 `);
-  SF.cssChat.push([...]) 的内容
-/*
-SF.cssChat.push([
+  SF.cssChat.push([
   ".sfc-n3{position:relative;width:268px;max-width:100%;height:152px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#dce7f0 0%,#f7eee6 26%,#f0b6b0 48%,#dd6a58 74%,#a8323c 100%);color:#33262a;font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;box-shadow:0 6px 22px rgba(90,50,60,.14),0 1px 2px rgba(90,50,60,.1);transform-origin:22% 100%;opacity:0;transform:scale(.95) translateY(6px);transition:transform .24s cubic-bezier(.16,1,.3,1),opacity .24s cubic-bezier(.16,1,.3,1),box-shadow .16s cubic-bezier(.16,1,.3,1)}",
   ".sfc-n3.in{opacity:1;transform:none}",
   ".sfc-n3 .n3-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .28s cubic-bezier(.16,1,.3,1)}",
