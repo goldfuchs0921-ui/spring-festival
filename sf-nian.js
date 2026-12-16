@@ -847,10 +847,66 @@
   SF.nian = {
     openSettings: function () { return openSettings(); },
     mountCard: function (c, m, r) {
-      SF.setRoche(r);
-      var cd = m.cardData || {};
-      c.replaceChildren(SF.h("div", "sfc-nn", '<b class="sfc-nn-g">' + SF.esc(cd.grade || "") + "</b><div><strong>" + (cd.win ? "吓跑了年兽！" : "年兽还在…") + "</strong><em>难度" + SF.esc((DIFFS[cd.diff] || {}).n || "") + " · " + SF.esc(cd.score) + " 分 · " + SF.esc(cd.combo) + " 连击</em></div>"));
-    },
+  SF.setRoche(r);
+  var cd = m.cardData || {}, E = SF.esc, D = DIFFS[cd.diff] || { n: "" };
+  var win = !!cd.win, res = win ? "吓跑了年兽！" : "年兽还在…";
+  function n(v) { return E(v == null ? 0 : v); }
+  var g = n(cd.grade), sc = n(cd.score), cb = n(cd.combo), df = E(D.n || "");
+  // 细致化质感层：与定稿 SVG 完全一致
+  var gold = "#ffe0c0", light = "#fff2ee", cel = "#dce7f0", cin = "#a8323c";
+  function petal(x, y, rad, op, hollow) {
+    var rot = ((x * 7 + y * 3) % 360).toFixed(0), s = "";
+    for (var i = 0; i < 5; i++) {
+      s += '<ellipse cx="0" cy="' + (-rad * .72).toFixed(2) + '" rx="' + (rad * .36).toFixed(2) + '" ry="' + (rad * .62).toFixed(2) + '" transform="rotate(' + (i * 72) + ')"/>';
+    }
+    return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + rot + ')" ' +
+      (hollow ? 'fill="none" stroke="' + gold + '" stroke-width=".7"' : 'fill="' + gold + '"') + ' opacity="' + op.toFixed(2) + '">' +
+      s + '<circle r="' + (rad * .26).toFixed(2) + '" ' + (hollow ? 'fill="' + gold + '" stroke="none"' : 'fill="' + light + '"') + '/></g>';
+  }
+  // 固定种子伪随机，保证每次挂载的花瓣分布一致（不会重渲染一次换一批）
+  var seed = 413;
+  function rr() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var A = '<defs>' +
+    '<pattern id="n3wf" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0 H3 M0 0 V3" stroke="#33262a" stroke-width=".28" opacity=".055"/></pattern>' +
+    '<pattern id="n3ws" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 H6 M0 3 H6" stroke="' + gold + '" stroke-width=".32" opacity=".07"/></pattern>' +
+    '<radialGradient id="n3gc" cx="18%" cy="12%" r="62%"><stop offset="0" stop-color="' + cel + '" stop-opacity=".34"/><stop offset="100%" stop-color="' + cel + '" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="n3gw" cx="80%" cy="76%" r="58%"><stop offset="0" stop-color="' + gold + '" stop-opacity=".26"/><stop offset="100%" stop-color="' + gold + '" stop-opacity="0"/></radialGradient>' +
+    '<filter id="n3nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".07"/></feComponentTransfer></filter>' +
+    '</defs>' +
+    '<rect width="268" height="152" fill="url(#n3wf)"/><rect width="268" height="152" fill="url(#n3ws)"/>' +
+    '<rect width="268" height="152" fill="url(#n3gc)"/><rect width="268" height="152" fill="url(#n3gw)"/>';
+  [[4, 3.2, 4.6, .6], [10, 2.2, 3.2, .46], [12, 1.3, 2.1, .34]].forEach(function (S) {
+    for (var i = 0; i < S[0]; i++) {
+      var x = 8 + rr() * 252, y = 8 + rr() * 136, rad = S[1] + rr() * (S[2] - S[1]);
+      if (x > 55 && x < 170 && y > 42 && y < 108 && rr() > .4) continue;
+      A += petal(x, y, rad, S[3] * (.4 + rr() * .6), false);
+    }
+  });
+  for (var q = 0; q < 3; q++) A += petal(12 + rr() * 244, 12 + rr() * 128, 2.4 + rr() * 1.4, .4, true);
+  A += '<rect x="7" y="7" width="254" height="138" rx="9" fill="none" stroke="' + light + '" stroke-width=".6" opacity=".28"/>' +
+    '<circle cx="240" cy="33" r="17" fill="none" stroke="' + cin + '" stroke-width=".6" opacity=".42"/>' +
+    '<circle cx="214" cy="76" r="34" fill="' + cin + '" opacity=".2"/>' +
+    '<circle cx="214" cy="76" r="34" fill="none" stroke="' + gold + '" stroke-width=".6" opacity=".3"/>' +
+    '<path d="M0 108 H268" stroke="' + gold + '" stroke-width=".6" opacity=".22"/>' +
+    '<rect width="268" height="152" filter="url(#n3nz)" opacity=".5"/>';
+
+  // data-m 为分层序号：0 竖标 / 1 结果+评级 / 2 数字 / 3 单位 / 4 数据行+编号
+  var H = '<svg class="n3-art" viewBox="0 0 268 152">' + A + '</svg>' +
+    '<span class="n3-en" data-m="0">BEAT NIAN</span>' +
+    '<span class="n3-tick" data-m="0">· · · · · · ·</span>' +
+    '<i class="n3-ln"></i>' +
+    '<span class="n3-res" data-m="1">' + res + '</span>' +
+    '<span class="n3-rk" data-m="1">' + g + '</span>' +
+    '<b class="n3-num" data-m="2">' + sc + '</b>' +
+    '<span class="n3-unit" data-m="3">PTS / ' + g + '</span>' +
+    '<i class="n3-hair"></i>' +
+    '<span class="n3-dat" data-m="4">' + cb + ' 连击 · ' + n(cd.good) + '/' + n(cd.ok) + '/' + n(cd.miss) + '</span>' +
+    '<span class="n3-idx" data-m="4">NO. ' + sc + ' / ' + df + '</span>';
+  var el = SF.h("div", "sfc-n3", H);
+  c.replaceChildren(el);
+  // 双 rAF 触发入场：让浏览器先落地初始态，transition 才会真正跑
+  requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
+},
     open: async function () {
       var L = SF.layer(SF.appRoot, "打年兽", { full: true, k: "BEAT NIAN", key: "nian" });
       if (!L) return;
@@ -946,9 +1002,31 @@
 .sfn-tp{margin:12px 0 0;font-size:12px;color:#dca898}
 .sfn-bt{display:flex;gap:10px;margin-top:20px}
 `);
-  SF.cssChat.push([
-    ".sfc-nn{display:flex;gap:12px;align-items:center;width:230px;max-width:100%;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#2a1840,#7a2230);color:#fff3dc;box-shadow:0 6px 18px rgba(60,20,40,.35);font-family:-apple-system,'PingFang SC',sans-serif}",
-    ".sfc-nn-g{flex:0 0 46px;height:46px;border-radius:50%;border:2px solid #ffd77a;text-align:center;font:700 26px/42px 'Songti SC',serif;color:#ffd77a}",
-    ".sfc-nn strong{display:block;font:600 14.5px/1.4 sans-serif}.sfc-nn em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;opacity:.85}"
-  ].join("\n"));
+  SF.cssChat.push([...]) 的内容
+/*
+SF.cssChat.push([
+  ".sfc-n3{position:relative;width:268px;max-width:100%;height:152px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#dce7f0 0%,#f7eee6 26%,#f0b6b0 48%,#dd6a58 74%,#a8323c 100%);color:#33262a;font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;box-shadow:0 6px 22px rgba(90,50,60,.14),0 1px 2px rgba(90,50,60,.1);transform-origin:22% 100%;opacity:0;transform:scale(.95) translateY(6px);transition:transform .24s cubic-bezier(.16,1,.3,1),opacity .24s cubic-bezier(.16,1,.3,1),box-shadow .16s cubic-bezier(.16,1,.3,1)}",
+  ".sfc-n3.in{opacity:1;transform:none}",
+  ".sfc-n3 .n3-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .28s cubic-bezier(.16,1,.3,1)}",
+  ".sfc-n3.in .n3-art{opacity:1}",
+  ".sfc-n3>span,.sfc-n3>b{position:absolute;z-index:3;white-space:nowrap;opacity:0;transform:translateY(5px);transition:opacity .22s cubic-bezier(.16,1,.3,1),transform .22s cubic-bezier(.16,1,.3,1)}",
+  ".sfc-n3.in>span,.sfc-n3.in>b{opacity:1;transform:none}",
+  ".sfc-n3.in [data-m='0']{transition-delay:.02s}.sfc-n3.in [data-m='1']{transition-delay:.06s}",
+  ".sfc-n3.in [data-m='2']{transition-delay:.10s}.sfc-n3.in [data-m='3']{transition-delay:.14s}",
+  ".sfc-n3.in [data-m='4']{transition-delay:.18s}",
+  ".sfc-n3.in .n3-tick{opacity:.5}.sfc-n3.in .n3-idx{opacity:.85}",
+  ".sfc-n3 .n3-en{left:16px;top:16px;writing-mode:vertical-rl;letter-spacing:.34em;font:500 8.5px/1 ui-monospace,Menlo,monospace;color:#8a4a50}",
+  ".sfc-n3 .n3-tick{left:44px;top:20px;writing-mode:vertical-rl;font:500 7px/1 monospace;letter-spacing:.5em;color:#8a4a50;opacity:.5}",
+  ".sfc-n3 .n3-ln{position:absolute;left:40px;top:18px;bottom:18px;width:1px;background:rgba(150,60,66,.48);opacity:.55;z-index:2}",
+  ".sfc-n3 .n3-res{left:60px;top:24px;font:600 16px/1.35 'Songti SC','STSong',serif;letter-spacing:.1em;color:#33262a}",
+  ".sfc-n3 .n3-num{left:60px;top:58px;font:300 34px/1 -apple-system,'PingFang SC',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#a8323c}",
+  ".sfc-n3 .n3-unit{left:60px;top:96px;font:500 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.28em;color:#8a4a50}",
+  ".sfc-n3 .n3-hair{position:absolute;left:60px;right:18px;bottom:36px;height:1px;background:#fff2ee;opacity:.32;z-index:2}",
+  ".sfc-n3 .n3-dat{left:60px;bottom:18px;font-size:9px;line-height:1;letter-spacing:.11em;font-variant-numeric:tabular-nums;color:#fff2ee}",
+  ".sfc-n3 .n3-rk{right:18px;top:24px;font:600 18px/1 'Songti SC',serif;color:#a8323c}",
+  ".sfc-n3 .n3-idx{right:18px;bottom:18px;font:500 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;font-variant-numeric:tabular-nums;color:#fff2ee;opacity:.85}",
+  "@media(hover:hover){.sfc-n3.in:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(90,50,60,.2),0 1px 2px rgba(90,50,60,.1)}}",
+  ".sfc-n3.in:active{transform:scale(.97);transition-duration:.12s}",
+  "@media(prefers-reduced-motion:reduce){.sfc-n3,.sfc-n3>span,.sfc-n3>b,.sfc-n3 .n3-art{transition:none!important}.sfc-n3{opacity:1;transform:none}.sfc-n3>span,.sfc-n3>b,.sfc-n3 .n3-art{opacity:1;transform:none}}"
+].join("\n"));
 })(window.__SF);
