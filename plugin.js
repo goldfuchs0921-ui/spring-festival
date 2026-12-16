@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var BASE = "https://raw.githubusercontent.com/goldfuchs0921-ui/spring-festival/main/";
-  var VER = "1.14.2";
+  var VER = "1.14.3";
   var MODULES = [
     "sf-data.js", "sf-core.js", "sf-sfx.js", "sf-fireworks.js", "sf-fortune.js",
     "sf-redpacket.js", "sf-papercut.js", "sf-couplets.js", "sf-riddle.js", "sf-nian.js", "sf-gala3d.js", "sf-gala.js", "sf-watch.js", "sf-test.js", "sf-memoir.js", "sf-visit.js", "sf-settings.js", "sf-allin.js", "sf-app.js"
