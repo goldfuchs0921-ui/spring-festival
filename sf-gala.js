@@ -169,7 +169,7 @@
     var usr = "观众叫「" + me + "」。演员（只能从这些人里选）：\n" + roster.map(function (c) { return "- " + brief(c, 120); }).join("\n") +
       "\n\n请排一台新春晚会，共 " + st.n + " 个节目，节目类型从 [" + KINDS.join("、") + "] 里选，尽量不重复；每个节目安排 1 到 3 位演员，每位演员至少上台一次，安排要符合各自性格。" +
       (st.pitch.length ? "观众想看的节目（必须包含）：" + st.pitch.join("、") + "。" : "") +
-      "只输出 JSON：{\"title\":\"晚会标题(8字内)\",\"programs\":[{\"name\":\"节目名(8字内)\",\"kind\":\"类型\",\"cast\":[\"演员名\"],\"blurb\":\"一句话看点(20字内)\"}]}";
+      "只输出 JSON：{\"title\":\"晚会标题(8字内)\",\"programs\":[{\"name\":\"节目名(10字内)\",\"kind\":\"类型\",\"cast\":[\"演员名\"],\"blurb\":\"一句话看点(20字内)\"}]}";
     var j = SF.parseJson(await SF.ai("你是春晚总导演，熟悉每位演员的性格。", usr, 0.9));
     if (!j || !Array.isArray(j.programs) || !j.programs.length) throw new Error("没有拿到节目单，请再试一次");
     var rs = roster.map(function (c) { return { id: c.id, name: SF.cname(c) }; }), ptr = 0;
@@ -177,7 +177,7 @@
       var cast = (Array.isArray(p.cast) ? p.cast : []).map(function (n) { return idByName(rs, n); }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 3);
       if (!cast.length) { cast = [rs[ptr % rs.length].id]; ptr++; }
       var kind = KINDS.indexOf(p.kind) >= 0 ? p.kind : "小品";
-      return { name: clean(p.name, 10) || "新春节目", kind: kind, cast: cast, blurb: clean(p.blurb, 24), pr: -1 };
+      return { name: clean(p.name, 18) || "新春节目", kind: kind, cast: cast, blurb: clean(p.blurb, 24), pr: -1 };
     });
     return { title: clean(j.title, 10) || "新春大联欢", programs: progs };
   }
@@ -1262,7 +1262,7 @@
           h += '<h4>节目数</h4><div class="sf-seg">' + [4, 5, 6].map(function (n) { return '<span data-n="' + n + '" class="' + (st.n === n ? "on" : "") + '">' + n + " 个</span>"; }).join("") + "</div>";
           h += '<h4>怎么排</h4><div class="sf-seg"><span data-m="preset" class="' + (st.mode === "preset" ? "on" : "") + '">预设（免费）</span><span data-m="ai" class="' + (st.mode === "ai" ? "on" : "") + '">AI 编排</span></div>';
           h += '<p class="tip" style="margin-top:8px">' + (st.mode === "ai" ? "AI 编排：先出大纲 1 次，你确认后再写台词、特效和角色反应 1 次，共 2 次。" : "预设：用现成的节目和台词，不调 AI。") + "</p>";
-          h += '<h4>我想看的节目（可选，最多 3 个）</h4><div class="sfrow"><input type="text" class="sfg-pi" maxlength="10" placeholder="比如：猜拳大赛" value="' + SF.esc(st.pitchText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addpitch" type="button">添加</button></div>';
+          h += '<h4>我想看的节目（可选，最多 3 个）</h4><div class="sfrow"><input type="text" class="sfg-pi" maxlength="18" placeholder="比如：猜拳大赛" value="' + SF.esc(st.pitchText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addpitch" type="button">添加</button></div>';
           if (st.pitch.length) h += '<div style="margin-top:10px">' + st.pitch.map(function (p, k) { return '<span class="sfchip on" data-x="' + k + '">《' + SF.esc(p) + "》 ✕</span>"; }).join("") + "</div>";
           h += (GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="gen" type="button">生成节目单</button>') + '<div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="home">返回</span></div>';
         } else if (view === "outline" && draft) {
@@ -1270,7 +1270,7 @@
           h += "<h4>节目单 · " + draft.programs.length + " 个</h4>" + (draft.programs.length ? '<div class="sf-card">' + draft.programs.map(function (p, k) {
             return '<div class="sfg-pc"><div class="sfg-pn"><b>' + (k + 1) + '</b></div><div class="sfg-pb"><strong>《' + SF.esc(p.name) + "》</strong><em>" + SF.esc(p.kind) + " · " + SF.esc(castNames(p)) + "</em>" + (p.blurb ? "<p>" + SF.esc(p.blurb) + "</p>" : "") + '</div><div class="sfg-pa"><span data-u="' + k + '">↑</span><span data-d="' + k + '">↓</span><span data-r="' + k + '">删</span></div></div>';
           }).join("") + "</div>" : '<p class="tip">节目单是空的，加一个吧。</p>');
-          h += '<h4>再加一个我想看的</h4><div class="sfrow"><input type="text" class="sfg-ai" maxlength="10" placeholder="节目名" value="' + SF.esc(st.addText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addprog" type="button">加入</button></div>';
+          h += '<h4>再加一个我想看的</h4><div class="sfrow"><input type="text" class="sfg-ai" maxlength="18" placeholder="节目名" value="' + SF.esc(st.addText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addprog" type="button">加入</button></div>';
           h += GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="make" type="button">' + (st.mode === "ai" ? "确认，生成台词（AI 1 次）" : "确认，进场看春晚") + '</button>';
           h += '<div class="sfrow" style="justify-content:center;gap:22px;margin-top:10px"><span class="sf-lnk" data-a="regen">重新排' + (st.mode === "ai" ? "（AI 1 次）" : "") + '</span><span class="sf-lnk" data-a="setup">返回设置</span></div>';
         }
