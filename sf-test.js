@@ -119,8 +119,7 @@
 .sft-th.noon{background:radial-gradient(circle at 35% 30%,#ffffff,#ffe27a);box-shadow:0 0 18px rgba(255,236,120,1)}
 .sft-th.dusk{background:radial-gradient(circle at 35% 30%,#fff0c4,#ffb86b);box-shadow:0 0 16px rgba(255,190,110,.95)}
 .sft-th.night{background:radial-gradient(circle at 35% 30%,#ffffff,#d9dcf2);box-shadow:inset -7px -3px 0 0 rgba(120,130,175,.4),0 0 14px rgba(200,210,255,.8)}
-.sft-track.snap .sft-th{transition:left .32s cubic-bezier(.22,1,.36,1)}
-.sft-track.snap .sft-art{transition:clip-path .32s cubic-bezier(.22,1,.36,1)}
+.sft-track.snap .sft-art{transition:clip-path .32s cubic-bezier(.23,1,.32,1)}
 .sft-lbs{position:relative;height:36px}
 .sft-lbs span{position:absolute;top:6px;transform:translateX(-50%);font-size:13px;color:var(--k);white-space:nowrap;padding:2px 4px}
 .sft-lbs span.on{color:var(--big);font-weight:700}

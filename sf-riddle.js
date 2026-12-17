@@ -215,7 +215,7 @@
 .sfrd-ans{margin:6px 0;font:600 30px/1.3 "Songti SC","STSong",serif;letter-spacing:.2em;color:var(--big)}
 .sfrd-say{margin:10px 0 0;font-size:13.5px;line-height:1.7;color:var(--tx)}
 .sfrd-wr{text-align:center;color:var(--acc)}
-.sfrd-p{position:absolute;left:50%;top:44%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);pointer-events:none;animation:sfrdP 1s cubic-bezier(.2,.8,.3,1) forwards}
+.sfrd-p{position:absolute;left:50%;top:44%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);pointer-events:none;animation:sfrdP 1s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfrdP{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sfrd-lan{animation:none}}
 `);

@@ -97,7 +97,7 @@
       requestAnimationFrame(function () { bg.style.opacity = 1; });
       var er = env.getBoundingClientRect();
       var from = rect ? { dx: rect.left + rect.width / 2 - (er.left + er.width / 2), dy: rect.top + rect.height / 2 - (er.top + er.height / 2), s: Math.max(0.2, rect.width / er.width) } : { dx: 0, dy: 0, s: 0.5 };
-      if (!SF.reduce()) env.animate([{ transform: "translate(" + from.dx + "px," + from.dy + "px) scale(" + from.s + ")", opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 560, easing: "cubic-bezier(.2,.9,.25,1)" });
+      if (!SF.reduce()) env.animate([{ transform: "translate(" + from.dx + "px," + from.dy + "px) scale(" + from.s + ")", opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 560, easing: "cubic-bezier(.23,1,.32,1)" });
       function open() {
         if (opened) return; opened = true;
         ov.classList.add("open");
@@ -297,7 +297,7 @@
 .sfx-fw{position:absolute;inset:0;pointer-events:none;stroke:rgba(236,200,130,.55);stroke-width:1;fill:rgba(236,200,130,.55);stroke-linecap:round;animation:sfxTw 3s ease-in-out infinite}
 @keyframes sfxTw{50%{opacity:.55}}
 .sfx-env{position:relative;width:min(76vw,300px);aspect-ratio:300/450;border-radius:18px;overflow:hidden;background:#c8402f;box-shadow:0 24px 70px rgba(0,0,0,.55)}
-.sfx-paper{position:absolute;left:8%;right:8%;top:4%;height:40%;border-radius:10px;background:linear-gradient(180deg,#fff6df,#f6e0b4);z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9% 12px 0;text-align:center;color:#8f1420;transform:scale(.94) translateY(8%);transition:transform .7s cubic-bezier(.2,.9,.25,1) .25s}
+.sfx-paper{position:absolute;left:8%;right:8%;top:4%;height:40%;border-radius:10px;background:linear-gradient(180deg,#fff6df,#f6e0b4);z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9% 12px 0;text-align:center;color:#8f1420;transform:scale(.94) translateY(8%);transition:transform .7s cubic-bezier(.23,1,.32,1) .25s}
 .sfx.open .sfx-paper{transform:none}
 .sfx-paper small{font:600 11px/1 "Songti SC","STSong",serif;letter-spacing:.3em;color:#b3322a}
 .sfx-amt{font:700 32px/1.1 "Songti SC","STSong",serif;color:#a51a26;font-variant-numeric:tabular-nums}
@@ -309,7 +309,7 @@
 .sfx-tassel b{position:absolute;left:-8px;top:42px;width:16px;height:16px;border-radius:50%;border:2px solid #f0c970;background:#e24a3a}
 .sfx-tassel u{position:absolute;left:-7px;top:58px;width:14px;height:54px;background:linear-gradient(180deg,#f7d98a,#d9a043);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
 .sfx.open .sfx-tassel{opacity:0;transform:translateY(20px)}
-.sfx-flap{position:absolute;inset:0;z-index:4;transition:transform .75s cubic-bezier(.3,.9,.3,1),opacity .55s}
+.sfx-flap{position:absolute;inset:0;z-index:4;transition:transform .75s cubic-bezier(.23,1,.32,1),opacity .55s}
 .sfx-flap svg{position:absolute;inset:0;width:100%;height:100%}
 .sfx.open .sfx-flap{transform:translateY(-34%);opacity:0}
 .sfx-ttl{position:absolute;left:0;right:0;top:12%;text-align:center;font:600 26px/1 "Songti SC","STSong",serif;letter-spacing:.2em;color:#ffe3a8;text-shadow:0 2px 8px rgba(120,20,10,.35)}
@@ -319,7 +319,7 @@
 .sfx.open .sfx-open{animation:sfxGone .6s forwards;pointer-events:none}
 @keyframes sfxPulse{50%{transform:scale(1.07)}}
 @keyframes sfxGone{to{transform:rotateY(540deg) scale(0);opacity:0}}
-.sfx-p{position:fixed;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);animation:sfxP 1.2s cubic-bezier(.2,.8,.3,1) forwards}
+.sfx-p{position:fixed;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);animation:sfxP 1.2s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfxP{0%{transform:translate(0,0) scale(.2);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 80px)) scale(1);opacity:0}}
 .sfx-hint{position:absolute;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom));text-align:center;color:rgba(255,235,200,.85);letter-spacing:.4em;font-size:12px;opacity:0;transition:opacity .5s}
 @media (prefers-reduced-motion:reduce){.sfx *,.sfc-rp{animation:none!important;transition:none!important}}

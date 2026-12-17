@@ -906,7 +906,7 @@
     }
     function drawOverlay(t) {
       if (!me.gl) { var vg = g.createRadialGradient(W / 2, H * 0.5, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.78); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.62)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
-      if (me.flash > 0.02) { g.fillStyle = "rgba(255,246,220," + Math.min(0.6, me.flash * 0.6) + ")"; g.fillRect(0, 0, W, H); }
+      if (me.flash > 0.02 && !SF.reduce()) { g.fillStyle = "rgba(255,246,220," + Math.min(0.6, me.flash * 0.6) + ")"; g.fillRect(0, 0, W, H); }
       me.parts.forEach(function (p) { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
       g.font = DFONT; g.textBaseline = "middle"; g.textAlign = "left";
       var sk = me.sneakO;
@@ -1072,7 +1072,6 @@
       me.stop = true; cancelAnimationFrame(me.raf);
       window.removeEventListener("resize", onRs); document.removeEventListener("visibilitychange", onVis);
       if (me.seatL && me.seatL.alive) me.seatL.close(true);
-      if (g3) { try { g3.dispose(); } catch (e) { /* 忽略 */ } }
       if (me.rec.length) {
         var rec = me.rec.slice();
         SF.st.get("gala_shows", []).then(function (arr) {
@@ -1080,7 +1079,9 @@
           if (it) { it.mine = (it.mine || []).concat(rec).slice(-80); return SF.st.set("gala_shows", arr); }
         });
       }
-      if (ov.parentNode) ov.remove(); G = null;
+      var old3 = g3, drop = function () { if (old3) { try { old3.dispose(); } catch (e) { /* 忽略 */ } } };
+      if (ov.parentNode) SF.fadeOut(ov, drop); else drop();
+      G = null;
     }
     function sendDan() {
       var inp = $(".sfg-bar input"), t = inp.value.trim().slice(0, 20); if (!t || !me.ready) return;
@@ -1423,7 +1424,7 @@
 .sfg-now small{display:block;font-size:10px;letter-spacing:.3em;color:rgba(255,243,220,.7)}
 .sfg-now b{display:block;font:600 14px/1.3 "Songti SC","STSong",serif;color:#ffd77a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sfg-ban{position:absolute;left:0;right:0;top:38%;z-index:6;text-align:center;padding:0 20px;font:600 26px/1.3 "Songti SC","STSong",serif;letter-spacing:.24em;color:#ffe29a;text-shadow:0 0 18px rgba(255,150,80,.85);opacity:0;pointer-events:none}
-.sfg-ban.on{animation:sfgBan 2.6s ease-out}
+.sfg-ban.on{animation:sfgBan 2.6s cubic-bezier(.23,1,.32,1)}
 @keyframes sfgBan{0%{opacity:0;transform:scale(.75)}12%{opacity:1;transform:scale(1.04)}75%{opacity:1}100%{opacity:0;transform:scale(1)}}
 .sfg-sub{position:absolute;left:5%;right:5%;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;padding:10px 14px;border-radius:14px;text-align:center;background:rgba(20,6,16,.78);border:1px solid rgba(255,215,122,.4);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 .sfg-sub.on{opacity:1}

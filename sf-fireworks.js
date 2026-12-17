@@ -14,7 +14,7 @@
   function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
 
   function burst(x, y, color) {
-    var n = 60 + Math.floor(Math.random() * 30), ring = Math.random() < 0.35;
+    var n = SF.reduce() ? 24 : 60 + Math.floor(Math.random() * 30), ring = Math.random() < 0.35;
     var c2 = SF.pick(COLORS);
     for (var i = 0; i < n; i++) {
       var a = (Math.PI * 2 * i) / n + Math.random() * 0.1;
@@ -76,7 +76,7 @@
       p.age += dt;
       var a;
       if (p.text) {
-        var k = Math.min(p.age / 0.9, 1), e = 1 - Math.pow(1 - k, 3);
+        var k = SF.reduce() ? 1 : Math.min(p.age / 0.9, 1), e = 1 - Math.pow(1 - k, 3);
         p.x = p.ox + (p.tx - p.ox) * e + (k >= 1 ? Math.sin(p.age * 9 + p.tx) * 0.25 : 0);
         p.y = p.oy + (p.ty - p.oy) * e;
         a = p.age < 2.6 ? 1 : Math.max(0, 1 - (p.age - 2.6));
@@ -105,7 +105,7 @@
       var id = setInterval(function () {
         if (Date.now() > end) { clearInterval(id); return; }
         for (var i = 0; i < 2; i++) launch(W * (0.12 + Math.random() * 0.76), H * (0.1 + Math.random() * 0.4));
-      }, 380);
+      }, SF.reduce() ? 1200 : 380);
       timers.push(id);
       return function () { clearInterval(id); };
     },

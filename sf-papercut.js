@@ -104,7 +104,7 @@
     // 页面位置完全由手指位移 dx 决定；松手后的动画只是把 dx 推到终点
     function place(dx, anim) {
       var w = stage.clientWidth || 1, p = Math.min(1, Math.abs(dx) / w);
-      var tr = anim ? "transform .34s cubic-bezier(.22,1,.36,1),opacity .34s" : "none";
+      var tr = anim ? "transform .34s cubic-bezier(.23,1,.32,1),opacity .34s" : "none";
       ["p", "c", "n"].forEach(function (k) { pg[k].style.transition = tr; });
       pg.c.style.transform = "translateX(" + dx + "px) scale(" + (1 - 0.08 * p) + ")"; pg.c.style.opacity = 1 - 0.35 * p;
       pg.p.style.transform = "translateX(" + (dx - w) + "px) scale(" + (dx > 0 ? 0.92 + 0.08 * p : 0.92) + ")"; pg.p.style.opacity = dx > 0 ? 0.65 + 0.35 * p : 0.65;
@@ -168,13 +168,13 @@
     }, { passive: true });
     strip.addEventListener("click", function (e) { var t = e.target.closest(".sfv-t"); if (t) { goTo(+t.dataset.i, true); scrollStrip(+t.dataset.i, true); } });
 
-    function goTo(n, animate, fromStrip) {
+    function goTo(n, animate, fromStrip, from, vel) {
       n = Math.max(0, Math.min(items.length - 1, n)); if (n === idx || busy) return;
       var dir = n > idx ? 1 : -1;
       if (SF.sfx) SF.sfx.tap();
       if (animate && Math.abs(n - idx) === 1 && !SF.reduce()) {
-        busy = 1; place(-dir * stage.clientWidth, true);
-        setTimeout(function () { idx = n; fill(); place(0, false); info(); busy = 0; if (!fromStrip) scrollStrip(idx, true); }, 340);
+        busy = 1;
+        SF.spring(from || 0, -dir * stage.clientWidth, vel || 0, function (x) { place(x, false); }, function () { idx = n; fill(); place(0, false); info(); busy = 0; if (!fromStrip) scrollStrip(idx, true); });
       } else { idx = n; fill(); place(0, false); info(); if (!fromStrip) scrollStrip(idx, true); }
     }
 
@@ -205,12 +205,12 @@
         var w = stage.clientWidth, v = vx.get(), dir = dx < 0 ? 1 : -1;
         var can = (dir === 1 && idx < items.length - 1) || (dir === -1 && idx > 0);
         var fast = Math.abs(dx) > 40 && Math.abs(v) > 110 && (v < 0) === (dx < 0);
-        if (can && (Math.abs(dx) > w * 0.5 || fast)) goTo(idx + dir, true);
-        else { place(0, true); }
+        if (can && (Math.abs(dx) > w * 0.5 || fast)) goTo(idx + dir, true, false, dx, v);
+        else { busy = 1; SF.spring(can ? dx : dx * 0.3, 0, v, function (x) { place(x, false); }, function () { busy = 0; }); }
       } else if (axis === "y") {
         var v2 = vy.get(), H = V.clientHeight;
         if (dy > H * 0.25 || (dy > 40 && v2 > 110)) closeV();
-        else { V.style.transition = "transform .34s cubic-bezier(.22,1,.36,1)"; V.style.transform = ""; bgEl.style.opacity = ""; setTimeout(function () { V.style.transition = ""; }, 360); }
+        else { V.style.transition = "transform .34s cubic-bezier(.23,1,.32,1)"; V.style.transform = ""; bgEl.style.opacity = ""; setTimeout(function () { V.style.transition = ""; }, 360); }
       }
     }
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
@@ -522,7 +522,7 @@
 .sfp-sw{position:absolute;right:8px;bottom:8px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:24px}
 .sfp-c.ci .sfp-sw{right:14%;bottom:14%}
 .sfp-acts2{display:flex;align-items:center;gap:14px;margin-top:16px}
-.sfv{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);color:var(--tx);opacity:0;transform:scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+.sfv{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);color:var(--tx);opacity:0;transform:scale(.96);transition:opacity .24s,transform .28s cubic-bezier(.23,1,.32,1);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
 .sfv.in{opacity:1;transform:none}.sfv *{box-sizing:border-box}
 .sfv-bg{position:absolute;inset:0;background:var(--panel);z-index:0}
 .sfv-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0}

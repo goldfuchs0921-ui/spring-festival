@@ -41,8 +41,8 @@
     if (SF.sfx) SF.sfx.flip();
     var o = SF.h("div", "sff-pop", '<div class="sff-card"><b>' + t.ch + "</b></div><p>获得福卡「" + t.ch + "」</p>");
     root.appendChild(o);
-    o.onclick = function () { o.remove(); };
-    setTimeout(function () { if (o.parentNode) o.remove(); }, 2600);
+    o.onclick = function () { SF.fadeOut(o); };
+    setTimeout(function () { if (o.parentNode) SF.fadeOut(o); }, 2600);
   }
   function got5(s) { return TYPES.every(function (t) { return s.cards[t.k] > 0; }); }
   async function doAward(task, force) {
@@ -164,12 +164,12 @@
     ".sf-card .sff-t:first-child{padding-top:2px}.sf-card .sff-t:last-child{border-bottom:0;padding-bottom:2px}",
     ".sff-t>span{font-size:12px;color:var(--acc)}.sff-t.ok b{opacity:.5;text-decoration:line-through}.sff-t.ok>span{color:#4f9d63}",
     ".sff-pop{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,6,20,.5);color:#ffe3a1;font:600 16px/1 serif;letter-spacing:.1em}",
-    ".sff-pop .sff-card{width:112px;height:150px;border-radius:12px;background:linear-gradient(160deg,#d4262f,#8f1420);border:2px solid #ffd77a;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(255,200,90,.55);animation:sffFlip .6s ease-out}",
+    ".sff-pop .sff-card{width:112px;height:150px;border-radius:12px;background:linear-gradient(160deg,#d4262f,#8f1420);border:2px solid #ffd77a;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(255,200,90,.55);animation:sffFlip .6s cubic-bezier(.23,1,.32,1)}",
     '.sff-pop .sff-card b{font:700 60px/1 "STKaiti","KaiTi","Songti SC",serif;color:#ffe29a}.sff-pop p{margin-top:18px}',
     "@keyframes sffFlip{from{transform:rotateY(180deg) scale(.6);opacity:0}to{transform:none;opacity:1}}",
     '.sff-letter{margin:8px 0;padding:22px 20px;border-radius:6px;background:linear-gradient(180deg,#fff1cf,#f3d9a0);color:#6a1a14;font:16px/2 "STKaiti","KaiTi","Songti SC",serif;box-shadow:0 6px 24px rgba(0,0,0,.4)}',
     ".sff-letter p{margin:0 0 10px;white-space:pre-wrap}.sff-letter em{display:block;text-align:right;font-style:normal;color:#9a2a20}",
     "@keyframes sffFade{from{opacity:0}to{opacity:1}}",
-    "@media (prefers-reduced-motion:reduce){.sff-pop .sff-card{animation:sffFade .3s ease-out}}"
+    "@media (prefers-reduced-motion:reduce){.sff-pop .sff-card{animation:sffFade .3s cubic-bezier(.23,1,.32,1)}}"
   ].join("\n"));
 })(window.__SF);

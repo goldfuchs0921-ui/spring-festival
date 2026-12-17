@@ -432,7 +432,7 @@
       sh(Lp, 0); sh(Lc, 0); sh(Ln, 0); Lc.querySelector(".in").scrollTop = 0;
     }
     function place(dx, anim) {
-      var w = st.clientWidth || 1, tr = anim ? "transform .34s cubic-bezier(.22,1,.36,1)" : "none"; Lp.style.transition = tr; Lc.style.transition = tr;
+      var w = st.clientWidth || 1, tr = anim ? "transform .34s cubic-bezier(.23,1,.32,1)" : "none"; Lp.style.transition = tr; Lc.style.transition = tr;
       if (dx <= 0) { var p = Math.min(1, -dx / w); Lp.style.visibility = "hidden"; Lc.style.transform = "rotateY(" + -p * 100 + "deg)"; sh(Lc, p * 0.4); sh(Ln, (1 - p) * 0.5); sh(Lp, 0); }
       else { var q = Math.min(1, dx / w); Lp.style.visibility = "visible"; Lp.style.transform = "rotateY(" + -(1 - q) * 100 + "deg)"; Lc.style.transform = ""; sh(Lp, (1 - q) * 0.4); sh(Lc, q * 0.5); sh(Ln, 0); }
     }
@@ -448,7 +448,7 @@
     function hl(i) {
       var ps = Lc.querySelectorAll(".lp"); [].forEach.call(ps, function (p, j) { p.classList.toggle("on", j === i); });
       var sub = Lc.querySelector(".sfm-sub"); if (sub && bi) sub.textContent = (C.letter[i] && C.letter[i].t) || "";
-      var el = ps[i], inn = Lc.querySelector(".sfm-lt"); if (el && inn) inn.scrollTo({ top: Math.max(0, el.offsetTop - 50), behavior: "smooth" });
+      var el = ps[i], inn = Lc.querySelector(".sfm-lt"); if (el && inn) inn.scrollTo({ top: Math.max(0, el.offsetTop - 50), behavior: SF.reduce() ? "auto" : "smooth" });
     }
     function sync(k, f) {
       var a = k === "ltr" ? C.letter : C.say[k]; if (!a || !a.length) return;
@@ -691,7 +691,7 @@
 .mrow{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;color:var(--tx)}.mrow b{font-weight:400;color:var(--k)}
 .mst{display:flex;justify-content:space-between}.mst>div{flex:1;text-align:center}
 .mst b{display:block;font:300 24px/1.2 -apple-system,"PingFang SC",sans-serif;color:var(--big)}.mst small{display:block;margin-top:6px;font-size:12px;color:var(--k)}
-.sfm{position:absolute;inset:0;display:flex;flex-direction:column;background:#eadcc4;color:#3a2410;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;transition:opacity .35s;-webkit-user-select:none;user-select:none}
+.sfm{position:absolute;inset:0;display:flex;flex-direction:column;background:#eadcc4;color:#3a2410;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;transition:opacity .24s;-webkit-user-select:none;user-select:none}
 .sfm.in{opacity:1}.sfm *{box-sizing:border-box}
 .sfm-bgd{position:absolute;inset:0;background:linear-gradient(180deg,#f4e9d6,#e5d0b0);overflow:hidden}
 .sfm-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#d9a93a;animation:sfmTw 3s ease-in-out infinite}

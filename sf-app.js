@@ -151,19 +151,19 @@
   SF.cssApp.push(`
 .roche-plugin-spring-festival{position:relative;display:flex;flex-direction:column;width:calc(100% + env(safe-area-inset-left) + env(safe-area-inset-right));height:calc(100% + env(safe-area-inset-top) + env(safe-area-inset-bottom));margin:calc(0px - env(safe-area-inset-top)) calc(0px - env(safe-area-inset-right)) calc(0px - env(safe-area-inset-bottom)) calc(0px - env(safe-area-inset-left));min-width:0;min-height:0;overflow:hidden;background:#141a3c;color:#fff3dc;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none}
 .roche-plugin-spring-festival *{box-sizing:border-box}
-.sf-view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .45s cubic-bezier(.23,1,.32,1)}
-.sfl-open .sf-view{transform:scale(1.1)}
-.roche-plugin-spring-festival::after{content:"";position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .45s}
+.sf-view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .28s cubic-bezier(.23,1,.32,1)}
+.sfl-open .sf-view{transform:scale(1.04)}
+.sfl-open .sf-view *{animation-play-state:paused!important}
+.roche-plugin-spring-festival::after{content:"";position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .28s}
 .roche-plugin-spring-festival.sfl-open::after{opacity:1}
 .sf-scene{position:relative}
 .sf-bg{position:absolute;inset:0;background:linear-gradient(#141a3c,#2a2450) center/100% 100% no-repeat;background-size:100% 100%;opacity:0;transition:opacity .45s}
 .sf-spot{position:absolute;margin:0;padding:0;border:0;background:none;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sf-glow{position:absolute;inset:-6%;border-radius:18%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.3),rgba(255,214,120,0) 74%);animation:sfGlow 3.4s ease-in-out infinite}
 .sf-spot.lock .sf-glow{background:radial-gradient(closest-side,rgba(150,160,220,.14),rgba(150,160,220,0) 72%)}
-.sf-rip{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,235,190,.9);pointer-events:none;animation:sfRip .8s ease-out forwards}
+.sf-rip{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,235,190,.9);pointer-events:none;animation:sfRip .8s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfRip{to{transform:scale(9);opacity:0}}
 .sf-tag{position:absolute;transform:translate(-50%,-50%);font-size:15px;transition:transform .2s}
-.sf-spot:active .sf-tag{transform:translate(-50%,-50%) scale(.93)}
 .sf-tagi{position:relative;display:flex;flex-direction:column;align-items:center;animation:sfFloat 4.2s ease-in-out infinite;animation-delay:calc(var(--d,0) * -1s)}
 .sf-tagi::before{content:"";position:absolute;inset:-1.1em -2em;background:radial-gradient(closest-side,rgba(18,8,22,.66),rgba(18,8,22,0));pointer-events:none;z-index:-1}
 .sf-en{position:absolute;left:-.95em;top:-1em;z-index:0;white-space:nowrap;pointer-events:none;font:italic 700 1.05em/1 Georgia,"Times New Roman","Songti SC",serif;letter-spacing:-.03em;color:rgba(255,255,255,.42);text-shadow:0 0 .5em rgba(20,8,12,.4)}
@@ -183,7 +183,6 @@
 @keyframes sfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes sfCap{50%{opacity:.7}}
 @keyframes sfWob{from{transform:translate(-50%,-66%) rotate(-1.2deg) translateX(-3px)}to{transform:translate(-50%,-66%) rotate(1.2deg) translateX(3px)}}
-@keyframes sfTw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.5}}
 @media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk,.sf-star{animation:none}.sf-view{transition:none}.roche-plugin-spring-festival::after{transition:none}}
 .sf-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .sf-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
@@ -199,15 +198,15 @@
 .sf-root,.sfl,.sfx{--sf-ease:cubic-bezier(.23,1,.32,1)}
 @keyframes sfRootIn{from{opacity:0}}
 @keyframes sfOvIn{from{opacity:0}}
-.roche-plugin-spring-festival{animation:sfRootIn .4s var(--sf-ease) both}
+.roche-plugin-spring-festival{animation:sfRootIn .25s var(--sf-ease) both}
 .roche-plugin-spring-festival button,.sfx button,.sfl button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sfl-x,.sfv-x,.sfv-gd,.sfvp-x,.sfn-x,.sfg-x,.sfg-pz,.sf-back,.sf-snd{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--sf-ease),opacity .2s}
-.sfl-x:active,.sfv-x:active,.sfv-gd:active,.sfvp-x:active,.sfn-x:active,.sfg-x:active,.sfg-pz:active,.sf-back:active,.sf-snd:active,.sfg-bt:active{transform:scale(.92)}
+.sfl-x:active,.sfv-x:active,.sfv-gd:active,.sfvp-x:active,.sfn-x:active,.sfg-x:active,.sfg-pz:active,.sf-back:active,.sf-snd:active,.sfg-bt:active{transform:scale(.95)}
 .sfg-bt{transition:transform .16s var(--sf-ease)}
 .sfn-g,.sfg-g{animation:sfOvIn .28s var(--sf-ease) both}
-.sfv{transition:opacity .28s var(--sf-ease),transform .38s var(--sf-ease)}
+.sfv{transition:opacity .24s var(--sf-ease),transform .28s var(--sf-ease)}
 .sf-spot:active .sf-tag{transform:translate(-50%,-50%) scale(.96)}
-@media (prefers-reduced-motion:reduce){.roche-plugin-spring-festival,.roche-plugin-spring-festival *,.sfx *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){.sf-spot.ready::after{animation:none!important}.sf-rip,.sfrd-p{display:none}.sfw-sub{animation:sfOvIn .2s both}.sf-tag,.sfn-bub,.sfg-sub,.sfn-pad{transition-property:opacity!important}}
 `);
 
   SF.injectChatCss(); // 所有模块都加载完后，把聊天卡片样式常驻注入

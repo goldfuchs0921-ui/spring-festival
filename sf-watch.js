@@ -18,7 +18,7 @@
       setTimeout(function () { res(false); }, 30000);
     });
   }
-  function hideSub() { if (subEl) { subEl.remove(); subEl = null; } }
+  function hideSub() { if (subEl) { SF.fadeOut(subEl); subEl = null; } }
 
   // 零点：大烟花 + 依次播放已保存的语音
   async function midnight() {

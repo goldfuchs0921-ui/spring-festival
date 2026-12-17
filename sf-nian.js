@@ -311,7 +311,7 @@
     function cleanup() {
       me.stop = true; cancelAnimationFrame(me.raf); clearInterval(me.sch); if (SF.sfx && SF.sfx.hush) SF.sfx.hush();
       window.removeEventListener("resize", onRs); document.removeEventListener("visibilitychange", onVis);
-      if (ov.parentNode) ov.remove(); G = null;
+      if (ov.parentNode) SF.fadeOut(ov); G = null;
     }
     me.cleanup = cleanup;
     ov.querySelector(".sfn-x").onclick = function () { if (!me.end) pause(true); };
@@ -692,7 +692,7 @@
         g.strokeStyle = "rgba(60,10,10,.7)"; g.lineWidth = 4; g.strokeText(x.txt, x.x, x.y); g.fillText(x.txt, x.x, x.y);
       });
       g.globalAlpha = 1;
-      if (me.flash > 0) { g.fillStyle = "rgba(255,240,200," + Math.min(0.5, me.flash * 0.6) + ")"; g.fillRect(0, 0, L.W, L.H); }
+      if (me.flash > 0 && !SF.reduce()) { g.fillStyle = "rgba(255,240,200," + Math.min(0.5, me.flash * 0.6) + ")"; g.fillRect(0, 0, L.W, L.H); }
       g.restore();
       if (me.banT > 0) { me.banT -= dt * 1000; }
     }
@@ -972,7 +972,7 @@
 .sfn-tips{margin-top:12px;text-align:center}
 .sfn-tips span{display:block;font-size:12px;line-height:1.9;letter-spacing:.06em;color:var(--k)}
 .sfn-cal{display:flex;justify-content:center;margin:18px 0 8px}
-.sfn-pad{width:150px;height:150px;border-radius:50%;border:0;font:600 24px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.2em;color:#fff6ec;background:radial-gradient(circle at 35% 30%,#f2603f,#a8281c);box-shadow:0 6px 22px rgba(168,40,28,.45);transition:transform .08s,filter .08s;touch-action:manipulation}
+.sfn-pad{width:150px;height:150px;border-radius:50%;border:0;font:600 24px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.2em;color:#fff6ec;background:radial-gradient(circle at 35% 30%,#f2603f,#a8281c);box-shadow:0 6px 22px rgba(168,40,28,.45);transition:transform .08s;touch-action:manipulation}
 .sfn-pad.hit{transform:scale(.93);filter:brightness(1.25)}.sfn-pad[disabled]{opacity:.5}
 .sfn-cs{text-align:center;font-size:13px;color:var(--ctx);min-height:20px;margin:6px 0 12px}
 .sfn-brk{color:#ff8aa0}.sfn-up{color:#ffd23f}
@@ -987,7 +987,7 @@
 .sfn-prot{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));z-index:5;text-align:center;font-size:12px;color:#ffd77a;opacity:0;transition:opacity .3s;pointer-events:none}.sfn-prot.on{opacity:1}
 .sfn-hint{position:absolute;left:10%;right:10%;top:56%;z-index:8;padding:10px 14px;border-radius:14px;text-align:center;font-size:14px;background:rgba(36,10,20,.82);border:1px solid rgba(255,215,122,.5);color:#fff3dc;opacity:0;transition:opacity .25s;pointer-events:none}.sfn-hint.on{opacity:1}
 .sfn-ban{position:absolute;left:0;right:0;top:44%;z-index:6;text-align:center;font:600 28px/1.2 "Songti SC","STSong",serif;letter-spacing:.3em;color:#ffe29a;text-shadow:0 0 18px rgba(255,150,80,.8);opacity:0;pointer-events:none}
-.sfn-ban.on{animation:sfnBan 1.2s ease-out}
+.sfn-ban.on{animation:sfnBan 1.2s cubic-bezier(.23,1,.32,1)}
 @keyframes sfnBan{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.05)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
 @keyframes sfnFade{0%{opacity:0}18%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sfn-ban.on{animation:sfnFade 1.2s}}
@@ -1023,7 +1023,7 @@
   ".sfc-n3 .n3-dat{left:60px;bottom:18px;font-size:9px;line-height:1;letter-spacing:.11em;font-variant-numeric:tabular-nums;color:#fff2ee}",
   ".sfc-n3 .n3-rk{right:18px;top:24px;font:600 18px/1 'Songti SC',serif;color:#a8323c}",
   ".sfc-n3 .n3-idx{right:18px;bottom:18px;font:500 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;font-variant-numeric:tabular-nums;color:#fff2ee;opacity:.85}",
-  "@media(hover:hover){.sfc-n3.in:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(90,50,60,.2),0 1px 2px rgba(90,50,60,.1)}}",
+  "@media(hover:hover) and (pointer:fine){.sfc-n3.in:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(90,50,60,.2),0 1px 2px rgba(90,50,60,.1)}}",
   ".sfc-n3.in:active{transform:scale(.97);transition-duration:.12s}",
   "@media(prefers-reduced-motion:reduce){.sfc-n3,.sfc-n3>span,.sfc-n3>b,.sfc-n3 .n3-art{transition:none!important}.sfc-n3{opacity:1;transform:none}.sfc-n3>span,.sfc-n3>b,.sfc-n3 .n3-art{opacity:1;transform:none}}"
 ].join("\n"));

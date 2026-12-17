@@ -71,6 +71,25 @@
       a.forEach(function (e) { if (SF.fortune) SF.fortune.award(e.t); });
     }
   };
+  SF.fadeOut = function (el, done) {
+    function end() { if (el.parentNode) el.remove(); if (done) { done(); done = null; } }
+    if (!el.animate || SF.reduce()) return end();
+    el.style.pointerEvents = "none";
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
+    setTimeout(end, 190);
+  };
+  // 弹簧：接上手指速度 v（px/s）滑到终点，返回取消函数
+  SF.spring = function (x, to, v, step, done) {
+    if (SF.reduce()) { step(to); if (done) done(); return function () {}; }
+    var id = 0, t0 = performance.now(), last = t0;
+    id = requestAnimationFrame(function f(t) {
+      var dt = Math.max(0, Math.min(0.032, (t - last) / 1000)); last = t;
+      v += (-380 * (x - to) - 37 * v) * dt; x += v * dt;
+      if ((Math.abs(x - to) < 0.5 && Math.abs(v) < 12) || t - t0 > 600) { step(to); if (done) done(); return; }
+      step(x); id = requestAnimationFrame(f);
+    });
+    return function () { cancelAnimationFrame(id); };
+  };
   SF.z = 50;
   SF.zTop = function () { return ++SF.z; };
 
@@ -207,12 +226,13 @@
     w.querySelector(".sfl-k").textContent = opts.k || "";
     parent.appendChild(w);
     if (!opts.fixed) w.style.zIndex = SF.zTop(); // 后打开的永远盖在上面
-    var panel = w.querySelector(".sfl-panel"), mask = w.querySelector(".sfl-mask"), closed = false, under = !opts.half && !opts.fixed;
+    var stop = null, panel = w.querySelector(".sfl-panel"), mask = w.querySelector(".sfl-mask"), closed = false, under = !opts.half && !opts.fixed;
     if (under) { parent._sfl = (parent._sfl || 0) + 1; parent.classList.add("sfl-open"); }
     var L = {
       el: w, body: w.querySelector(".sfl-body"), alive: true, half: !!opts.half,
       close: function (instant) {
         if (closed) return; closed = true; L.alive = false;
+        if (stop) { stop(); stop = null; }
         if (under) { parent._sfl = Math.max(0, (parent._sfl || 1) - 1); if (!parent._sfl) parent.classList.remove("sfl-open"); }
         if (opts.onClose) opts.onClose();
         if (instant === true || SF.reduce()) { w.remove(); return; }
@@ -223,14 +243,28 @@
       setTitle: function (t) { w.querySelector("b").textContent = t; }
     };
     if (opts.key) SF._lk[opts.key] = L;
+    // 列表整块重绘后，只让“刚选中的那一个”淡入
+    L.body.addEventListener("click", function (e) {
+      var t = e.target.closest(".sfchip,.sf-seg>*"); if (!t || t.classList.contains("on") || SF.reduce()) return;
+      var q = [].map.call(t.attributes, function (a) { return a.name.indexOf("data-") === 0 ? "[" + a.name + '="' + String(a.value).replace(/["\\]/g, "\\$&") + '"]' : ""; }).join("");
+      if (!q) return;
+      var mo = new MutationObserver(function () {
+        var n = L.body.querySelector(q);
+        if (n && n.classList.contains("on")) { mo.disconnect(); if (n.animate) n.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: "cubic-bezier(.23,1,.32,1)" }); }
+      });
+      mo.observe(L.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+      setTimeout(function () { mo.disconnect(); }, 600);
+    }, true);
     w.querySelector(".sfl-x").onclick = function () { L.close(); };
     mask.onclick = function () { L.close(); };
 
     // 抽屉下拉关闭：进度完全跟手；拖过 50% 或速度 > 500px/s 才关闭，否则弹回
-    var grab = w.querySelector(".sfl-grab"), y0 = 0, dy = 0, drag = false, pid = -1, ve = SF.velo();
+    var grab = w.querySelector(".sfl-grab"), y0 = 0, dy = 0, drag = false, pid = -1, ve = SF.velo(), cur = 0;
+    function setY(y) { cur = y; panel.style.transform = "translateY(" + y + "px)"; mask.style.opacity = Math.min(1, Math.max(0, 1 - y / Math.max(1, panel.offsetHeight))); }
     grab.addEventListener("pointerdown", function (e) {
       if (e.target.closest(".sfl-x") || closed || drag) return;
-      drag = true; pid = e.pointerId; y0 = e.clientY; dy = 0; ve = SF.velo(); ve.add(e.clientY);
+      if (stop) { stop(); stop = null; } else cur = 0;
+      drag = true; pid = e.pointerId; dy = Math.max(0, cur); y0 = e.clientY - dy; ve = SF.velo(); ve.add(e.clientY);
       try { grab.setPointerCapture(e.pointerId); } catch (x) {}
       panel.style.transition = "none"; mask.style.transition = "none";
     });
@@ -242,15 +276,11 @@
     });
     function endDrag(e) {
       if (!drag || (e && e.pointerId !== pid)) return; drag = false;
-      var h = panel.offsetHeight, v = ve.get();
-      panel.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; mask.style.transition = "opacity .3s";
-      if (dy > 0 && (dy > h * 0.5 || (dy > 40 && v > 110))) {
-        panel.style.transform = "translateY(" + h + "px)"; mask.style.opacity = 0;
-        setTimeout(function () { L.close(true); }, 300);
-      } else {
-        panel.style.transform = "translateY(0)"; mask.style.opacity = "";
-        setTimeout(function () { panel.style.transition = ""; panel.style.transform = ""; mask.style.transition = ""; }, 320);
-      }
+      var h = panel.offsetHeight, v = ve.get(), go = dy > 0 && (dy > h * 0.5 || (dy > 40 && v > 110));
+      stop = SF.spring(dy, go ? h : 0, v, setY, function () {
+        stop = null;
+        if (go) L.close(true); else { panel.style.transition = ""; panel.style.transform = ""; mask.style.transition = ""; mask.style.opacity = ""; }
+      });
     }
     grab.addEventListener("pointerup", endDrag);
     grab.addEventListener("pointercancel", endDrag);
@@ -318,14 +348,13 @@
 .sfl p.tip{margin:4px 0 10px;font-size:12px;line-height:1.7;color:var(--k)}
 .sfl input[type=text],.sfl textarea,.sfl select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--cbd);background:var(--inp);color:var(--tx);font-size:14px;line-height:1.5;font-family:inherit;outline:0}
 .sfl input::placeholder,.sfl textarea::placeholder{color:var(--k);opacity:.7}
-.sfb{border:0;border-radius:12px;padding:11px 20px;font:600 14px/1 -apple-system,"PingFang SC",sans-serif;color:var(--btx,#2c0f0a);background:var(--btn,linear-gradient(135deg,#f7dca6,#d4833f));box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .16s cubic-bezier(.23,1,.32,1),filter .2s}
+.sfb{border:0;border-radius:12px;padding:11px 20px;font:600 14px/1 -apple-system,"PingFang SC",sans-serif;color:var(--btx,#2c0f0a);background:var(--btn,linear-gradient(135deg,#f7dca6,#d4833f));box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .sfb:active{transform:scale(.97);filter:brightness(1.08)}.sfb[disabled]{opacity:.45}
 .sfb.ghost{background:var(--cbg);color:var(--ctx);border:1px solid var(--cbd);box-shadow:none}
 .sfb.sm{padding:8px 14px;font-size:12.5px}
 .sfchip{display:inline-block;padding:6px 13px;margin:0 8px 8px 0;border-radius:14px;border:1px solid var(--cbd);color:var(--ctx);background:var(--cbg);font-size:12.5px;transition:transform .16s,background .25s,color .25s}
 .sfchip:active{transform:scale(.96)}
-.sfchip.on{background:var(--btn);border-color:transparent;color:var(--btx);font-weight:600;animation:sfPop .32s}
-@keyframes sfPop{40%{transform:scale(1.09)}}
+.sfchip.on{background:var(--btn);border-color:transparent;color:var(--btx);font-weight:600}
 .sfrow{display:flex;align-items:center;gap:8px}
 .sfrow-h{margin:0 -20px}
 .sfrow-in{display:flex;gap:8px;overflow-x:auto;padding:2px 26px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 34px),transparent)}
