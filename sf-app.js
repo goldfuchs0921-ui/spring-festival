@@ -159,17 +159,17 @@
 .sf-scene{position:relative}
 .sf-bg{position:absolute;inset:0;background:linear-gradient(#141a3c,#2a2450) center/100% 100% no-repeat;background-size:100% 100%;opacity:0;transition:opacity .45s}
 .sf-spot{position:absolute;margin:0;padding:0;border:0;background:none;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sf-glow{position:absolute;inset:-6%;border-radius:18%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.3),rgba(255,214,120,0) 74%);animation:sfGlow 3.4s ease-in-out infinite}
+.sf-glow{position:absolute;inset:-6%;border-radius:18%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.3),rgba(255,214,120,0) 74%);opacity:.65}
 .sf-spot.lock .sf-glow{background:radial-gradient(closest-side,rgba(150,160,220,.14),rgba(150,160,220,0) 72%)}
 .sf-rip{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,235,190,.9);pointer-events:none;animation:sfRip .8s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfRip{to{transform:scale(9);opacity:0}}
 .sf-tag{position:absolute;transform:translate(-50%,-50%);font-size:15px;transition:transform .2s}
-.sf-tagi{position:relative;display:flex;flex-direction:column;align-items:center;animation:sfFloat 4.2s ease-in-out infinite;animation-delay:calc(var(--d,0) * -1s)}
+.sf-tagi{position:relative;display:flex;flex-direction:column;align-items:center;}
 .sf-tagi::before{content:"";position:absolute;inset:-1.1em -2em;background:radial-gradient(closest-side,rgba(18,8,22,.66),rgba(18,8,22,0));pointer-events:none;z-index:-1}
 .sf-en{position:absolute;left:-.95em;top:-1em;z-index:0;white-space:nowrap;pointer-events:none;font:italic 700 1.05em/1 Georgia,"Times New Roman","Songti SC",serif;letter-spacing:-.03em;color:rgba(255,255,255,.42);text-shadow:0 0 .5em rgba(20,8,12,.4)}
 .sf-cn{position:relative;z-index:2;white-space:nowrap;font:600 1em/1 "Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;letter-spacing:.2em;margin-right:-.2em;color:#fff;text-shadow:0 0 .55em rgba(255,60,70,.9),0 0 .12em rgba(255,90,90,.7),0 1px 3px rgba(0,0,0,.6)}
-.sf-cap{position:relative;z-index:1;display:block;width:calc(100% + .9em);height:.3em;margin-top:.22em;border-radius:999px;background:#fff;box-shadow:0 0 .7em rgba(255,255,255,.75);animation:sfCap 3s ease-in-out infinite}
-.sf-silk{position:absolute;left:50%;top:50%;width:calc(100% + 2.6em);height:1.9em;transform:translate(-50%,-66%);pointer-events:none;overflow:visible;animation:sfWob 6s ease-in-out infinite alternate}
+.sf-cap{position:relative;z-index:1;display:block;width:calc(100% + .9em);height:.3em;margin-top:.22em;border-radius:999px;background:#fff;box-shadow:0 0 .7em rgba(255,255,255,.75);}
+.sf-silk{position:absolute;left:50%;top:50%;width:calc(100% + 2.6em);height:1.9em;transform:translate(-50%,-66%);pointer-events:none;overflow:visible;}
 .sf-silk.back{z-index:1}.sf-silk.front{z-index:3;animation-delay:-1.2s}
 .sf-star{position:absolute;z-index:3;width:.55em;height:.55em;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #fff)}
 .sf-star.s1{right:-1em;bottom:-.2em}.sf-star.s2{width:.36em;height:.36em;right:-1.6em;bottom:.12em;animation-delay:-1.1s}
@@ -189,7 +189,7 @@
 .sf-back,.sf-all{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sf-back{font-size:24px;padding-bottom:3px}.sf-all{position:relative;font-size:12px;font-weight:600}.sf-all.ready::after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:#ff3b3b}
 .sf-cd{padding:5px 16px 6px;border-radius:14px;text-align:center;background:rgba(36,10,20,.5);border:1px solid rgba(255,215,122,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sf-cd small{display:block;font-size:10.5px;color:rgba(255,243,220,.7)}
+.sf-cd small{display:block;font-size:11px;color:rgba(255,243,220,.7)}
 .sf-cd b{font:700 17px/1.3 "PingFang SC",sans-serif;color:#ffd77a;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 `);
 
@@ -205,8 +205,12 @@
 .sfg-bt{transition:transform .16s var(--sf-ease)}
 .sfn-g,.sfg-g{animation:sfOvIn .28s var(--sf-ease) both}
 .sfv{transition:opacity .24s var(--sf-ease),transform .28s var(--sf-ease)}
+.sf-all{transition:transform .16s var(--sf-ease)}
+.sf-all:active{transform:scale(.95)}
 .sf-spot:active .sf-tag{transform:translate(-50%,-50%) scale(.96)}
 @media (prefers-reduced-motion:reduce){.sf-spot.ready::after{animation:none!important}.sf-rip,.sfrd-p{display:none}.sfw-sub{animation:sfOvIn .2s both}.sf-tag,.sfn-bub,.sfg-sub,.sfn-pad{transition-property:opacity!important}}
+@media (prefers-reduced-transparency:reduce){.sf-back,.sf-all,.sf-cd,.sfg-x,.sfg-bt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(36,10,20,.92)!important}}
+@media (prefers-contrast:more){.sf-back,.sf-all,.sf-cd,.sfg-x,.sfg-bt,.sfl-panel{border-color:#ffd77a!important}}
 `);
 
   SF.injectChatCss(); // 所有模块都加载完后，把聊天卡片样式常驻注入

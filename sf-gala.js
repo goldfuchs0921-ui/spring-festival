@@ -1397,7 +1397,7 @@
   };
 
   SF.cssApp.push(`
-.sfg-hero{margin:0 0 16px}.sfg-hero small{display:block;font-size:10px;letter-spacing:6px;color:var(--k)}
+.sfg-hero{margin:0 0 16px}.sfg-hero small{display:block;font-size:11px;letter-spacing:6px;color:var(--k)}
 .sfg-hero b{display:block;margin-top:8px;font:200 40px/1.1 -apple-system,"PingFang SC",sans-serif;color:var(--big);letter-spacing:.12em}
 .sfg-hero p{margin:8px 0 0;font-size:12.5px;color:var(--k)}
 .sfg-pc{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--hair)}
@@ -1410,7 +1410,7 @@
 .sfg-pa span{padding:3px 9px;text-align:center;border-radius:8px;border:1px solid var(--cbd);font-size:12px;color:var(--ctx);white-space:nowrap}
 .sfg-stg{margin:6px auto 10px;width:76%;padding:5px 0;text-align:center;border-radius:6px;font-size:11px;letter-spacing:.5em;color:var(--ctx);border:1px solid var(--cbd);background:var(--cbg)}
 .sfg-sr{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0}
-.sfg-sr u{width:14px;margin-right:2px;text-decoration:none;font-size:10px;text-align:right;color:var(--k)}
+.sfg-sr u{width:14px;margin-right:2px;text-decoration:none;font-size:11px;text-align:right;color:var(--k)}
 .sfg-s{display:block;width:18px;height:18px;border-radius:6px 6px 4px 4px;border:1px solid var(--cbd);background:var(--cbg)}
 .sfg-s.on{background:var(--btn);border-color:transparent;box-shadow:0 0 8px var(--acc)}
 .sfg-gap{display:block;width:14px}
@@ -1421,7 +1421,7 @@
 .sfg-x,.sfg-bt{pointer-events:auto;flex:0 0 auto;height:36px;min-width:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sfg-x{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;font-size:14px}
 .sfg-now{flex:1;min-width:0;text-align:center;padding:4px 10px;border-radius:14px;background:rgba(36,10,20,.45)}
-.sfg-now small{display:block;font-size:10px;letter-spacing:.3em;color:rgba(255,243,220,.7)}
+.sfg-now small{display:block;font-size:11px;letter-spacing:.3em;color:rgba(255,243,220,.7)}
 .sfg-now b{display:block;font:600 14px/1.3 "Songti SC","STSong",serif;color:#ffd77a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sfg-ban{position:absolute;left:0;right:0;top:38%;z-index:6;text-align:center;padding:0 20px;font:600 26px/1.3 "Songti SC","STSong",serif;letter-spacing:.24em;color:#ffe29a;text-shadow:0 0 18px rgba(255,150,80,.85);opacity:0;pointer-events:none}
 .sfg-ban.on{animation:sfgBan 2.6s cubic-bezier(.23,1,.32,1)}
@@ -1440,7 +1440,7 @@
 .sfg-pz{flex:0 0 36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;font-size:14px}
 .sfg-end{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(10,4,12,.72)}
 .sfg-end.on{display:flex}
-.sfg-end small{font-size:10px;letter-spacing:.5em;color:#dca898}
+.sfg-end small{font-size:11px;letter-spacing:.5em;color:#dca898}
 .sfg-end h3{margin:10px 0 4px;font:600 28px/1.3 "Songti SC","STSong",serif;letter-spacing:.3em;color:#ffe29a}
 .sfg-end p{margin:0;font-size:13px;color:rgba(255,243,220,.8)}
 .sfg-eb{display:flex;gap:10px;margin-top:22px}

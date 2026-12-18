@@ -146,7 +146,7 @@
 .sfw-num{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .sfw-num b{font:200 54px/1 -apple-system,"PingFang SC",sans-serif;color:var(--big);font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(255,180,140,.3)}
 .sfw-num span{font:300 17px/1 -apple-system,"PingFang SC",sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
-.sfw-hero small{display:block;margin-top:10px;font-size:10px;letter-spacing:6px;color:var(--k)}
+.sfw-hero small{display:block;margin-top:10px;font-size:11px;letter-spacing:6px;color:var(--k)}
 .sfw-wish{display:flex;gap:10px;align-items:stretch}
 .sfw-wish input{flex:1 1 auto;min-width:0}
 .sfw-wish .sfb{flex:0 0 auto;white-space:nowrap;padding:0 22px}

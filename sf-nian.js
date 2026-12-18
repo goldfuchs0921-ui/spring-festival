@@ -965,7 +965,7 @@
 
   SF.cssApp.push(`
 .sfn-st{display:flex;justify-content:space-around;text-align:center}
-.sfn-st small{display:block;font-size:10.5px;letter-spacing:.2em;color:var(--k);margin-bottom:6px}
+.sfn-st small{display:block;font-size:11px;letter-spacing:.2em;color:var(--k);margin-bottom:6px}
 .sfn-st b{font:300 28px/1.1 -apple-system,"PingFang SC",sans-serif;color:var(--big);font-variant-numeric:tabular-nums}
 .sfn-vr{display:flex;justify-content:space-between;font-size:13px;color:var(--ctx);margin-bottom:6px}.sfn-vr b{font-weight:600;color:var(--big)}
 .sfn-rg{width:100%;accent-color:var(--acc)}
@@ -981,7 +981,7 @@
 .sfn-g.paused::after{content:"已暂停，点一下继续";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.6);font-size:16px;letter-spacing:.3em}
 .sfn-hud{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 .sfn-x{pointer-events:auto;flex:0 0 36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;font-size:14px}
-.sfn-bl{flex:1;min-width:0}.sfn-bl span{display:block;font-size:10px;letter-spacing:.4em;color:rgba(255,243,220,.7);margin-bottom:4px}
+.sfn-bl{flex:1;min-width:0}.sfn-bl span{display:block;font-size:11px;letter-spacing:.4em;color:rgba(255,243,220,.7);margin-bottom:4px}
 .sfn-bl div{height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}.sfn-bl i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5b3a,#ffb35a);transform-origin:0 50%;transition:transform .25s cubic-bezier(.23,1,.32,1)}
 .sfn-sc{text-align:right}.sfn-sc b{display:block;font:300 24px/1 -apple-system,sans-serif;color:#ffd77a;font-variant-numeric:tabular-nums}.sfn-sc small{font-size:11px;color:rgba(255,243,220,.7)}
 .sfn-prot{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));z-index:5;text-align:center;font-size:12px;color:#ffd77a;opacity:0;transition:opacity .3s;pointer-events:none}.sfn-prot.on{opacity:1}
@@ -994,7 +994,7 @@
 .sfn-bub{position:absolute;z-index:7;width:160px;padding:8px 11px;border-radius:14px;background:rgba(255,248,232,.95);color:#4a1a12;font-size:13px;line-height:1.5;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
 .sfn-bub.on{opacity:1;transform:none}.sfn-bub.n{background:rgba(255,226,170,.95)}
 .sfn-res{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(10,6,20,.82)}
-.sfn-res small{font-size:10px;letter-spacing:.5em;color:#dca898}
+.sfn-res small{font-size:11px;letter-spacing:.5em;color:#dca898}
 .sfn-res h3{margin:10px 0 4px;font:600 24px/1.3 "Songti SC","STSong",serif;letter-spacing:.2em;color:#ffe29a}
 .sfn-gr{margin:6px 0 14px;font:700 76px/1 "Songti SC",serif;color:#ffd77a;text-shadow:0 0 28px rgba(255,150,80,.7)}
 .sfn-rw{display:flex;justify-content:space-between;width:min(300px,100%);padding:8px 2px;border-bottom:1px solid rgba(240,201,135,.2);font-size:14px}

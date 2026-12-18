@@ -447,7 +447,7 @@
 `);
   SF.cssChat.push([
     ".sfc-vd{width:236px;max-width:100%;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f08a6e,#e25a44);color:#fff;box-shadow:0 6px 18px rgba(214,80,60,.28);font-family:-apple-system,'PingFang SC',sans-serif}",
-    ".sfc-vd small{display:block;font-size:10.5px;letter-spacing:.3em;opacity:.85}",
+    ".sfc-vd small{display:block;font-size:11px;letter-spacing:.3em;opacity:.85}",
     ".sfc-vd strong{display:block;margin-top:4px;font:600 15px/1.4 serif}",
     ".sfc-vd em{display:block;margin-top:4px;font-style:normal;font-size:11.5px;line-height:1.6;opacity:.92}",
     ".sfc-vd p{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.28);font-size:12px;line-height:1.6}"

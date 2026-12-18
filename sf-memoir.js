@@ -431,7 +431,8 @@
       [Lp, Lc].forEach(function (Ly) { Ly.style.transition = "none"; }); Lp.style.transform = "rotateY(-100deg)"; Lp.style.visibility = "hidden"; Lc.style.transform = "";
       sh(Lp, 0); sh(Lc, 0); sh(Ln, 0); Lc.querySelector(".in").scrollTop = 0;
     }
-    function place(dx, anim) {
+    var turning = null, lastX = 0, bx = 0;
+    function place(dx, anim) { lastX = dx;
       var w = st.clientWidth || 1, tr = anim ? "transform .34s cubic-bezier(.23,1,.32,1)" : "none"; Lp.style.transition = tr; Lc.style.transition = tr;
       if (dx <= 0) { var p = Math.min(1, -dx / w); Lp.style.visibility = "hidden"; Lc.style.transform = "rotateY(" + -p * 100 + "deg)"; sh(Lc, p * 0.4); sh(Ln, (1 - p) * 0.5); sh(Lp, 0); }
       else { var q = Math.min(1, dx / w); Lp.style.visibility = "visible"; Lp.style.transform = "rotateY(" + -(1 - q) * 100 + "deg)"; Lc.style.transform = ""; sh(Lp, (1 - q) * 0.4); sh(Lc, q * 0.5); sh(Ln, 0); }
@@ -506,26 +507,33 @@
     function goTo(n) {
       if (busy || n < 0 || n > last || n === idx) return; if (SF.sfx) SF.sfx.tap();
       var w = st.clientWidth || 1;
-      if (Math.abs(n - idx) === 1 && !SF.reduce()) { busy = true; place(n > idx ? -w : w, true); setTimeout(function () { commit(n); }, 350); } else commit(n);
+      if (Math.abs(n - idx) === 1) turn(0, n > idx ? -w : w, 0, n, n > idx ? 1 : -1); else commit(n);
+    }
+    function turn(from, to, v, n, dir) {
+      busy = true;
+      turning = { n: n, dir: dir, stop: SF.spring(from, to, v, function (x) { place(x, false); }, function () { turning = null; if (n != null) commit(n); else { busy = false; place(0, false); } }) };
     }
     var x0 = 0, y0 = 0, dx = 0, axis = "", drag = false, pid = -1, vx = SF.velo();
-    st.addEventListener("pointerdown", function (ev) { if (busy || closed || ev.target.closest("input,button") || drag) return; drag = true; pid = ev.pointerId; axis = ""; x0 = ev.clientX; y0 = ev.clientY; dx = 0; vx = SF.velo(); vx.add(ev.clientX); });
+    st.addEventListener("pointerdown", function (ev) { if (closed || ev.target.closest("input,button") || drag) return;
+      bx = 0; var ax = "";
+      if (turning) { var t0 = turning; t0.stop(); turning = null; busy = false; if (t0.n != null) { bx = lastX + t0.dir * (st.clientWidth || 1); commit(t0.n); } else bx = lastX; place(bx, false); ax = "x"; try { st.setPointerCapture(ev.pointerId); } catch (x) {} }
+      drag = true; pid = ev.pointerId; axis = ax; x0 = ev.clientX; y0 = ev.clientY; dx = bx; vx = SF.velo(); vx.add(ev.clientX); });
     st.addEventListener("pointermove", function (ev) {
       if (!drag || ev.pointerId !== pid) return; var mx = ev.clientX - x0, my = ev.clientY - y0;
       if (!axis) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; axis = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (axis === "x") { try { st.setPointerCapture(ev.pointerId); } catch (x) {} } }
-      if (axis !== "x") return; dx = mx; vx.add(ev.clientX);
-      var edge = (dx > 0 && idx === 0) || (dx < 0 && idx === last); place(edge ? dx * 0.25 : dx, false);
+      if (axis !== "x") return; dx = bx + mx; vx.add(ev.clientX);
+      var edge = (dx > 0 && idx === 0) || (dx < 0 && idx === last); place(edge ? SF.rubber(dx, (st.clientWidth || 1) * 0.5) : dx, false);
     });
     function up(ev) {
       if (!drag || (ev && ev.pointerId !== pid)) return; drag = false; if (axis !== "x") return;
       var w = st.clientWidth || 1, v = vx.get(), dir = dx < 0 ? 1 : -1, can = (dir === 1 && idx < last) || (dir === -1 && idx > 0);
-      if (can && (Math.abs(dx) > w * 0.3 || (Math.abs(dx) > 40 && Math.abs(v) > 110 && (v < 0) === (dx < 0)))) { busy = true; if (SF.sfx) SF.sfx.tap(); place(dir === 1 ? -w : w, true); setTimeout(function () { commit(idx + dir); }, 350); }
-      else place(0, true);
+      if (can && (Math.abs(dx) > w * 0.3 || (Math.abs(dx) > 40 && Math.abs(v) > 110 && (v < 0) === (dx < 0)))) { if (SF.sfx) SF.sfx.tap(); turn(dx, dir === 1 ? -w : w, v, idx + dir, dir); }
+      else turn(can ? dx : SF.rubber(dx, w * 0.5), 0, v, null, 0);
     }
     st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
 
     function closeV(keepMenu) {
-      if (closed) return; closed = true; clearTimeout(typeT); clearTimeout(apT); clearTimeout(fitT); stopAudio(); if (V._ro) V._ro.disconnect(); if (SF._memoir === V) SF._memoir = null;
+      if (closed) return; closed = true; if (turning) { turning.stop(); turning = null; } clearTimeout(typeT); clearTimeout(apT); clearTimeout(fitT); stopAudio(); if (V._ro) V._ro.disconnect(); if (SF._memoir === V) SF._memoir = null;
       V.style.transition = "opacity .3s"; V.style.opacity = 0; setTimeout(function () { V.remove(); }, 320);
       if (keepMenu === false && SF._lk && SF._lk.memoirMenu && SF._lk.memoirMenu.alive) SF._lk.memoirMenu.close();
     }
@@ -728,9 +736,9 @@
 .sfm-mg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:12px 0 8px}
 .sfm-mo{text-align:center;padding:4px 0}.sfm-mo i{display:block;width:8px;height:8px;margin:1px auto 3px;border-radius:50%}
 .sfm-mo.l1 i{background:#f0b79e;width:12px;height:12px}.sfm-mo.l2 i{background:#e2573a;width:16px;height:16px}.sfm-mo.l3 i{background:#a8331f;width:20px;height:20px}
-.sfm-mo b{display:block;font-size:11px;font-weight:500}.sfm-mo small{font-size:10px;color:#9a7a55}.sfm-mo.na{opacity:.5}
+.sfm-mo b{display:block;font-size:11px;font-weight:500}.sfm-mo small{font-size:11px;color:#9a7a55}.sfm-mo.na{opacity:.5}
 .sfm-cal{margin:8px 0 0;font:15px/1.6 var(--hz);color:#5a2a14;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sfm-cv2{margin:6px 0 0;text-align:center;font-size:10.5px;color:#9a7a55}
+.sfm-cv2{margin:6px 0 0;text-align:center;font-size:11px;color:#9a7a55}
 .sfm-mi{aspect-ratio:4/3;margin:0 4px 14px;border:6px solid #fff;overflow:hidden;box-shadow:0 4px 14px rgba(80,40,10,.35);transform:rotate(-1.2deg)}.sfm-mi img{width:100%;height:100%;object-fit:cover;display:block}
 .sfm-mt{margin:0 0 8px;text-align:center;font:600 21px var(--hz);color:#a3293a}
 .sfm-mp{margin:0;font:17px/1.9 var(--hz);color:#3a2410}

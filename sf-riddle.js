@@ -207,11 +207,11 @@
 .sfrd-lan.lit{box-shadow:0 0 44px rgba(255,214,120,.95);animation:sfrdSw 1.6s ease-in-out infinite}
 .sfrd-cord{position:absolute;left:50%;top:-22px;width:2px;height:22px;margin-left:-1px;background:#ffd77a}
 .sfrd-tas{position:absolute;left:50%;bottom:-26px;width:14px;height:26px;margin-left:-7px;background:linear-gradient(180deg,#f7d98a,#d9a043);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
-.sfrd-body small{display:block;font-size:10px;letter-spacing:.4em;color:#ffd77a;margin-bottom:8px}
+.sfrd-body small{display:block;font-size:11px;letter-spacing:.4em;color:#ffd77a;margin-bottom:8px}
 .sfrd-body p{margin:0;font:600 16px/1.7 "Songti SC","STSong",serif}
 @keyframes sfrdSw{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 .sfrd-in{text-align:center;font-size:17px;letter-spacing:.2em}
-.sfrd-k{font-size:10px;letter-spacing:.4em;color:var(--k)}
+.sfrd-k{font-size:11px;letter-spacing:.4em;color:var(--k)}
 .sfrd-ans{margin:6px 0;font:600 30px/1.3 "Songti SC","STSong",serif;letter-spacing:.2em;color:var(--big)}
 .sfrd-say{margin:10px 0 0;font-size:13.5px;line-height:1.7;color:var(--tx)}
 .sfrd-wr{text-align:center;color:var(--acc)}
@@ -222,6 +222,6 @@
   SF.cssChat.push([
     ".sfc-rd{display:flex;gap:10px;align-items:center;width:230px;max-width:100%;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f08a6e,#e25a44);color:#fff;box-shadow:0 6px 18px rgba(214,80,60,.28);font-family:-apple-system,'PingFang SC',sans-serif}",
     ".sfc-rd-l{flex:0 0 26px;height:34px;border-radius:50% / 40%;background:radial-gradient(circle at 50% 35%,#ffeadf,#ffb79e);border:1.5px solid #ffd77a}",
-    ".sfc-rd small{display:block;font-size:10.5px;letter-spacing:.3em;opacity:.85;margin-bottom:3px}.sfc-rd p{margin:0;font:600 13.5px/1.6 serif}"
+    ".sfc-rd small{display:block;font-size:11px;letter-spacing:.3em;opacity:.85;margin-bottom:3px}.sfc-rd p{margin:0;font:600 13.5px/1.6 serif}"
   ].join("\n"));
 })(window.__SF);

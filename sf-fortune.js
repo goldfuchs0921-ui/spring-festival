@@ -153,7 +153,7 @@
   };
 
   SF.cssApp.push([
-    ".sff-hero{margin:0 0 14px}.sff-hero b{font:200 54px/1 -apple-system,\"PingFang SC\",sans-serif;color:var(--big)}.sff-hero b span{font-size:22px;color:var(--acc);margin-left:4px}.sff-hero small{display:block;margin-top:8px;font-size:10px;letter-spacing:5px;color:var(--k)}",
+    ".sff-hero{margin:0 0 14px}.sff-hero b{font:200 54px/1 -apple-system,\"PingFang SC\",sans-serif;color:var(--big)}.sff-hero b span{font-size:22px;color:var(--acc);margin-left:4px}.sff-hero small{display:block;margin-top:8px;font-size:11px;letter-spacing:5px;color:var(--k)}",
     ".sff-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:8px 0 12px}",
     '.sff-c{position:relative;aspect-ratio:3/4;border-radius:10px;background:linear-gradient(160deg,#d4262f,#8f1420);border:1.5px solid #ffd77a;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 14px rgba(255,215,122,.25)}',
     '.sff-c b{font:700 34px/1 "STKaiti","KaiTi","Songti SC",serif;color:#ffe29a;text-shadow:0 1px 6px rgba(0,0,0,.4)}',

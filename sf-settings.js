@@ -65,15 +65,14 @@
           '<div class="sfst-r" data-a="cal" style="margin-top:6px"><span>音频排查与节拍校准</span><span class="sf-lnk">打开</span></div>' +
           "</div>" +
           '<h4>储存空间</h4><div class="sf-card sfst-use"><p class="tip" style="margin:0">计算中…</p></div>' +
-          '<h4>其他</h4><div class="sf-card"><div class="sfst-r" data-a="test"><span>测试面板</span><span class="sf-lnk">打开</span></div></div>' +
-          '<p class="tip" style="margin-top:22px;text-align:center">新春年味 v' + SF.VER + "</p>";
+          '<p class="tip" data-a="ver" style="margin-top:22px;text-align:center">新春年味 v' + SF.VER + "</p>";
         usage().then(function (rows) {
           var box = L.alive && L.body.querySelector(".sfst-use"); if (!box) return;
           var total = 0;
           rows.forEach(function (r) { total += r[1]; });
           box.innerHTML = rows.map(function (r) { return '<div class="sfst-r"><span>' + SF.esc(r[0]) + "</span><b>" + fmtSize(r[1]) + "</b></div>"; }).join("") +
             '<div class="sfst-r"><span>合计</span><b>' + fmtSize(total) + "</b></div>" +
-            '<p class="tip" style="margin:8px 0 0">按字符数估算。想清理哪一类，到测试面板里点对应的清空。</p>';
+            '<p class="tip" style="margin:8px 0 0">按字符数估算。</p>';
         });
       }
       L.body.addEventListener("click", function (e) {
@@ -83,7 +82,7 @@
         else if (a.dataset.a === "prev") { if (!SF.sfx.enabled()) SF.toast("音效是关着的，先把上面的开关打开"); else SF.sfx.preview(); }
         else if (a.dataset.a === "vdef") { SF.sfx.resetVol(); render(); }
         else if (a.dataset.a === "cal") { if (SF.nian && SF.nian.openSettings) SF.nian.openSettings(); }
-        else if (a.dataset.a === "test") { if (SF.test) SF.test.open(); }
+        else if (a.dataset.a === "ver") { SF._vt = (SF._vt || 0) + 1; if (SF._vt >= 5) { SF._vt = 0; if (SF.test) SF.test.open(); } }
       });
       L.body.addEventListener("input", function (e) {
         var r = e.target.closest(".sfst-rg"); if (!r) return;

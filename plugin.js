@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var BASE = "https://raw.githubusercontent.com/goldfuchs0921-ui/spring-festival/main/";
-  var VER = "1.14.4";
+  var VER = "1.14.5";
   var MODULES = [
     "sf-data.js", "sf-core.js", "sf-sfx.js", "sf-fireworks.js", "sf-fortune.js",
     "sf-redpacket.js", "sf-papercut.js", "sf-couplets.js", "sf-riddle.js", "sf-nian.js", "sf-gala3d.js", "sf-gala.js", "sf-watch.js", "sf-test.js", "sf-memoir.js", "sf-visit.js", "sf-settings.js", "sf-allin.js", "sf-app.js"
@@ -87,7 +87,7 @@
     ".sf-sp-glow{position:absolute;left:50%;top:30%;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,130,.42),transparent 68%);animation:sfSpPulse 3.2s ease-in-out infinite}" +
     ".sf-sp-seal{position:relative;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#d4262f,#8f1420);border:2px solid #ffd77a;box-shadow:0 0 34px rgba(255,200,90,.35);font:700 40px/1 'STKaiti','KaiTi','Songti SC',serif;color:#ffe29a;animation:sfSpIn .5s cubic-bezier(.23,1,.32,1) both}" +
     ".sf-sp-t{position:relative;font:300 24px/1.2 'PingFang SC',sans-serif;letter-spacing:.4em;margin-right:-.4em;color:#fff8ef;animation:sfSpIn .5s .08s cubic-bezier(.23,1,.32,1) both}" +
-    ".sf-sp-s{position:relative;font-size:9px;letter-spacing:5px;color:#dca898;animation:sfSpIn .5s .14s cubic-bezier(.23,1,.32,1) both}" +
+    ".sf-sp-s{position:relative;font-size:11px;letter-spacing:5px;color:#dca898;animation:sfSpIn .5s .14s cubic-bezier(.23,1,.32,1) both}" +
     ".sf-sp-bar{position:relative;display:block;width:96px;height:2px;margin-top:10px;border-radius:2px;overflow:hidden;background:rgba(240,201,135,.22)}" +
     ".sf-sp-bar i{position:absolute;left:0;top:0;width:40%;height:100%;border-radius:2px;background:#ffd77a;animation:sfSpBar 1.3s cubic-bezier(.77,0,.175,1) infinite}" +
     ".sf-sp-back{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;font-size:24px;line-height:1;padding-bottom:3px}" +

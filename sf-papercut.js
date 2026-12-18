@@ -102,7 +102,7 @@
     }
     function fill() { setImg(pg.p, items[idx - 1]); setImg(pg.c, items[idx]); setImg(pg.n, items[idx + 1]); }
     // 页面位置完全由手指位移 dx 决定；松手后的动画只是把 dx 推到终点
-    function place(dx, anim) {
+    function place(dx, anim) { lastX = dx;
       var w = stage.clientWidth || 1, p = Math.min(1, Math.abs(dx) / w);
       var tr = anim ? "transform .34s cubic-bezier(.23,1,.32,1),opacity .34s" : "none";
       ["p", "c", "n"].forEach(function (k) { pg[k].style.transition = tr; });
@@ -122,7 +122,7 @@
     }
 
     // ----- 底部缩略图条：滚动聚焦 -----
-    var prog = 0, tmr = 0;
+    var prog = 0, tmr = 0, turning = null, vAnim = null, lastX = 0, lastDy = 0, bx = 0, by = 0;
     function buildStrip() {
       strip.innerHTML = items.map(function (x, i) { return '<div class="sfv-t' + (x.shape === "ci" ? " ci" : "") + '" data-i="' + i + '"><img src="' + x.img + '" draggable="false">' + (x.fav ? "<u>♥</u>" : "") + "</div>"; }).join("");
       focus();
@@ -174,15 +174,19 @@
       if (SF.sfx) SF.sfx.tap();
       if (animate && Math.abs(n - idx) === 1 && !SF.reduce()) {
         busy = 1;
-        SF.spring(from || 0, -dir * stage.clientWidth, vel || 0, function (x) { place(x, false); }, function () { idx = n; fill(); place(0, false); info(); busy = 0; if (!fromStrip) scrollStrip(idx, true); });
+        turning = { n: n, dir: dir, stop: SF.spring(from || 0, -dir * stage.clientWidth, vel || 0, function (x) { place(x, false); }, function () { turning = null; idx = n; fill(); place(0, false); info(); busy = 0; if (!fromStrip) scrollStrip(idx, true); }) };
       } else { idx = n; fill(); place(0, false); info(); if (!fromStrip) scrollStrip(idx, true); }
     }
 
     // ----- 手势：横向翻页 / 向下拖动关闭 -----
     var x0 = 0, y0 = 0, dx = 0, dy = 0, axis = "", drag = false, pid = -1, vx = SF.velo(), vy = SF.velo();
     stage.addEventListener("pointerdown", function (e) {
-      if (busy || closed || drag) return;
-      drag = true; pid = e.pointerId; axis = ""; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; vx = SF.velo(); vy = SF.velo(); vx.add(e.clientX); vy.add(e.clientY);
+      if (closed || drag) return;
+      bx = 0; by = 0; var ax = "";
+      if (turning) { var t0 = turning; t0.stop(); turning = null; busy = 0; if (t0.n != null) { idx = t0.n; fill(); info(); scrollStrip(idx, false); bx = lastX + t0.dir * stage.clientWidth; } else bx = lastX; place(bx, false); ax = "x"; }
+      else if (vAnim) { vAnim(); vAnim = null; by = lastDy; ax = "y"; }
+      else if (busy) return;
+      drag = true; pid = e.pointerId; axis = ax; x0 = e.clientX; y0 = e.clientY; dx = bx; dy = by; vx = SF.velo(); vy = SF.velo(); vx.add(e.clientX); vy.add(e.clientY);
       try { stage.setPointerCapture(e.pointerId); } catch (x) {}
     });
     stage.addEventListener("pointermove", function (e) {
@@ -190,15 +194,17 @@
       var mx = e.clientX - x0, my = e.clientY - y0;
       if (!axis) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; axis = Math.abs(mx) > Math.abs(my) ? "x" : "y"; }
       if (axis === "x") {
-        dx = mx; vx.add(e.clientX);
+        dx = bx + mx; vx.add(e.clientX);
         var edge = (dx > 0 && idx === 0) || (dx < 0 && idx === items.length - 1);
-        place(edge ? dx * 0.3 : dx, false);
+        place(edge ? SF.rubber(dx, stage.clientWidth * 0.5) : dx, false);
       } else {
-        dy = Math.max(0, my); vy.add(e.clientY);
-        var k = Math.min(1, dy / (V.clientHeight * 0.5));
-        V.style.transition = "none"; V.style.transform = "translateY(" + dy + "px) scale(" + (1 - 0.12 * k) + ")"; bgEl.style.opacity = 1 - 0.8 * k;
+        var yy = by + my; dy = yy >= 0 ? yy : SF.rubber(yy, 80); vy.add(e.clientY); paintY(dy);
       }
     });
+    function paintY(y) {
+      var k = Math.min(1, Math.max(0, y) / (V.clientHeight * 0.5)); lastDy = y;
+      V.style.transition = "none"; V.style.transform = "translateY(" + y + "px) scale(" + (1 - 0.12 * k) + ")"; bgEl.style.opacity = 1 - 0.8 * k;
+    }
     function up(e) {
       if (!drag || (e && e.pointerId !== pid)) return; drag = false;
       if (axis === "x") {
@@ -206,23 +212,24 @@
         var can = (dir === 1 && idx < items.length - 1) || (dir === -1 && idx > 0);
         var fast = Math.abs(dx) > 40 && Math.abs(v) > 110 && (v < 0) === (dx < 0);
         if (can && (Math.abs(dx) > w * 0.5 || fast)) goTo(idx + dir, true, false, dx, v);
-        else { busy = 1; SF.spring(can ? dx : dx * 0.3, 0, v, function (x) { place(x, false); }, function () { busy = 0; }); }
+        else { busy = 1; turning = { n: null, dir: 0, stop: SF.spring(can ? dx : SF.rubber(dx, w * 0.5), 0, v, function (x) { place(x, false); }, function () { turning = null; busy = 0; }) }; }
       } else if (axis === "y") {
         var v2 = vy.get(), H = V.clientHeight;
-        if (dy > H * 0.25 || (dy > 40 && v2 > 110)) closeV();
-        else { V.style.transition = "transform .34s cubic-bezier(.23,1,.32,1)"; V.style.transform = ""; bgEl.style.opacity = ""; setTimeout(function () { V.style.transition = ""; }, 360); }
+        if (dy > H * 0.25 || (dy > 40 && v2 > 110)) closeV(true);
+        else vAnim = SF.spring(dy, 0, v2, paintY, function () { vAnim = null; V.style.transition = ""; V.style.transform = ""; bgEl.style.opacity = ""; });
       }
     }
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
 
-    function closeV() {
+    function closeV(down) {
       if (closed) return; closed = true;
+      if (turning) { turning.stop(); turning = null; } if (vAnim) { vAnim(); vAnim = null; }
       if (SF._viewer === V) SF._viewer = null;
-      V.style.transition = "transform .26s cubic-bezier(.23,1,.32,1),opacity .26s"; V.style.transform = SF.reduce() ? "" : "translateY(" + V.clientHeight * 0.4 + "px) scale(.85)"; V.style.opacity = 0;
+      V.style.transition = "transform .26s cubic-bezier(.23,1,.32,1),opacity .26s"; V.style.transform = SF.reduce() ? "" : (down ? "translateY(" + V.clientHeight * 0.4 + "px) scale(.85)" : "scale(.96)"); V.style.opacity = 0;
       setTimeout(function () { V.remove(); }, 320);
       if (onClose) onClose();
     }
-    V.querySelector(".sfv-x").onclick = closeV;
+    V.querySelector(".sfv-x").onclick = function () { closeV(false); };
     V.querySelector(".sfv-gd").onclick = function () { collage(); };
     V.querySelector(".sfv-ed").onclick = function () {
       var nb = V.querySelector(".sfv-name b"), it = items[idx], done = false;
@@ -517,7 +524,7 @@
 .sfp-ci{position:absolute;inset:4px;border-radius:14%;overflow:hidden;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;color:var(--k);font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.16)}
 .sfp-c.ci .sfp-ci{border-radius:50%}
 .sfp-ci img{width:100%;height:100%;object-fit:cover;display:block}
-.sfp-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-style:normal;font-size:10.5px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfp-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-style:normal;font-size:11px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sfp-c.ci .sfp-cap{left:16%;right:16%;bottom:12%;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.45)}
 .sfp-sw{position:absolute;right:8px;bottom:8px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:24px}
 .sfp-c.ci .sfp-sw{right:14%;bottom:14%}
@@ -533,7 +540,7 @@
 .sfv-pg img{width:auto;height:auto;max-width:72%;max-height:92%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.4);box-shadow:0 14px 40px rgba(0,0,0,.3);-webkit-user-drag:none}
 .sfv-pg.ci img{border-radius:50%}
 .sfv-info{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:auto;padding:14px 26px 4px;text-align:center}
-.sfv-meta{display:flex;justify-content:space-between;font-size:10px;letter-spacing:5px;color:var(--k)}.sfv-meta em{font-style:normal;letter-spacing:.2em}
+.sfv-meta{display:flex;justify-content:space-between;font-size:11px;letter-spacing:5px;color:var(--k)}.sfv-meta em{font-style:normal;letter-spacing:.2em}
 .sfv-name{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .sfv-name b,.sfv-in{font:300 26px/1.2 "PingFang SC",sans-serif;letter-spacing:.14em;color:var(--big)}
 .sfv-in{width:60%;text-align:center;border:0;border-bottom:1px solid var(--cbd);background:transparent;outline:0;padding:0}
@@ -546,7 +553,7 @@
 .sfv-strip::-webkit-scrollbar{display:none}
 .sfv-strip::before,.sfv-strip::after{content:"";flex:0 0 calc(50% - 38px)}
 .sfv-t{position:relative;flex:0 0 56px;height:56px;border-radius:12px;overflow:hidden;scroll-snap-align:center;border:1.5px solid var(--cbd)}.sfv-t.ci{border-radius:50%}
-.sfv-t img{width:100%;height:100%;object-fit:cover;display:block}.sfv-t u{position:absolute;right:3px;top:1px;font-size:10px;color:#ff5b6e;text-decoration:none}
+.sfv-t img{width:100%;height:100%;object-fit:cover;display:block}.sfv-t u{position:absolute;right:3px;top:1px;font-size:11px;color:#ff5b6e;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.sfv{transform:none;transition:opacity .2s}}
 `);
   SF.cssChat.push([
