@@ -377,7 +377,7 @@
 .sfl input[type=text],.sfl textarea,.sfl select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--cbd);background:var(--inp);color:var(--tx);font-size:14px;line-height:1.5;font-family:inherit;outline:0}
 .sfl input::placeholder,.sfl textarea::placeholder{color:var(--k);opacity:.7}
 .sfb{border:0;border-radius:12px;padding:11px 20px;font:600 14px/1 -apple-system,"PingFang SC",sans-serif;color:var(--btx,#2c0f0a);background:var(--btn,linear-gradient(135deg,#f7dca6,#d4833f));box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .16s cubic-bezier(.23,1,.32,1)}
-.sfb:active{transform:scale(.97);filter:brightness(1.08)}.sfb[disabled]{opacity:.45}
+.sfb{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sfb:active{transform:scale(.97);filter:brightness(1.08)}.sfb[disabled],.sfb:disabled{opacity:.45;cursor:default;filter:none;transform:none}.sfl button,.sfl input,.sfl textarea,.sfl select,.sfl a{-webkit-tap-highlight-color:transparent}.sfl button:focus-visible,.sfl input:focus-visible,.sfl textarea:focus-visible,.sfl select:focus-visible,.sfl a:focus-visible,.sfchip:focus-visible,.sf-seg>*:focus-visible{outline:2px solid var(--acc);outline-offset:3px}.sfl input:focus,.sfl textarea:focus,.sfl select:focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 18%,transparent)}
 .sfb.ghost{background:var(--cbg);color:var(--ctx);border:1px solid var(--cbd);box-shadow:none}
 .sfb.sm{padding:8px 14px;font-size:12.5px}
 .sfchip{display:inline-block;padding:6px 13px;margin:0 8px 8px 0;border-radius:14px;border:1px solid var(--cbd);color:var(--ctx);background:var(--cbg);font-size:12.5px;transition:transform .16s,background .25s,color .25s}
@@ -402,6 +402,6 @@
 ${stagger}@keyframes sfUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .sfl-x,.sfn-x,.sfg-x,.sfg-bt,.sfg-pz,.sfvp-x,.sfv-x,.sfv-gd,.sfv-ed,.sfm-ov .ob{transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .sfl-x:active,.sfn-x:active,.sfg-x:active,.sfg-bt:active,.sfg-pz:active,.sfvp-x:active,.sfv-x:active,.sfv-gd:active,.sfv-ed:active,.sfm-ov .ob:active{transform:scale(.95)}
-@media (prefers-reduced-motion:reduce){.sfl *{animation:none!important}.sfl-panel{transform:none;opacity:0;transition:opacity .2s}.sfl.in .sfl-panel{opacity:1}.sfl.out .sfl-panel{transform:none;opacity:0;transition:opacity .2s}.sfl-mask{transition:opacity .2s}}
+@media (prefers-reduced-motion:reduce){.sfl *{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}.sfl-panel{transform:none;opacity:0;transition:opacity .12s linear}.sfl.in .sfl-panel{opacity:1}.sfl.out .sfl-panel{transform:none;opacity:0;transition:opacity .12s linear}.sfl-mask{transition:opacity .12s linear}.sfl button,.sfl .sfchip,.sfl .sf-seg>*{transition:none!important}}
 `);
 })(window.__SF);
