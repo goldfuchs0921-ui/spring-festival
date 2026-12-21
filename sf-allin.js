@@ -4,6 +4,13 @@
   var ITEMS = [["visit", "走亲戚"], ["gala", "春晚节目单"], ["memoir", "年度回忆录"], ["rp", "红包祝福池"], ["nian", "打年兽台词"], ["cp", "春联"], ["rd", "灯谜"], ["zero", "零点祝福"]];
   var job = { run: false, st: {}, err: {}, cast: [] }, view = null;
 
+  // 给任务加超时，免得某一项卡住拖死整个梭哈
+  function tmo(p, ms, msg) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error(msg)); }, ms);
+      p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
   function badge() { var b = SF.appRoot && SF.appRoot.querySelector(".sf-all"); if (b) b.classList.toggle("ready", !!SF.ls.get("allin_ready", 0)); }
   function paint() { if (view) view(); }
 
@@ -51,9 +58,9 @@
       var list = k === "zero" ? cs : [null];
       var parts = list.map(function (c) {
         var got, ready = new Promise(function (r) { got = r; });
-        var p = DO[k](cs, function (sys, usr) {
+        var p = tmo(DO[k](cs, function (sys, usr) {
           return new Promise(function (res, rej) { asks.push({ sys: sys, usr: usr, res: res, rej: rej }); got(); });
-        }, c);
+        }, c), 420000, "等待超时，可单独重试");
         collected.push(Promise.race([ready, p.catch(function () {})]));
         return p;
       });
@@ -65,7 +72,7 @@
       }));
     });
     paint();
-    await Promise.all(collected);
+    await Promise.race([Promise.all(collected), SF.wait(90000)]);
     if (asks.length) {
       try {
         var text = await SF.ai("你要一次完成多个互相独立的写作任务，每个任务按它自己的角色设定和格式要求来写。",

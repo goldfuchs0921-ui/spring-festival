@@ -42,10 +42,6 @@
     rows.push(["红包记录与本地缓存", loc]);
     return rows;
   }
-  function paintTop() {
-    var b = SF.appRoot && SF.appRoot.querySelector(".sf-snd"); if (!b) return;
-    var on = SF.sfx.enabled(); b.textContent = on ? "♪" : "静"; b.classList.toggle("off", !on);
-  }
 
   SF.settings = {
     open: function () {
@@ -78,7 +74,7 @@
       L.body.addEventListener("click", function (e) {
         var a = e.target.closest("[data-o],[data-a]"); if (!a) return;
         SF.audio.unlock();
-        if (a.dataset.o != null) { SF.sfx.set(a.dataset.o === "1"); paintTop(); if (a.dataset.o === "1") SF.sfx.tap(); render(); }
+        if (a.dataset.o != null) { SF.sfx.set(a.dataset.o === "1"); if (a.dataset.o === "1") SF.sfx.tap(); render(); }
         else if (a.dataset.a === "prev") { if (!SF.sfx.enabled()) SF.toast("音效是关着的，先把上面的开关打开"); else SF.sfx.preview(); }
         else if (a.dataset.a === "vdef") { SF.sfx.resetVol(); render(); }
         else if (a.dataset.a === "cal") { if (SF.nian && SF.nian.openSettings) SF.nian.openSettings(); }

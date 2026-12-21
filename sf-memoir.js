@@ -686,15 +686,6 @@
 
   SF.cssApp.push(`
 .sf-spot.ready::after{content:"";position:absolute;right:12%;top:6%;width:14px;height:14px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 3px rgba(255,255,255,.7);animation:sfGlow 1.6s ease-in-out infinite}
-.mlb{margin:26px 0 10px;font-size:12px;letter-spacing:.3em;color:var(--k)}
-.sfs{display:flex;padding:3px;border:1px solid var(--cbd);border-radius:12px;background:rgba(0,0,0,.14)}
-.sfs>span{flex:1;padding:12px 0;border-radius:9px;text-align:center;font-size:15px;color:var(--k);transition:background .2s,color .2s}
-.sfs>span.on{background:rgba(255,255,255,.14);color:var(--big)}
-.sfs>span.dis{opacity:.3}
-.sft-day .sfs,.sft-morning .sfs,.sft-noon .sfs,.sft-dusk .sfs{background:rgba(255,255,255,.4);border-color:rgba(138,90,28,.22)}
-.sft-day .sfs>span.on,.sft-morning .sfs>span.on,.sft-noon .sfs>span.on,.sft-dusk .sfs>span.on{background:#fffaf2;box-shadow:0 1px 3px rgba(90,58,24,.12)}
-.sfs.scr{overflow-x:auto;scrollbar-width:none}.sfs.scr::-webkit-scrollbar{display:none}
-.sfs.scr>span{flex:0 0 auto;padding:12px 20px}
 .sf-seg>span.dis{opacity:.35}
 .mrow{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;color:var(--tx)}.mrow b{font-weight:400;color:var(--k)}
 .mst{display:flex;justify-content:space-between}.mst>div{flex:1;text-align:center}

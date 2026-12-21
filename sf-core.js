@@ -44,11 +44,21 @@
   };
 
   // ---------- 插件私有存储（出错不抛）----------
+  // 读失败的 key 记下来：之后在“重新读成功”之前拒绝写入，避免把读失败当成空数据，写回去覆盖旧内容
+  var rdFail = {};
   SF.st = {
     get: async function (k, d) {
-      try { var v = await (SF.appRoche || SF.roche).storage.get(k); return v == null ? d : v; } catch (e) { return d; }
+      try { var v = await (SF.appRoche || SF.roche).storage.get(k); delete rdFail[k]; return v == null ? d : v; } catch (e) { rdFail[k] = 1; return d; }
     },
     set: async function (k, v) {
+      if (rdFail[k]) {
+        // 上次读取失败过：写之前重读一次。重读到已有数据 = 调用方手里的“空”是读失败造成的，拒绝覆盖；
+        // 确实没有数据，或者重读仍报错（无法区分“不存在”与“出错”），就放行，保证首次保存不受影响
+        var cur = null, probed = false;
+        try { cur = await (SF.appRoche || SF.roche).storage.get(k); probed = true; } catch (e) {}
+        if (probed && cur != null) { console.warn("[spring-festival] " + k + " 上次读取失败，已拒绝覆盖写入"); return false; }
+        delete rdFail[k];
+      }
       try { await (SF.appRoche || SF.roche).storage.set(k, v); return true; } catch (e) { console.error(e); return false; }
     },
     del: async function (k) {
@@ -160,23 +170,37 @@
         var p = a.play(); if (p && p.catch) p.catch(function () {});
       } catch (e) {}
     },
+    // 每次播放只有一个“待结算”的 promise：被新的播放顶掉 / 被 stop / 卡住超时，都会以 false 结算，不会悬挂
     play: function (src) {
-      var a = this.get(); a.pause(); a.src = src;
+      var self = this, a = this.get();
+      if (self._done) self._done(false);
+      a.pause(); a.src = src;
       return new Promise(function (res) {
-        a.onended = function () { res(true); };
-        a.onerror = function () { res(false); };
-        var p = a.play(); if (p && p.catch) p.catch(function () { res(false); });
+        var tm = 0;
+        function fin(v) { if (self._done !== fin) return; self._done = null; clearTimeout(tm); res(v); }
+        self._done = fin;
+        a.onended = function () { fin(true); };
+        a.onerror = function () { fin(false); };
+        a.onloadedmetadata = function () { clearTimeout(tm); tm = setTimeout(function () { fin(false); }, ((a.duration > 0 && isFinite(a.duration) ? a.duration : 30) + 5) * 1000); };
+        tm = setTimeout(function () { fin(false); }, 30000);
+        var p = a.play(); if (p && p.catch) p.catch(function () { fin(false); });
       });
     },
-    stop: function () { if (this.el) { this.el.pause(); this.el.onended = null; this.el.onerror = null; } }
+    stop: function () { if (this._done) this._done(false); if (this.el) { this.el.pause(); this.el.onended = null; this.el.onerror = null; this.el.onloadedmetadata = null; } }
   };
 
   // ---------- 主题：夜晚/黄昏用「黑夜」，清晨/正午用「转白天」 ----------
   SF.themeCls = function () { var p = SF.period(); return p === "night" || p === "dusk" ? "sft-night" : "sft-day"; };
   SF.themeFor = function (k) { return k === "morning" ? "sft-morning" : k === "noon" ? "sft-noon" : k === "dusk" ? "sft-dusk" : k === "night" ? "sft-night" : SF.themeCls(); };
-  SF.reduce = function () { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  // 只建一次 MediaQueryList 并监听变化（打年兽、春晚每帧都在调用）
+  var rmQ = null, rmOn = false;
+  try {
+    rmQ = window.matchMedia("(prefers-reduced-motion: reduce)"); rmOn = rmQ.matches;
+    var rmCh = function (e) { rmOn = e.matches; };
+    if (rmQ.addEventListener) rmQ.addEventListener("change", rmCh); else if (rmQ.addListener) rmQ.addListener(rmCh);
+  } catch (e) {}
+  SF.reduce = function () { return rmOn; };
   // 跟手拖动：位移超过 50% 或速度超过 500px/s 就算完成
-  SF.shouldFinish = function (dist, size, v) { return Math.abs(dist) > size * 0.5 || Math.abs(v) > 500; };
   SF.velo = function () {
     var s = [];
     return {
@@ -216,7 +240,7 @@
   // opts: full(整页) half(半屏，不挡天空) fixed(挂在 body 上) k(英文小标题) onClose
   SF.layer = function (parent, title, opts) {
     opts = opts || {};
-    SF._lk = SF._lk || {};
+    SF._lk = SF._lk || {}; SF._all = SF._all || [];
     if (opts.key && SF._lk[opts.key] && SF._lk[opts.key].alive) return null; // 同一个弹窗已经开着：不重复开
     var w = SF.h("div", "sfl " + SF.themeCls() + (opts.full ? " sfl-full" : "") + (opts.half ? " sfl-half" : "") + (opts.fixed ? " sfl-fixed" : ""));
     var fx = "";
@@ -230,9 +254,10 @@
     var stop = null, panel = w.querySelector(".sfl-panel"), mask = w.querySelector(".sfl-mask"), closed = false, under = !opts.half && !opts.fixed;
     if (under) { parent._sfl = (parent._sfl || 0) + 1; parent.classList.add("sfl-open"); }
     var L = {
-      el: w, body: w.querySelector(".sfl-body"), alive: true, half: !!opts.half,
+      el: w, body: w.querySelector(".sfl-body"), alive: true, half: !!opts.half, fixed: !!opts.fixed,
       close: function (instant) {
         if (closed) return; closed = true; L.alive = false;
+        var li = SF._all.indexOf(L); if (li >= 0) SF._all.splice(li, 1);
         if (stop) { stop(); stop = null; }
         if (under) { parent._sfl = Math.max(0, (parent._sfl || 1) - 1); if (!parent._sfl) parent.classList.remove("sfl-open"); }
         if (opts.onClose) opts.onClose();
@@ -243,6 +268,7 @@
       },
       setTitle: function (t) { w.querySelector("b").textContent = t; }
     };
+    SF._all = SF._all || []; SF._all.push(L);
     if (opts.key) SF._lk[opts.key] = L;
     // 列表整块重绘后，只让“刚选中的那一个”淡入
     L.body.addEventListener("click", function (e) {

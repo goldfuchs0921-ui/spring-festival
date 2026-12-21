@@ -16,7 +16,7 @@
     { id: "shed", label: "设置", en: "SETTINGS", box: [105, 1915, 325, 2095], tag: [.5, .45], act: function () { return SF.settings.open(); } }
   ];
   var IMG = { morning: "morning.png", noon: "noon.png", dusk: "dusk.png", night: "night.png" };
-  var S = {};
+  var S = {}, drainT = 0;
 
   function pct(v, base) { return (v / base * 100).toFixed(3) + "%"; }
 
@@ -62,7 +62,6 @@
     mount: function (container, roche) {
       SF.setRoche(roche, true);
       SF.injectCss("sf-css-app", SF.cssApp);
-      SF.injectChatCss();
       var root = SF.h("div", "roche-plugin-spring-festival sf-root");
       root.innerHTML =
         '<div class="sf-view"><div class="sf-scene"><div class="sf-bg"></div></div></div>' +
@@ -70,7 +69,7 @@
         '<div class="sf-top"><button class="sf-back" type="button" aria-label="返回">‹</button><div class="sf-cd"><small>距新春零点</small><b>--</b></div><button class="sf-all" type="button">梭哈</button></div>';
       container.replaceChildren(root);
       SF.appRoot = root;
-      setTimeout(function () { SF.inbox.drain(); }, 700);
+      clearTimeout(drainT); drainT = setTimeout(function () { SF.inbox.drain(); }, 700);
       var view = root.querySelector(".sf-view"), scene = root.querySelector(".sf-scene");
       S = { root: root, bg: scene.querySelector(".sf-bg"), period: null, prev: null };
 
@@ -141,8 +140,12 @@
       tick(); S.timer = setInterval(tick, 1000);
     },
     unmount: function () {
-      clearInterval(S.timer); if (S.ro) S.ro.disconnect();
+      clearInterval(S.timer); clearTimeout(drainT); if (S.ro) S.ro.disconnect();
+      // 还开着的 App 内弹层（含守岁/年兽设置里的定时器）统一关掉；聊天里的固定弹层（红包面板）不动
+      (SF._all || []).slice().forEach(function (L) { if (!L.fixed) { try { L.close(true); } catch (e) {} } });
+      SF._memoir = null; SF._visitP = null; SF._viewer = null;
       SF.fx.detach(); SF.audio.stop();
+      if (SF.sfx && SF.sfx.release) { SF.sfx.release(); setTimeout(SF.sfx.release, 400); }
       var st = document.getElementById("sf-css-app"); if (st) st.remove();
       SF.appRoot = null; S = {};
     }
@@ -172,18 +175,18 @@
 .sf-silk{position:absolute;left:50%;top:50%;width:calc(100% + 2.6em);height:1.9em;transform:translate(-50%,-66%);pointer-events:none;overflow:visible;}
 .sf-silk.back{z-index:1}.sf-silk.front{z-index:3;animation-delay:-1.2s}
 .sf-star{position:absolute;z-index:3;width:.55em;height:.55em;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #fff)}
-.sf-star.s1{right:-1em;bottom:-.2em}.sf-star.s2{width:.36em;height:.36em;right:-1.6em;bottom:.12em;animation-delay:-1.1s}
+.sf-star.s1{right:-1em;bottom:-.2em}.sf-star.s2{width:.36em;height:.36em;right:-1.6em;bottom:.12em}
 .sf-dot{position:absolute;z-index:3;width:.2em;height:.2em;border-radius:50%;background:#f4efe6;opacity:.85}
 .sf-dot.d1{left:62%;top:-.35em}.sf-dot.d2{left:-.5em;top:55%;width:.14em;height:.14em}.sf-dot.d3{right:-.4em;top:-.1em;width:.12em;height:.12em}
 .sf-spot.lock .sf-cn{color:rgba(240,232,224,.82)}
 .sf-spot.lock .sf-en{color:rgba(255,255,255,.26)}
 .sf-spot.lock .sf-cap{background:linear-gradient(180deg,#d6cdc8,#b8aca6);box-shadow:none;opacity:.8;animation:none}
-.sf-spot.lock .sf-star{opacity:.5;animation:none}
+.sf-spot.lock .sf-star{opacity:.5}
 @keyframes sfGlow{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes sfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes sfCap{50%{opacity:.7}}
 @keyframes sfWob{from{transform:translate(-50%,-66%) rotate(-1.2deg) translateX(-3px)}to{transform:translate(-50%,-66%) rotate(1.2deg) translateX(3px)}}
-@media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk,.sf-star{animation:none}.sf-view{transition:none}.roche-plugin-spring-festival::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk{animation:none}.sf-view{transition:none}.roche-plugin-spring-festival::after{transition:none}}
 .sf-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .sf-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 .sf-back,.sf-all{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -200,9 +203,8 @@
 @keyframes sfOvIn{from{opacity:0}}
 .roche-plugin-spring-festival{animation:sfRootIn .25s var(--sf-ease) both}
 .roche-plugin-spring-festival button,.sfx button,.sfl button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.sfl-x,.sfv-x,.sfv-gd,.sfvp-x,.sfn-x,.sfg-x,.sfg-pz,.sf-back,.sf-snd{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--sf-ease),opacity .2s}
-.sfl-x:active,.sfv-x:active,.sfv-gd:active,.sfvp-x:active,.sfn-x:active,.sfg-x:active,.sfg-pz:active,.sf-back:active,.sf-snd:active,.sfg-bt:active{transform:scale(.95)}
-.sfg-bt{transition:transform .16s var(--sf-ease)}
+.sfl-x,.sfv-x,.sfv-gd,.sfvp-x,.sfn-x,.sfg-x,.sfg-pz,.sf-back{box-sizing:border-box;flex:0 0 36px;width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--sf-ease),opacity .2s}
+.sf-back:active{transform:scale(.95)}
 .sfn-g,.sfg-g{animation:sfOvIn .28s var(--sf-ease) both}
 .sfv{transition:opacity .24s var(--sf-ease),transform .28s var(--sf-ease)}
 .sf-all{transition:transform .16s var(--sf-ease)}

@@ -17,6 +17,7 @@
   var active = 0, epoch = 0, tried = 0, tryAt = 0;
   var DEF = { bgm: 0.55, hit: 0.75 };
   var vol = loadVol();
+  var sfxOn = true; try { sfxOn = localStorage.getItem("sf_sfx") !== "0"; } catch (e) {}
   // 五声音阶（D 宫）：D E F# A B
   var F = { D2: 73.4, D3: 146.8, E3: 164.8, Fs3: 185, A3: 220, B3: 246.9, D4: 293.7, E4: 329.6, Fs4: 370, A4: 440, B4: 493.9, D5: 587.3, E5: 659.3, Fs5: 740, A5: 880, B5: 987.8, D6: 1174.7 };
 
@@ -328,8 +329,8 @@
   }
 
   SF.sfx = {
-    enabled: function () { try { return localStorage.getItem("sf_sfx") !== "0"; } catch (e) { return true; } },
-    set: function (on) { try { localStorage.setItem("sf_sfx", on ? "1" : "0"); } catch (e) {} },
+    enabled: function () { return sfxOn; },
+    set: function (on) { sfxOn = !!on; try { localStorage.setItem("sf_sfx", on ? "1" : "0"); } catch (e) {} },
     unlock: unlock,
     // ---- 音频状态（设置页用）----
     state: function () { return ctx ? ctx.state : "none"; },
@@ -389,6 +390,12 @@
     },
     now: function () { if (!ctx) make(); return ctx && ctx.state === "running" ? ctx.currentTime : null; },
     raw: function () { return ctx ? ctx.currentTime : 0; },
+    // 退出 App 时彻底关掉音频系统（解码好的烟花采样 AudioBuffer 保留，下次直接复用）；下次点击或聊天里发声会自动重建
+    release: function () {
+      if (!ctx) return;
+      try { ctx.close(); } catch (e) {}
+      ctx = master = sfxBus = bgmBus = hitBus = null; fwBus = fwSend = fwConv = fwWet = null; fwNodes.length = 0; active = 0;
+    },
     suspend: function () { if (ctx && ctx.state === "running") { try { ctx.suspend(); } catch (e) {} } },
     resume: function () { if (ctx && ctx.state !== "running") tryResume(); },
     latency: function () { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },

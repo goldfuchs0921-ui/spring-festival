@@ -8,7 +8,6 @@
   var COLS = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6], EXTRA = [-9, -8, -7, 7, 8, 9], ALL = COLS.concat(EXTRA);
   var BOX3 = { BL: [-11.6, 5.4, -0.5], BR: [11.6, 5.4, -0.5], UM: [0, 6.8, 12.4] };
   var BRIGHT = 1.0;                  // 整体亮度（越大越亮）；1.0 为喜庆但不过曝的基准
-  var ACW = 320, ACH = 380;          // 台上头像牌子的画布大小；头像圆心在 (160,150)，半径 105
   var LANTERNS = [[-10, -3], [-5, -3], [5, -3], [10, -3], [-10, 2.5], [-5, 2.5], [5, 2.5], [10, 2.5], [-10, 8], [-5, 8], [5, 8], [10, 8], [-10, 13], [-5, 13], [5, 13], [10, 13], [0, 0], [0, 6], [0, 12]];
 
   // 游戏坐标（舞台地面 y=1.2、后台 z=-8）→ 3D 剧院坐标（台面 y=0.72、舞台中心 z≈-10）
@@ -419,11 +418,10 @@
           });
           renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss();
         } catch (e) { /* 忽略 */ }
-      },
-      canvasSize: { aw: ACW, ah: ACH }
+      }
     };
     return api;
   }
 
-  SF.gala3d = { create: create, g2t: g2t, eye: eye, seat: seatPos, AW: ACW, AH: ACH };
+  SF.gala3d = { create: create, g2t: g2t, eye: eye, seat: seatPos };
 })(window.__SF);
