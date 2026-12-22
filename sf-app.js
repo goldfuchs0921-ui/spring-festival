@@ -15,7 +15,7 @@
     { id: "gate", label: "集五福", en: "BLESSINGS", box: [575, 2035, 1090, 2495], tag: [.5, .38], act: function () { return SF.fortune.open(); } },
     { id: "shed", label: "设置", en: "SETTINGS", box: [105, 1915, 325, 2095], tag: [.5, .45], act: function () { return SF.settings.open(); } }
   ];
-  var IMG = { morning: "morning.png", noon: "noon.png", dusk: "dusk.png", night: "night.png" };
+  var IMG = { morning: "morning.png", noon: "noon.webp", dusk: "dusk.png", night: "night.png" };
   var S = {}, drainT = 0;
 
   function pct(v, base) { return (v / base * 100).toFixed(3) + "%"; }
