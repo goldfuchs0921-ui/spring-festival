@@ -250,10 +250,10 @@
         var a = e.target.closest("[data-t],[data-st],[data-s],[data-c],[data-a],[data-k],[data-m]"); if (!a) return;
         var d = a.dataset;
         if (d.t) { curs[tab] = cur; tab = d.t; cur = curs[tab] || null; render(); }
-        else if (d.st != null) { si = +d.st; render(); }
-        else if (d.s) { src = d.s; render(); }
-        else if (d.c) { cid = d.c; render(); }
-        else if (d.k != null) { cur = tries[+d.k] || cur; render(); }
+        else if (d.st != null) { si = +d.st; render(); L.body.querySelectorAll("[data-st]").forEach(function (x) { if (x.dataset.st === d.st) x.focus(); }); }
+        else if (d.s) { src = d.s; render(); L.body.querySelectorAll("[data-s]").forEach(function (x) { if (x.dataset.s === d.s) x.focus(); }); }
+        else if (d.c) { cid = d.c; render(); L.body.querySelectorAll("[data-c]").forEach(function (x) { if (x.dataset.c === d.c) x.focus(); }); }
+        else if (d.k != null) { cur = tries[+d.k] || cur; render(); L.body.querySelectorAll("[data-k]").forEach(function (x) { if (x.dataset.k === d.k) x.focus(); }); }
         else if (d.m != null) detail(+d.m);
         else if (d.a === "save") saveCur();
         else if (d.a === "exp") { if (cur) { await brush(textOf(cur)); SF.exportImg(draw(cur, si), "新春对联.jpg"); } }
