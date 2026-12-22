@@ -1339,7 +1339,13 @@
         });
       }
 
-      L.body.addEventListener("keydown", function (e) {\n        if (e.key !== "Enter" && e.key !== " ") return;\n        var a = e.target.closest("[data-a],[data-s],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]");\n        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (e) {
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest("[data-a],[data-s],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]");
+        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+        e.preventDefault(); a.click();
+      });
+      L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-a],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]"); if (!a) return;
         var d = a.dataset, k;
         if (d.c) { k = st.sel.indexOf(d.c); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(d.c); render(); }
