@@ -171,12 +171,12 @@
 
       function styleRow() {
         return "<h4>红纸</h4>" + SF.chipRow(STYLES.map(function (s, i) {
-          return '<span class="sfchip' + (si === i ? " on" : "") + '" data-st="' + i + '">' + s.n + "</span>";
+          return '<span class="sfchip' + (si === i ? " on" : "") + '" data-st="' + i + '" role="button" tabindex="0">' + s.n + "</span>";
         }).join(""));
       }
       function charRow() {
         return "<h4>角色</h4>" + (chars.length ? SF.chipRow(chars.map(function (c) {
-          return '<span class="sfchip' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '">' + SF.esc(SF.cname(c)) + "</span>";
+          return '<span class="sfchip' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '" role="button" tabindex="0">' + SF.esc(SF.cname(c)) + "</span>";
         }).join("")) : '<p class="tip">没有读取到角色</p>');
       }
       function preview() {
