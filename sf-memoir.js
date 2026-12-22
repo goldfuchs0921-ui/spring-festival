@@ -290,14 +290,14 @@
     // 分段选项：和春晚的设置页同一套样式（sf-seg）
     function seg(k, list, curv, offTrue) {
       return '<div class="sf-seg">' + list.map(function (o) {
-        return '<span data-o="' + k + '" data-v="' + o[0] + '" class="' + (String(curv) === o[0] ? "on" : "") + (offTrue && o[0] === "true" ? " dis" : "") + '">' + o[1] + "</span>";
+        return '<span role="button" tabindex="0" data-o="' + k + '" data-v="' + o[0] + '" class="' + (String(curv) === o[0] ? "on" : "") + (offTrue && o[0] === "true" ? " dis" : "") + '">' + o[1] + "</span>";
       }).join("") + "</div>";
     }
     async function render() {
       if (!L.alive) return;
       var c = cur(), h = '<div class="sfg-hero"><small>ANNUAL MEMOIR</small><b>年度回忆录</b><p>和 TA 一起翻一本属于你们的年度手账</p></div>' +
         "<h4>选一位角色</h4>" + (chars.length ? SF.chipRow(chars.map(function (x) {
-          return '<span class="sfchip' + (cid === x.id ? " on" : "") + '" data-c="' + e(x.id) + '">' + e(SF.cname(x)) + "</span>";
+          return '<span class="sfchip' + (cid === x.id ? " on" : "") + '" data-c="' + e(x.id) + '" role="button" tabindex="0">' + e(SF.cname(x)) + "</span>";
         }).join("")) : '<p class="tip">没有读取到角色</p>');
       if (c) {
         var rec = await SF.st.get(SK(c.id), null); if (rec && rec.content && rec.content.ver !== 2) rec = null;
@@ -311,8 +311,8 @@
           var hv = rec.have || { tts: {}, img: {} }, nf = rec.fails ? (rec.fails.img || 0) + (rec.fails.tts || 0) : 0;
           h += "<h4>已整理好</h4>" + '<div class="sf-card"><div class="mst"><div><b>' + (rec.content.by === "ai" ? "AI 写的" : "预设") + "</b><small>文字</small></div><div><b>" + Object.keys(hv.img).length + "/2</b><small>插图</small></div><div><b>" + Object.keys(hv.tts).length + "/" + TTSK.length + "</b><small>配音</small></div></div></div>" +
             '<button class="sfb block" style="margin-top:18px" data-a="read" type="button">翻开回忆录</button>';
-          if (nf) h += '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" data-a="retry">重试失败的 ' + nf + " 项</span></div>";
-          h += '<div style="text-align:center;margin-top:6px"><span class="sf-lnk" data-a="redo">重新整理</span></div>';
+          if (nf) h += '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" role="button" tabindex="0" data-a="retry">重试失败的 ' + nf + " 项</span></div>";
+          h += '<div style="text-align:center;margin-top:6px"><span class="sf-lnk" role="button" tabindex="0" data-a="redo">重新整理</span></div>';
         } else if (rec && rec.content) {
           h += '<p class="tip" style="margin-top:20px">上次整理没完成，已完成的部分都保存了。</p><button class="sfb block" style="margin-top:8px" data-a="retry" type="button">继续整理</button><div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="redo">重新开始</span></div>';
         } else {
@@ -327,7 +327,7 @@
       L.body.innerHTML = h; SF.fadeRows(L.body);
     }
     menuRefresh = render;
-    L.body.addEventListener("click", async function (ev) {
+    L.body.addEventListener("keydown", function (ev) {\n        if (ev.key !== "Enter" && ev.key !== " ") return;\n        var a = ev.target.closest("[data-c],[data-o],[data-a]");\n        if (!a || !L.body.contains(a)) return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (ev) {
       var a = ev.target.closest("[data-c],[data-o],[data-a]"); if (!a || a.classList.contains("dis")) return;
       var c = cur();
       if (a.dataset.c) { cid = a.dataset.c; SF.ls.set("memoir_last", cid); return render(); }
@@ -704,7 +704,7 @@
 .sfm-sh{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(80,45,15,.6),rgba(80,45,15,0) 70%)}
 .sfm-ov{position:absolute;inset:0;z-index:9;pointer-events:none}
 .sfm-ov .ob{position:absolute;top:calc(env(safe-area-inset-top) + 24px);width:34px;height:34px;padding:0;border:0;background:transparent;color:#8a5a1c;font-size:16px;pointer-events:auto}
-.sfm-ov .ob.l{left:24px}.sfm-ov .ob.r{right:24px}.sfm-ov .ob[data-a="x"]{box-sizing:border-box;width:36px;height:36px;border:1px solid rgba(138,90,28,.45);border-radius:50%;background:rgba(255,248,230,.35);display:flex;align-items:center;justify-content:center}.sfm-ov .ob.off{opacity:.5;font-size:13px}
+.sfm-ov .ob.l{left:24px}.sfm-ov .ob.r{right:24px}.sfm-ov .ob[data-a="x"]{box-sizing:border-box;width:36px;height:36px;border:1px solid rgba(138,90,28,.45);border-radius:50%;background:rgba(255,248,230,.35);display:flex;align-items:center;justify-content:center}.sfm-ov .ob.off{opacity:.5;font-size:13px}\n.sfm-menu [data-c],.sfm-menu [data-o],.sfm-menu [data-a]:not(button){cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}\n.sfm-menu [data-c]:focus-visible,.sfm-menu [data-o]:focus-visible,.sfm-menu [data-a]:not(button):focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .sfm-ov .ob{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sfm-ov .ob:focus-visible{outline:2px solid #a3293a;outline-offset:3px}
 .sfm-ov .ob:active{transform:scale(.96)}
