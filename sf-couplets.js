@@ -189,9 +189,9 @@
       }
       async function render() {
         if (!L.alive) return;
-        var h = '<div class="sf-seg"><span data-t="mk" class="' + (tab === "mk" ? "on" : "") + '">春联工坊</span><span data-t="dui" class="' + (tab === "dui" ? "on" : "") + '">对对联</span><span data-t="my" class="' + (tab === "my" ? "on" : "") + '">我的春联 ' + mine.length + "</span></div>";
+        var h = '<div class="sf-seg"><span role="button" tabindex="0" data-t="mk" class="' + (tab === "mk" ? "on" : "") + '">春联工坊</span><span role="button" tabindex="0" data-t="dui" class="' + (tab === "dui" ? "on" : "") + '">对对联</span><span role="button" tabindex="0" data-t="my" class="' + (tab === "my" ? "on" : "") + '">我的春联 ' + mine.length + "</span></div>";
         if (tab === "mk") {
-          h += styleRow() + '<h4>来源</h4><div class="sf-seg"><span data-s="preset" class="' + (src === "preset" ? "on" : "") + '">预设</span><span data-s="ai" class="' + (src === "ai" ? "on" : "") + '">角色来写</span></div>';
+          h += styleRow() + '<h4>来源</h4><div class="sf-seg"><span role="button" tabindex="0" data-s="preset" class="' + (src === "preset" ? "on" : "") + '">预设</span><span role="button" tabindex="0" data-s="ai" class="' + (src === "ai" ? "on" : "") + '">角色来写</span></div>';
           if (src === "ai") h += charRow();
           h += '<button class="sfb block" style="margin-top:16px" data-a="gen" type="button">' + (src === "ai" ? "请 TA 来写（AI 1 次）" : cur ? "换一副" : "抽一副") + "</button>";
           h += '<div style="margin-top:16px">' + preview() + "</div>";
@@ -201,13 +201,13 @@
             '<button class="sfb block" style="margin-top:16px" data-a="dui" type="button">请 TA 对（AI 1 次）</button>';
           if (tries.length) {
             h += '<h4>对出来的</h4><div class="sf-card">' + tries.map(function (t, i) {
-              return '<div class="sfr-i" data-k="' + i + '"><div><small>' + SF.esc(t.by) + (t === cur ? " · 当前" : "") + "</small><p>" + SF.esc(t.down) + "　/　" + SF.esc(t.top) + "</p></div></div>";
+              return '<div class="sfr-i" role="button" tabindex="0" data-k="' + i + '"><div><small>' + SF.esc(t.by) + (t === cur ? " · 当前" : "") + "</small><p>" + SF.esc(t.down) + "　/　" + SF.esc(t.top) + "</p></div></div>";
             }).join("") + "</div>";
           }
           h += '<div style="margin-top:16px">' + preview() + "</div>";
         } else {
           h += mine.length ? '<div class="sfcp-grid" style="margin-top:14px">' + mine.map(function (x, i) {
-            return '<div class="sfcp-th" data-m="' + i + '"><img src="' + x.img + '" draggable="false"></div>';
+            return '<div class="sfcp-th" role="button" tabindex="0" data-m="' + i + '"><img src="' + x.img + '" draggable="false"></div>';
           }).join("") + "</div>" : '<p class="tip" style="margin-top:14px">还没有春联。去工坊抽一副，或者和角色对一副，点「贴到门上」。</p>';
         }
         L.body.innerHTML = h; SF.fadeRows(L.body);
@@ -238,6 +238,13 @@
           }
         };
       }
+
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest("[data-t],[data-st],[data-s],[data-c],[data-a],[data-k],[data-m]");
+        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+        e.preventDefault(); a.click();
+      });
 
       L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-t],[data-st],[data-s],[data-c],[data-a],[data-k],[data-m]"); if (!a) return;
@@ -282,6 +289,8 @@
 
   SF.cssApp.push(`
 .sfcp-pv{border-radius:10px;overflow:hidden;border:1px solid var(--cbd);background:#f5e6c8;max-width:300px;margin:0 auto}
+.sfcp [data-t],.sfcp [data-st],.sfcp [data-s],.sfcp [data-c],.sfcp [data-k],.sfcp [data-m]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sfcp [data-t]:focus-visible,.sfcp [data-st]:focus-visible,.sfcp [data-s]:focus-visible,.sfcp [data-c]:focus-visible,.sfcp [data-k]:focus-visible,.sfcp [data-m]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
 .sfcp-pv img{display:block;width:100%}
 .sfcp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .sfcp-th{aspect-ratio:2/3;border-radius:8px;overflow:hidden;border:1.5px solid var(--cbd);background:#f5e6c8}
