@@ -327,7 +327,7 @@
       L.body.innerHTML = h; SF.fadeRows(L.body);
     }
     menuRefresh = render;
-    L.body.addEventListener("keydown", function (ev) {\n        if (ev.key !== "Enter" && ev.key !== " ") return;\n        var a = ev.target.closest("[data-c],[data-o],[data-a]");\n        if (!a || !L.body.contains(a)) return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (ev) {
+    L.body.addEventListener("keydown", function (ev) {\n        if (ev.key !== "Enter" && ev.key !== " ") return;\n        var a = ev.target.closest("[data-c],[data-o],[data-a]");\n        if (!a || !L.body.contains(a) || a.tagName === "BUTTON" || a.tagName === "INPUT") return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (ev) {
       var a = ev.target.closest("[data-c],[data-o],[data-a]"); if (!a || a.classList.contains("dis")) return;
       var c = cur();
       if (a.dataset.c) { cid = a.dataset.c; SF.ls.set("memoir_last", cid); return render(); }
