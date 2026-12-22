@@ -331,7 +331,7 @@
     L.body.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
       var a = e.target.closest("[data-c],[data-m],[data-a],[data-v],[data-del]");
-      if (!a || !L.body.contains(a)) return;
+      if (!a || !L.body.contains(a) || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
       e.preventDefault(); a.click();
     });
     L.body.addEventListener("click", async function (e) {
