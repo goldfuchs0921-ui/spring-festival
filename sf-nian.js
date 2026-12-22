@@ -972,7 +972,7 @@
 .sfn-tips{margin-top:12px;text-align:center}
 .sfn-tips span{display:block;font-size:12px;line-height:1.9;letter-spacing:.06em;color:var(--k)}
 .sfn-cal{display:flex;justify-content:center;margin:18px 0 8px}
-.sfn-pad{width:150px;height:150px;border-radius:50%;border:0;font:600 24px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.2em;color:#fff6ec;background:radial-gradient(circle at 35% 30%,#f2603f,#a8281c);box-shadow:0 6px 22px rgba(168,40,28,.45);transition:transform .08s;touch-action:manipulation}
+.sfn-pad{width:150px;height:150px;border-radius:50%;border:0;font:600 24px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.2em;color:#fff6ec;background:radial-gradient(circle at 35% 30%,#f2603f,#a8281c);box-shadow:0 6px 22px rgba(168,40,28,.45);transition:transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sfn-pad:focus-visible,.sfn-x:focus-visible{outline:2px solid #ffd77a;outline-offset:3px}.sfn-x{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sfn-pad.hit{transform:scale(.93);filter:brightness(1.25)}.sfn-pad[disabled]{opacity:.5}
 .sfn-cs{text-align:center;font-size:13px;color:var(--ctx);min-height:20px;margin:6px 0 12px}
 .sfn-brk{color:#ff8aa0}.sfn-up{color:#ffd23f}
