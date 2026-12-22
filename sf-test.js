@@ -32,7 +32,7 @@
         "<h4>场景时段预览</h4>" +
         '<div class="sf-card"><div class="sft-hd"><span>当前时段</span><b class="sft-cur"></b>' + btn("rst", "↻ Reset") + "</div>" +
         '<div class="sft-track"><div class="sft-art"></div><i class="sft-th"></i></div>' +
-        '<div class="sft-lbs">' + GEARS.map(function (g, i) { return '<span data-g="' + g[0] + '" style="left:' + gx(i) * 100 + '%">' + g[1] + "</span>"; }).join("") + "</div></div>" +
+        '<div class="sft-lbs">' + GEARS.map(function (g, i) { return '<span role="button" tabindex="0" data-g="' + g[0] + '" style="left:' + gx(i) * 100 + '%">' + g[1] + "</span>"; }).join("") + "</div></div>" +
         "<h4>时间</h4><div class=\"sf-card sft-grid\">" + btn("t10", "拨到零点前10秒", false) + btn("treal", "恢复真实时间") + btn("mid", "立刻预演零点") + "</div>" +
         "<h4>福卡</h4><div class=\"sf-card sft-grid\">" + btn("extra", "额外抽一张") + btn("fill", "发满五福") + btn("day", "重置今日签到") + btn("once", "重置首次任务") + btn("fzero", "福卡清零") + "</div>" +
         "<h4>音效试听</h4><div class=\"sf-card sft-grid\">" + [["launch", "升空"], ["burst", "爆炸"], ["demo", "连放10次"], ["text", "文字烟花"], ["packet", "拆红包"], ["flip", "福卡"], ["snip", "剪纸"], ["save", "保存"]].map(function (s) { return btn("snd_" + s[0], s[1]); }).join("") + "</div>" +
@@ -70,7 +70,7 @@
       function end(e) { if (!dragging) return; dragging = false; snapTo(fromEvent(e).k); if (SF.sfx) SF.sfx.tap(); }
       track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
 
-      L.body.addEventListener("click", async function (e) {
+      L.body.addEventListener("keydown", function (e) {\n        if (e.key !== "Enter" && e.key !== " ") return;\n        var a = e.target.closest(".sft-lbs span");\n        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (e) {
         var g = e.target.closest(".sft-lbs span");
         if (g) { snapTo(g.dataset.g); return; }
         var n = e.target.closest("[data-a]"); if (!n) return;
