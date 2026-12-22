@@ -337,8 +337,8 @@
     L.body.addEventListener("click", async function (e) {
       var a = e.target.closest("[data-c],[data-m],[data-a],[data-v],[data-del]"); if (!a) return;
       var d = a.dataset, k;
-      if (d.c) { k = st.sel.indexOf(d.c); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(d.c); render(); }
-      else if (d.m) { st.mode = d.m; render(); }
+      if (d.c) { k = st.sel.indexOf(d.c); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(d.c); render(); L.body.querySelectorAll("[data-c]").forEach(function (x) { if (x.dataset.c === d.c) x.focus(); }); }
+      else if (d.m) { st.mode = d.m; render(); L.body.querySelectorAll("[data-m]").forEach(function (x) { if (x.dataset.m === d.m) x.focus(); }); }
       else if (d.v != null) { SF.audio.unlock(); showDiary(items[+d.v]); }
       else if (d.del != null) {
         if (!(await SF.confirm("删除日记", "确定删除这篇日记吗？"))) return;
