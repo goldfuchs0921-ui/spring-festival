@@ -70,7 +70,12 @@
       function end(e) { if (!dragging) return; dragging = false; snapTo(fromEvent(e).k); if (SF.sfx) SF.sfx.tap(); }
       track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
 
-      L.body.addEventListener("keydown", function (e) {\n        if (e.key !== "Enter" && e.key !== " ") return;\n        var a = e.target.closest(".sft-lbs span");\n        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (e) {
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest(".sft-lbs span");
+        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+        e.preventDefault(); a.click();
+      });\n      L.body.addEventListener("click", async function (e) {
         var g = e.target.closest(".sft-lbs span");
         if (g) { snapTo(g.dataset.g); return; }
         var n = e.target.closest("[data-a]"); if (!n) return;
