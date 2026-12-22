@@ -37,8 +37,8 @@
         "<h4>福卡</h4><div class=\"sf-card sft-grid\">" + btn("extra", "额外抽一张") + btn("fill", "发满五福") + btn("day", "重置今日签到") + btn("once", "重置首次任务") + btn("fzero", "福卡清零") + "</div>" +
         "<h4>音效试听</h4><div class=\"sf-card sft-grid\">" + [["launch", "升空"], ["burst", "爆炸"], ["demo", "连放10次"], ["text", "文字烟花"], ["packet", "拆红包"], ["flip", "福卡"], ["snip", "剪纸"], ["save", "保存"]].map(function (s) { return btn("snd_" + s[0], s[1]); }).join("") + "</div>" +
         "<h4>清理数据</h4><div class=\"sf-card sft-grid\">" + btn("cv", "清空语音缓存") + btn("crp", "清空红包记录") + btn("cpool", "清空祝福池") + btn("ccut", "清空作品墙") + btn("ccp", "清空我的春联") + btn("crd", "重置灯谜进度") + btn("cnn", "清空打年兽记录") + btn("cmm", "清空年度回忆录") + btn("cgala", "清空我的春晚") + "</div>" +
-        "<h4>存储自检</h4><div class=\"sf-card\"><p class=\"tip\" style=\"margin:0 0 10px\">红包记录和祝福池现在走共享存储，聊天里和 App 里都能读写；这里检查的是 App 自己的存储。</p>" + btn("self", "自检") + "</div>" +
-        '<p class="tip" style="margin-top:22px;text-align:center">新春年味 v' + SF.VER + "　GoldFuchs &amp; Claude</p>";
+        "<h4>存储自检</h4><div class=\"sf-card\"><p class=\"tip sft-tip\">红包记录和祝福池现在走共享存储，聊天里和 App 里都能读写；这里检查的是 App 自己的存储。</p>" + btn("self", "自检") + "</div>" +
+        '<p class="tip sft-foot">新春年味 v' + SF.VER + "　GoldFuchs &amp; Claude</p>";
 
       var track = L.body.querySelector(".sft-track"), artEl = L.body.querySelector(".sft-art"), th = L.body.querySelector(".sft-th"), curEl = L.body.querySelector(".sft-cur"), shown = null;
       var THEMES = ["sft-night", "sft-day", "sft-morning", "sft-noon", "sft-dusk"];
@@ -125,5 +125,9 @@
 .sft-lbs span.on{color:var(--big);font-weight:700}
 .sft-lbs span.on::after{content:"";position:absolute;left:50%;top:24px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#d6412c}
 .sft-grid{display:flex;flex-wrap:wrap;gap:8px}
+.sft-tip{margin:0 0 10px}
+.sft-foot{margin-top:22px;text-align:center}
+.sft-lbs span{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sft-lbs span:focus-visible{outline:2px solid var(--big);outline-offset:2px;border-radius:4px}
 `);
 })(window.__SF);
