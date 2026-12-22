@@ -380,6 +380,8 @@
 .sfb{border:0;border-radius:var(--sf-control-r);min-height:var(--sf-control-h);padding:11px 20px;font:600 14px/1 -apple-system,"PingFang SC",sans-serif;color:var(--btx,#2c0f0a);background:var(--btn,linear-gradient(135deg,#f7dca6,#d4833f));box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .sfb{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sfb:active{transform:scale(.97);filter:brightness(1.08)}.sfb[disabled],.sfb:disabled{opacity:.45;cursor:default;filter:none;transform:none}.sfl button,.sfl input,.sfl textarea,.sfl select,.sfl a{-webkit-tap-highlight-color:transparent}.sfl button:focus-visible,.sfl input:focus-visible,.sfl textarea:focus-visible,.sfl select:focus-visible,.sfl a:focus-visible,.sfchip:focus-visible,.sf-seg>*:focus-visible{outline:2px solid var(--acc);outline-offset:3px}.sfl input:focus,.sfl textarea:focus,.sfl select:focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 18%,transparent)}
 .sfb.ghost{background:var(--cbg);color:var(--ctx);border:1px solid var(--cbd);box-shadow:none}
+.sfb.weak{min-height:32px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--acc);box-shadow:none;font-size:12px;font-weight:500}
+.sfb.weak:active{background:var(--cbg);filter:none;transform:none}
 .sfb.sm{padding:8px 14px;font-size:12.5px}
 .sfchip{display:inline-block;padding:6px 13px;margin:0 8px 8px 0;border-radius:var(--sf-chip-r);border:1px solid var(--cbd);color:var(--ctx);background:var(--cbg);font-size:12.5px;transition:transform .16s,background .25s,color .25s}
 .sfchip:active{transform:scale(.96)}
@@ -390,6 +392,7 @@
 .sfrow-in::-webkit-scrollbar{display:none}
 .sfrow-in .sfchip{margin:0;flex:0 0 auto;white-space:nowrap}
 .sfchip.dim{opacity:.55}
+.sfchip[aria-disabled="true"],.sf-seg>*[aria-disabled="true"],.sf-seg>*.dis{opacity:.45;pointer-events:none}
 .sf-card{position:relative;padding:14px 16px;border-radius:var(--sf-card-r);background:var(--card);border:1px solid var(--hair);box-shadow:0 2px 14px rgba(0,0,0,.06)}
 .sf-card .sfrow-h{margin:0 -16px}
 .sf-seg{display:flex;padding:3px;border-radius:var(--sf-control-r);background:var(--cbg);border:1px solid var(--hair)}
