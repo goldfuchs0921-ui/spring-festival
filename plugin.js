@@ -94,7 +94,15 @@
     "@keyframes sfSpPulse{50%{transform:scale(1.14);opacity:.6}}" +
     "@keyframes sfSpIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}" +
     "@keyframes sfSpBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}" +
-    "@media (prefers-reduced-motion:reduce){.sf-splash *{animation:none!important}}";
+    ".sf-sp-back:focus-visible{outline:2px solid #ffe29a;outline-offset:3px}" +
+    ".sf-sp-back:active{transform:scale(.96);background:rgba(36,10,20,.82)}" +
+    ".sf-fail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%;padding:32px 22px;background:linear-gradient(180deg,#10283a,#5d2130 70%,#a8392c);color:#fdeee2;text-align:center;font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;line-height:1.7}" +
+    ".sf-fail-title{font-size:18px;font-weight:600}" +
+    ".sf-fail-detail{max-width:100%;font-size:12px;color:#dca898;overflow-wrap:anywhere}" +
+    ".sf-fail-back{margin-top:8px;padding:9px 22px;border:1px solid rgba(255,215,122,.55);border-radius:999px;background:rgba(36,10,20,.55);color:#ffd77a;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}" +
+    ".sf-fail-back:focus-visible{outline:2px solid #ffe29a;outline-offset:3px}" +
+    ".sf-fail-back:active{transform:scale(.97)}" +
+    "@media (prefers-reduced-motion:reduce){.sf-sp-glow{animation:none;opacity:.65}.sf-sp-seal,.sf-sp-t,.sf-sp-s{animation:none;opacity:1;transform:none}.sf-sp-bar i{animation:none;left:30%;width:40%}}";
   function splash(c) {
     c.innerHTML = "<style>" + SPLASH_CSS + "</style>" +
       '<div class="sf-splash"><i class="sf-sp-glow"></i><button class="sf-sp-back" type="button" aria-label="返回">‹</button>' +
@@ -104,10 +112,13 @@
   }
 
   function failBox(c) {
-    c.innerHTML = '<div style="padding:40px 24px;color:#fff3dc;text-align:center;line-height:1.8">' +
-      "模块加载失败，请检查网络后重新打开。<br><small>" + String((SF.loadError && SF.loadError.message) || "未知错误") +
-      '</small><br><button id="sf-back" style="margin-top:18px;padding:8px 20px">返回</button></div>';
-    var b = c.querySelector("#sf-back");
+    c.innerHTML = '<style>' + SPLASH_CSS + '</style>' +
+      '<div class="sf-fail"><div class="sf-sp-seal" aria-hidden="true">!</div>' +
+      '<div class="sf-fail-title">模块加载失败</div>' +
+      '<div>请检查网络后重新打开。</div><small class="sf-fail-detail">' +
+      String((SF.loadError && SF.loadError.message) || "未知错误") +
+      '</small><button class="sf-fail-back" type="button">返回</button></div>';
+    var b = c.querySelector(".sf-fail-back");
     if (b) b.onclick = function () { try { window.Roche.ui.closeApp(); } catch (e) {} };
   }
 
