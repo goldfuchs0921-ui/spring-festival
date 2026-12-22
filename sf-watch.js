@@ -115,11 +115,11 @@
       L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-a],[data-m],[data-s],[data-p],[data-x]"); if (!a) return;
         SF.audio.unlock();
-        if (a.dataset.m) { cfg.mode = a.dataset.m; await SF.st.set("zero_cfg", cfg); render(); }
+        if (a.dataset.m) { cfg.mode = a.dataset.m; await SF.st.set("zero_cfg", cfg); await render(); L.body.querySelectorAll("[data-m]").forEach(function (x) { if (x.dataset.m === a.dataset.m) x.focus(); }); }
         else if (a.dataset.s) {
           focus = a.dataset.s;
           var i = cfg.sel.indexOf(focus); if (i >= 0) cfg.sel.splice(i, 1); else cfg.sel.push(focus);
-          await SF.st.set("zero_cfg", cfg); render();
+          await SF.st.set("zero_cfg", cfg); await render(); L.body.querySelectorAll("[data-s]").forEach(function (x) { if (x.dataset.s === a.dataset.s) x.focus(); });
         }
         else if (a.dataset.p) { var v = voices[a.dataset.p]; if (v) { showSub(v, false); if (v.audio) await SF.audio.play(v.audio); else await SF.wait(3500); hideSub(); } }
         else if (a.dataset.x) { await SF.st.del("zv_" + a.dataset.x); render(); }
