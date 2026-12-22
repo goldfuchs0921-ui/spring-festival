@@ -96,7 +96,7 @@
 
       async function render() {
         for (var i = 0; i < chars.length; i++) { voices[chars[i].id] = await SF.st.get("zv_" + chars[i].id, null); okv[chars[i].id] = await SF.hasVoice(chars[i]); }
-        L.body.querySelector(".sfw-src").innerHTML = '<span role="button" tabindex="0" data-m="preset" class="' + (cfg.mode === "preset" ? "on" : "") + '">预设祝福</span><span data-m="ai" class="' + (cfg.mode === "ai" ? "on" : "") + '">角色自己写</span>';
+        L.body.querySelector(".sfw-src").innerHTML = '<span role="button" tabindex="0" data-m="preset" class="' + (cfg.mode === "preset" ? "on" : "") + '">预设祝福</span><span data-m="ai" class="' + (cfg.mode === "ai" ? "on" : "") + '" role="button" tabindex="0">角色自己写</span>';
         L.body.querySelector(".sfw-chars").innerHTML = chars.length ? SF.chipRow(chars.map(function (c) {
           return '<span class="sfchip' + (cfg.sel.indexOf(c.id) >= 0 ? " on" : "") + (okv[c.id] ? "" : " dim") + '" data-s="' + SF.esc(c.id) + '" role="button" tabindex="0">' + SF.esc(SF.cname(c)) + "</span>";
         }).join("")) : '<p class="tip">没有读取到角色</p>';
@@ -104,7 +104,7 @@
         var f = chars.filter(function (c) { return c.id === focus; })[0], v = f && voices[f.id];
         var st = !f ? "" : v ? (!v.audio ? "已写好（仅文字）" : v.volatile ? "已合成（未能永久保存）" : "已合成") : !okv[f.id] ? "未准备（没绑 Voice ID，零点显示文字）" : "未合成";
         L.body.querySelector(".sfw-focus").innerHTML = f ? "<span><b>" + SF.esc(SF.cname(f)) + "</b>　" + st + "</span><span>" +
-          (v ? '<span class="sf-lnk" data-p="' + SF.esc(f.id) + '">试听</span>　<span class="sf-lnk" data-x="' + SF.esc(f.id) + '">清除</span>' : "") + "</span>" : "<span>点上方角色名选择</span>";
+          (v ? '<span class="sf-lnk" role="button" tabindex="0" data-p="' + SF.esc(f.id) + '">试听</span>　<span class="sf-lnk" role="button" tabindex="0" data-x="' + SF.esc(f.id) + '">清除</span>' : "") + "</span>" : "<span>点上方角色名选择</span>";
       }
       L.body.addEventListener("keydown", function (e) {
         if (e.key !== "Enter" && e.key !== " ") return;
@@ -149,6 +149,7 @@
 
   SF.cssApp.push(`
 .sfw-src span,.sfw-chars [data-s],.sfw-focus [data-p],.sfw-focus [data-x]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sfw-src span:focus-visible,.sfw-focus [data-p]:focus-visible,.sfw-focus [data-x]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
 .sfw-src span:focus-visible,.sfw-chars [data-s]:focus-visible,.sfw-focus [data-p]:focus-visible,.sfw-focus [data-x]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sfw-sub{animation:none}}
 .sfw-hero{margin:0 0 16px}
