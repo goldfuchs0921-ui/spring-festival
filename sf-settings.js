@@ -54,23 +54,29 @@
         L.body.innerHTML =
           "<h4>音频</h4>" +
           '<div class="sf-card">' +
-          '<div class="sfst-r"><span>音效</span><div class="sf-seg sfst-seg"><span data-o="1" class="' + (on ? "on" : "") + '">开</span><span data-o="0" class="' + (on ? "" : "on") + '">关</span></div></div>' +
+          '<div class="sfst-r"><span>音效</span><div class="sf-seg sfst-seg"><span role="button" tabindex="0" data-o="1" class="' + (on ? "on" : "") + '">开</span><span role="button" tabindex="0" data-o="0" class="' + (on ? "" : "on") + '">关</span></div></div>' +
           '<div class="sfst-v"><span>背景音量</span><b data-l="bgm">' + pct(v.bgm) + '%</b></div><input type="range" class="sfst-rg" data-k="bgm" min="0" max="100" step="5" value="' + pct(v.bgm) + '">' +
           '<div class="sfst-v"><span>命中音量</span><b data-l="hit">' + pct(v.hit) + '%</b></div><input type="range" class="sfst-rg" data-k="hit" min="0" max="100" step="5" value="' + pct(v.hit) + '">' +
-          '<div class="sfrow" style="gap:10px;margin-top:14px"><button class="sfb sm" data-a="prev" type="button">试听</button><button class="sfb sm ghost" data-a="vdef" type="button">恢复默认音量</button></div>' +
-          '<div class="sfst-r" data-a="cal" style="margin-top:6px"><span>音频排查与节拍校准</span><span class="sf-lnk">打开</span></div>' +
+          '<div class="sfrow sfst-actions"><button class="sfb sm" data-a="prev" type="button">试听</button><button class="sfb sm ghost" data-a="vdef" type="button">恢复默认音量</button></div>' +
+          '<div class="sfst-r sfst-cal" data-a="cal" role="button" tabindex="0"><span>音频排查与节拍校准</span><span class="sf-lnk">打开</span></div>' +
           "</div>" +
-          '<h4>储存空间</h4><div class="sf-card sfst-use"><p class="tip" style="margin:0">计算中…</p></div>' +
-          '<p class="tip" data-a="ver" style="margin-top:22px;text-align:center">新春年味 v' + SF.VER + "</p>";
+          '<h4>储存空间</h4><div class="sf-card sfst-use"><p class="tip sfst-zero">计算中…</p></div>' +
+          '<p class="tip sfst-version" data-a="ver" role="button" tabindex="0">新春年味 v' + SF.VER + "</p>";
         usage().then(function (rows) {
           var box = L.alive && L.body.querySelector(".sfst-use"); if (!box) return;
           var total = 0;
           rows.forEach(function (r) { total += r[1]; });
           box.innerHTML = rows.map(function (r) { return '<div class="sfst-r"><span>' + SF.esc(r[0]) + "</span><b>" + fmtSize(r[1]) + "</b></div>"; }).join("") +
             '<div class="sfst-r"><span>合计</span><b>' + fmtSize(total) + "</b></div>" +
-            '<p class="tip" style="margin:8px 0 0">按字符数估算。</p>';
+            '<p class="tip sfst-estimate">按字符数估算。</p>';
         });
       }
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest("[data-o],[data-a]");
+        if (!a || !L.body.contains(a) || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+        e.preventDefault(); a.click();
+      });
       L.body.addEventListener("click", function (e) {
         var a = e.target.closest("[data-o],[data-a]"); if (!a) return;
         SF.audio.unlock();
@@ -97,5 +103,9 @@
 .sfst-seg{flex:0 0 120px}
 .sfst-v{display:flex;justify-content:space-between;margin:14px 0 6px;font-size:13px;color:var(--ctx)}.sfst-v b{font-weight:600;color:var(--big)}
 .sfst-rg{width:100%;accent-color:var(--acc)}
+.sfst-seg [data-o],.sfst-cal,.sfst-version{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sfst-seg [data-o]:focus-visible,.sfst-cal:focus-visible,.sfst-version:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.sfst-seg [data-o]:active,.sfst-cal:active{transform:scale(.98)}
+
 `);
 })(window.__SF);

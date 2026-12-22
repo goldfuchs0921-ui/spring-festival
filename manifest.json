@@ -1,10 +1,10 @@
 {
   "id": "spring-festival",
   "name": "新春年味",
-  "version": "1.14.6",
+  "version": "1.14.8",
   "description": "春节主题小镇：守岁烟花、新春红包、剪纸窗花、集五福、春联、灯谜、打年兽。",
   "author": "GoldFuchs & Claude",
-  "entry": "https://raw.githubusercontent.com/goldfuchs0921-ui/spring-festival/main/plugin.js",
+  "entry": "https://raw.githubusercontent.com/goldfuchs0921-ui/spring-festival/ui-unification-v1/plugin.js",
   "hash": "",
   "permissions": [
     "persona:read",

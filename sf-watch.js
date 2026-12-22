@@ -96,24 +96,30 @@
 
       async function render() {
         for (var i = 0; i < chars.length; i++) { voices[chars[i].id] = await SF.st.get("zv_" + chars[i].id, null); okv[chars[i].id] = await SF.hasVoice(chars[i]); }
-        L.body.querySelector(".sfw-src").innerHTML = '<span data-m="preset" class="' + (cfg.mode === "preset" ? "on" : "") + '">预设祝福</span><span data-m="ai" class="' + (cfg.mode === "ai" ? "on" : "") + '">角色自己写</span>';
+        L.body.querySelector(".sfw-src").innerHTML = '<span role="button" tabindex="0" data-m="preset" class="' + (cfg.mode === "preset" ? "on" : "") + '">预设祝福</span><span data-m="ai" class="' + (cfg.mode === "ai" ? "on" : "") + '" role="button" tabindex="0">角色自己写</span>';
         L.body.querySelector(".sfw-chars").innerHTML = chars.length ? SF.chipRow(chars.map(function (c) {
-          return '<span class="sfchip' + (cfg.sel.indexOf(c.id) >= 0 ? " on" : "") + (okv[c.id] ? "" : " dim") + '" data-s="' + SF.esc(c.id) + '">' + SF.esc(SF.cname(c)) + "</span>";
+          return '<span class="sfchip' + (cfg.sel.indexOf(c.id) >= 0 ? " on" : "") + (okv[c.id] ? "" : " dim") + '" data-s="' + SF.esc(c.id) + '" role="button" tabindex="0">' + SF.esc(SF.cname(c)) + "</span>";
         }).join("")) : '<p class="tip">没有读取到角色</p>';
         SF.fadeRows(L.body);
         var f = chars.filter(function (c) { return c.id === focus; })[0], v = f && voices[f.id];
         var st = !f ? "" : v ? (!v.audio ? "已写好（仅文字）" : v.volatile ? "已合成（未能永久保存）" : "已合成") : !okv[f.id] ? "未准备（没绑 Voice ID，零点显示文字）" : "未合成";
         L.body.querySelector(".sfw-focus").innerHTML = f ? "<span><b>" + SF.esc(SF.cname(f)) + "</b>　" + st + "</span><span>" +
-          (v ? '<span class="sf-lnk" data-p="' + SF.esc(f.id) + '">试听</span>　<span class="sf-lnk" data-x="' + SF.esc(f.id) + '">清除</span>' : "") + "</span>" : "<span>点上方角色名选择</span>";
+          (v ? '<span class="sf-lnk" role="button" tabindex="0" data-p="' + SF.esc(f.id) + '">试听</span>　<span class="sf-lnk" role="button" tabindex="0" data-x="' + SF.esc(f.id) + '">清除</span>' : "") + "</span>" : "<span>点上方角色名选择</span>";
       }
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest("[data-m],[data-s],[data-p],[data-x]");
+        if (!a) return;
+        e.preventDefault(); a.click();
+      });
       L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-a],[data-m],[data-s],[data-p],[data-x]"); if (!a) return;
         SF.audio.unlock();
-        if (a.dataset.m) { cfg.mode = a.dataset.m; await SF.st.set("zero_cfg", cfg); render(); }
+        if (a.dataset.m) { cfg.mode = a.dataset.m; await SF.st.set("zero_cfg", cfg); await render(); L.body.querySelectorAll("[data-m]").forEach(function (x) { if (x.dataset.m === a.dataset.m) x.focus(); }); }
         else if (a.dataset.s) {
           focus = a.dataset.s;
           var i = cfg.sel.indexOf(focus); if (i >= 0) cfg.sel.splice(i, 1); else cfg.sel.push(focus);
-          await SF.st.set("zero_cfg", cfg); render();
+          await SF.st.set("zero_cfg", cfg); await render(); L.body.querySelectorAll("[data-s]").forEach(function (x) { if (x.dataset.s === a.dataset.s) x.focus(); });
         }
         else if (a.dataset.p) { var v = voices[a.dataset.p]; if (v) { showSub(v, false); if (v.audio) await SF.audio.play(v.audio); else await SF.wait(3500); hideSub(); } }
         else if (a.dataset.x) { await SF.st.del("zv_" + a.dataset.x); render(); }
@@ -142,6 +148,9 @@
   };
 
   SF.cssApp.push(`
+.sfw-src span,.sfw-chars [data-s],.sfw-focus [data-p],.sfw-focus [data-x]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sfw-src span:focus-visible,.sfw-chars [data-s]:focus-visible,.sfw-focus [data-p]:focus-visible,.sfw-focus [data-x]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sfw-sub{animation:none}}
 .sfw-hero{margin:0 0 16px}
 .sfw-num{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .sfw-num b{font:200 54px/1 -apple-system,"PingFang SC",sans-serif;color:var(--big);font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(255,180,140,.3)}

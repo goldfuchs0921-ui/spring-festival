@@ -151,6 +151,15 @@
     h += '<p class="sfvt-end">' + SF.esc(it.end) + '</p><button class="sfb block" style="margin-top:18px" data-a="send" type="button">发给聊天</button>' +
       '<div class="sfrow" style="justify-content:center;gap:22px;margin-top:10px"><span class="sf-lnk" data-a="replay">重播</span><span class="sf-lnk" data-a="del">删除</span></div>';
     D.body.innerHTML = h;
+    D.body.querySelectorAll("[data-a]").forEach(function (a) {
+      a.setAttribute("role", "button"); a.setAttribute("tabindex", "0");
+    });
+    D.body.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var a = e.target.closest("[data-a]");
+      if (!a || !D.body.contains(a) || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+      e.preventDefault(); a.click();
+    });
     D.body.onclick = async function (e) {
       var a = e.target.closest("[data-a]"); if (!a) return;
       var act = a.dataset.a;
@@ -311,15 +320,25 @@
         (items.length ? '<div class="sf-card">' + items.map(function (it, k) {
           return '<div class="sfvt-r"><div class="m"><strong>' + SF.esc(it.title) + "</strong><em>" + fmtDate(it.t) + " · " + SF.esc(it.cast.map(function (c) { return c.name; }).join("、")) + " · " + it.events.length + " 个事件 · " + (it.mode === "ai" ? "AI" : "预设") + '</em></div><div class="a"><span data-v="' + k + '">回看</span><span data-del="' + k + '">删除</span></div></div>';
         }).join("") + "</div>" : '<p class="tip">还没有日记。选好角色出发吧，写完会自动存在这里。</p>');
-      L.body.innerHTML = h; SF.fadeRows(L.body);
+      L.body.innerHTML = h;
+      L.body.querySelectorAll("[data-c],[data-m],[data-a],[data-v],[data-del]").forEach(function (a) {
+        a.setAttribute("role", "button"); a.setAttribute("tabindex", "0");
+      });
+      SF.fadeRows(L.body);
     }
     menuRender = async function () { items = (await SF.st.get("visits", [])) || []; render(); };
 
+    L.body.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var a = e.target.closest("[data-c],[data-m],[data-a],[data-v],[data-del]");
+      if (!a || !L.body.contains(a) || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+      e.preventDefault(); a.click();
+    });
     L.body.addEventListener("click", async function (e) {
       var a = e.target.closest("[data-c],[data-m],[data-a],[data-v],[data-del]"); if (!a) return;
       var d = a.dataset, k;
-      if (d.c) { k = st.sel.indexOf(d.c); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(d.c); render(); }
-      else if (d.m) { st.mode = d.m; render(); }
+      if (d.c) { k = st.sel.indexOf(d.c); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(d.c); render(); L.body.querySelectorAll("[data-c]").forEach(function (x) { if (x.dataset.c === d.c) x.focus(); }); }
+      else if (d.m) { st.mode = d.m; render(); L.body.querySelectorAll("[data-m]").forEach(function (x) { if (x.dataset.m === d.m) x.focus(); }); }
       else if (d.v != null) { SF.audio.unlock(); showDiary(items[+d.v]); }
       else if (d.del != null) {
         if (!(await SF.confirm("删除日记", "确定删除这篇日记吗？"))) return;
@@ -378,6 +397,9 @@
 .sfvt-r em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;line-height:1.6;color:var(--k)}
 .sfvt-r .a{display:flex;flex-direction:column;gap:6px}
 .sfvt-r .a span{padding:3px 9px;text-align:center;border-radius:8px;border:1px solid var(--cbd);font-size:12px;color:var(--ctx);white-space:nowrap}
+.sfvt-r .a span,.sfvt-e [data-a],.sfvt-end [data-a]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sfvt-r .a span:focus-visible,.sfvt-e [data-a]:focus-visible,.sfvt-end [data-a]:focus-visible{outline:2px solid var(--big);outline-offset:3px}
+.sfvt-r .a span:active{transform:scale(.97);background:var(--cbg)}
 .sfvt-e{padding:12px 2px;border-bottom:1px solid var(--hair)}
 .sf-card .sfvt-e:first-child{padding-top:2px}.sf-card .sfvt-e:last-child{border-bottom:0;padding-bottom:2px}
 .sfvt-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
@@ -446,10 +468,11 @@
 @media (prefers-reduced-motion:reduce){.sfvp-a.in2,.sfvp-sun.go,.bx,.sfvp-a .fx.go{animation:none!important}.sfvp-cl,.sfvp-cr,.sfvp-sk{transition:none}.sfvp-ban.on{animation:sfgFade 1.8s}}
 `);
   SF.cssChat.push([
-    ".sfc-vd{width:236px;max-width:100%;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f08a6e,#e25a44);color:#fff;box-shadow:0 6px 18px rgba(214,80,60,.28);font-family:-apple-system,'PingFang SC',sans-serif}",
-    ".sfc-vd small{display:block;font-size:11px;letter-spacing:.3em;opacity:.85}",
-    ".sfc-vd strong{display:block;margin-top:4px;font:600 15px/1.4 serif}",
-    ".sfc-vd em{display:block;margin-top:4px;font-style:normal;font-size:11.5px;line-height:1.6;opacity:.92}",
-    ".sfc-vd p{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.28);font-size:12px;line-height:1.6}"
+    ".sfc-vd{position:relative;width:250px;max-width:100%;padding:14px 15px 13px;border:1px solid #dfc58e;border-radius:16px;background:linear-gradient(145deg,#fffaf0 0%,#f7ead5 100%);color:#5b3025;box-shadow:0 4px 12px rgba(112,48,28,.12);font-family:-apple-system,'PingFang SC',sans-serif;overflow:hidden}",
+    ".sfc-vd:before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#a9272d,#d7a64d,#a9272d)}",
+    ".sfc-vd small{display:block;font-size:10.5px;letter-spacing:.16em;color:#9b6b43}",
+    ".sfc-vd strong{display:block;margin-top:5px;font:600 16px/1.45 'Songti SC','STSong',serif;color:#9b252b}",
+    ".sfc-vd em{display:block;margin-top:7px;font-style:normal;font-size:11.5px;line-height:1.65;color:#765344;overflow-wrap:anywhere}",
+    ".sfc-vd p{margin:9px 0 0;padding-top:8px;border-top:1px solid #e5d2b2;font-size:12px;line-height:1.65;color:#65483a;overflow-wrap:anywhere}"
   ].join("\n"));
 })(window.__SF);

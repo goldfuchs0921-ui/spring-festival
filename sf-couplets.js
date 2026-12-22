@@ -103,10 +103,14 @@
     var st = STYLES[si] || STYLES[0], W = 640, H = 960, cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     var g = cv.getContext("2d"), bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#f8ead0"); bg.addColorStop(1, "#efd3b0"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    strip(g, 90, 46, 460, 112, st, 11);
-    strip(g, 370, 186, 190, 724, st, 23); // 上联在右
-    strip(g, 80, 186, 190, 724, st, 37);  // 下联在左
+    bg.addColorStop(0, "#fff8e9"); bg.addColorStop(1, "#f1dfc4"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(185,130,55,.45)"; g.lineWidth = 2; rr(g, 14, 14, W - 28, H - 28, 20); g.stroke();
+    g.strokeStyle = "rgba(185,130,55,.18)"; g.lineWidth = 1; rr(g, 22, 22, W - 44, H - 44, 15); g.stroke();
+    g.shadowColor = "rgba(90,25,20,.16)"; g.shadowBlur = 10; g.shadowOffsetY = 3;
+    strip(g, 100, 54, 440, 108, st, 11);
+    strip(g, 380, 194, 180, 700, st, 23); // 上联在右
+    strip(g, 80, 194, 180, 700, st, 37);  // 下联在左
+    g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0;
     var top = Array.from(c.top || ""), tn = Math.max(1, top.length), ts = Math.min(76, 400 / tn * 0.8);
     g.fillStyle = st.ink; g.font = "400 " + ts + "px " + KAI; g.textAlign = "center"; g.textBaseline = "middle";
     top.forEach(function (ch, i) { g.fillText(ch, 90 + 460 * (i + 0.5) / tn, 104); });
@@ -171,12 +175,12 @@
 
       function styleRow() {
         return "<h4>红纸</h4>" + SF.chipRow(STYLES.map(function (s, i) {
-          return '<span class="sfchip' + (si === i ? " on" : "") + '" data-st="' + i + '">' + s.n + "</span>";
+          return '<span class="sfchip' + (si === i ? " on" : "") + '" data-st="' + i + '" role="button" tabindex="0">' + s.n + "</span>";
         }).join(""));
       }
       function charRow() {
         return "<h4>角色</h4>" + (chars.length ? SF.chipRow(chars.map(function (c) {
-          return '<span class="sfchip' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '">' + SF.esc(SF.cname(c)) + "</span>";
+          return '<span class="sfchip' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '" role="button" tabindex="0">' + SF.esc(SF.cname(c)) + "</span>";
         }).join("")) : '<p class="tip">没有读取到角色</p>');
       }
       function preview() {
@@ -189,9 +193,9 @@
       }
       async function render() {
         if (!L.alive) return;
-        var h = '<div class="sf-seg"><span data-t="mk" class="' + (tab === "mk" ? "on" : "") + '">春联工坊</span><span data-t="dui" class="' + (tab === "dui" ? "on" : "") + '">对对联</span><span data-t="my" class="' + (tab === "my" ? "on" : "") + '">我的春联 ' + mine.length + "</span></div>";
+        var h = '<div class="sf-seg"><span role="button" tabindex="0" data-t="mk" class="' + (tab === "mk" ? "on" : "") + '">春联工坊</span><span role="button" tabindex="0" data-t="dui" class="' + (tab === "dui" ? "on" : "") + '">对对联</span><span role="button" tabindex="0" data-t="my" class="' + (tab === "my" ? "on" : "") + '">我的春联 ' + mine.length + "</span></div>";
         if (tab === "mk") {
-          h += styleRow() + '<h4>来源</h4><div class="sf-seg"><span data-s="preset" class="' + (src === "preset" ? "on" : "") + '">预设</span><span data-s="ai" class="' + (src === "ai" ? "on" : "") + '">角色来写</span></div>';
+          h += styleRow() + '<h4>来源</h4><div class="sf-seg"><span role="button" tabindex="0" data-s="preset" class="' + (src === "preset" ? "on" : "") + '">预设</span><span role="button" tabindex="0" data-s="ai" class="' + (src === "ai" ? "on" : "") + '">角色来写</span></div>';
           if (src === "ai") h += charRow();
           h += '<button class="sfb block" style="margin-top:16px" data-a="gen" type="button">' + (src === "ai" ? "请 TA 来写（AI 1 次）" : cur ? "换一副" : "抽一副") + "</button>";
           h += '<div style="margin-top:16px">' + preview() + "</div>";
@@ -201,13 +205,13 @@
             '<button class="sfb block" style="margin-top:16px" data-a="dui" type="button">请 TA 对（AI 1 次）</button>';
           if (tries.length) {
             h += '<h4>对出来的</h4><div class="sf-card">' + tries.map(function (t, i) {
-              return '<div class="sfr-i" data-k="' + i + '"><div><small>' + SF.esc(t.by) + (t === cur ? " · 当前" : "") + "</small><p>" + SF.esc(t.down) + "　/　" + SF.esc(t.top) + "</p></div></div>";
+              return '<div class="sfr-i" role="button" tabindex="0" data-k="' + i + '"><div><small>' + SF.esc(t.by) + (t === cur ? " · 当前" : "") + "</small><p>" + SF.esc(t.down) + "　/　" + SF.esc(t.top) + "</p></div></div>";
             }).join("") + "</div>";
           }
           h += '<div style="margin-top:16px">' + preview() + "</div>";
         } else {
           h += mine.length ? '<div class="sfcp-grid" style="margin-top:14px">' + mine.map(function (x, i) {
-            return '<div class="sfcp-th" data-m="' + i + '"><img src="' + x.img + '" draggable="false"></div>';
+            return '<div class="sfcp-th" role="button" tabindex="0" data-m="' + i + '"><img src="' + x.img + '" draggable="false"></div>';
           }).join("") + "</div>" : '<p class="tip" style="margin-top:14px">还没有春联。去工坊抽一副，或者和角色对一副，点「贴到门上」。</p>';
         }
         L.body.innerHTML = h; SF.fadeRows(L.body);
@@ -239,14 +243,21 @@
         };
       }
 
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest("[data-t],[data-st],[data-s],[data-c],[data-a],[data-k],[data-m]");
+        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+        e.preventDefault(); a.click();
+      });
+
       L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-t],[data-st],[data-s],[data-c],[data-a],[data-k],[data-m]"); if (!a) return;
         var d = a.dataset;
         if (d.t) { curs[tab] = cur; tab = d.t; cur = curs[tab] || null; render(); }
-        else if (d.st != null) { si = +d.st; render(); }
-        else if (d.s) { src = d.s; render(); }
-        else if (d.c) { cid = d.c; render(); }
-        else if (d.k != null) { cur = tries[+d.k] || cur; render(); }
+        else if (d.st != null) { si = +d.st; render(); L.body.querySelectorAll("[data-st]").forEach(function (x) { if (x.dataset.st === d.st) x.focus(); }); }
+        else if (d.s) { src = d.s; render(); L.body.querySelectorAll("[data-s]").forEach(function (x) { if (x.dataset.s === d.s) x.focus(); }); }
+        else if (d.c) { cid = d.c; render(); L.body.querySelectorAll("[data-c]").forEach(function (x) { if (x.dataset.c === d.c) x.focus(); }); }
+        else if (d.k != null) { cur = tries[+d.k] || cur; render(); L.body.querySelectorAll("[data-k]").forEach(function (x) { if (x.dataset.k === d.k) x.focus(); }); }
         else if (d.m != null) detail(+d.m);
         else if (d.a === "save") saveCur();
         else if (d.a === "exp") { if (cur) { await brush(textOf(cur)); SF.exportImg(draw(cur, si), "新春对联.jpg"); } }
@@ -282,6 +293,8 @@
 
   SF.cssApp.push(`
 .sfcp-pv{border-radius:10px;overflow:hidden;border:1px solid var(--cbd);background:#f5e6c8;max-width:300px;margin:0 auto}
+.sfcp [data-t],.sfcp [data-st],.sfcp [data-s],.sfcp [data-c],.sfcp [data-k],.sfcp [data-m]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sfcp [data-t]:focus-visible,.sfcp [data-st]:focus-visible,.sfcp [data-s]:focus-visible,.sfcp [data-c]:focus-visible,.sfcp [data-k]:focus-visible,.sfcp [data-m]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
 .sfcp-pv img{display:block;width:100%}
 .sfcp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .sfcp-th{aspect-ratio:2/3;border-radius:8px;overflow:hidden;border:1.5px solid var(--cbd);background:#f5e6c8}

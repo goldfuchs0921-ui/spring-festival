@@ -189,11 +189,11 @@
 @media (prefers-reduced-motion:reduce){.sf-glow,.sf-tagi,.sf-cap,.sf-silk{animation:none}.sf-view{transition:none}.roche-plugin-spring-festival::after{transition:none}}
 .sf-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .sf-top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
-.sf-back,.sf-all{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.55);background:rgba(36,10,20,.55);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sf-back{font-size:24px;padding-bottom:3px}.sf-all{position:relative;font-size:12px;font-weight:600}.sf-all.ready::after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:#ff3b3b}
-.sf-cd{padding:5px 16px 6px;border-radius:14px;text-align:center;background:rgba(36,10,20,.5);border:1px solid rgba(255,215,122,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sf-cd small{display:block;font-size:11px;color:rgba(255,243,220,.7)}
-.sf-cd b{font:700 17px/1.3 "PingFang SC",sans-serif;color:#ffd77a;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.sf-back,.sf-all{pointer-events:auto;width:42px;height:42px;min-width:42px;padding:0;border-radius:50%;border:1px solid rgba(255,215,122,.62);background:rgba(24,25,58,.72);color:#ffd77a;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.sf-back{font-size:24px;padding-bottom:3px}.sf-all{position:relative;font-size:13px;font-weight:600;letter-spacing:.02em}.sf-all.ready::after{content:"";position:absolute;right:1px;top:1px;width:8px;height:8px;border-radius:50%;background:#ff5a55;box-shadow:0 0 0 2px rgba(24,25,58,.85)}
+.sf-cd{padding:7px 18px 8px;border-radius:16px;text-align:center;background:rgba(24,25,58,.76);border:1px solid rgba(255,215,122,.42);box-shadow:0 3px 16px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sf-cd small{display:block;font-size:11px;letter-spacing:.08em;color:rgba(255,243,220,.72)}
+.sf-cd b{font:700 18px/1.3 "PingFang SC",sans-serif;color:#ffd77a;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 `);
 
   // ---------- 全插件统一：动效曲线、按钮尺寸、按压反馈、减少动态 ----------

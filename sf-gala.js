@@ -1056,8 +1056,8 @@
           COLS.forEach(function (c) { var key = r + "," + c; h += (c === 1 ? '<span class="sfg-gap"></span>' : "") + '<i class="sfg-s' + (key === me.seat ? " on" : "") + '" data-s="' + key + '"></i>'; });
           h += "</div>";
         }
-        h += '<div class="sfrow" style="margin-top:12px;gap:8px;justify-content:center">' + ["BL", "UM", "BR"].map(function (k) { return '<span class="sfchip' + (me.seat === k ? " on" : "") + '" data-s="' + k + '" style="margin:0">' + BOX[k].n + "</span>"; }).join("") + "</div>";
-        h += '<button class="sfb block" style="margin-top:14px" data-ok="1" type="button">就坐</button>';
+        h += '<div class="sfrow sfg-seat-row">' + ["BL", "UM", "BR"].map(function (k) { return '<span class="sfchip' + (me.seat === k ? " on" : "") + '" data-s="' + k + '" role="button" tabindex="0" style="margin:0">' + BOX[k].n + "</span>"; }).join("") + "</div>";
+        h += '<button class="sfb block sfg-seat-action" data-ok="1" type="button">就坐</button>';
         D.body.innerHTML = h;
       }
       D.body.addEventListener("click", function (e) {
@@ -1259,21 +1259,21 @@
               '<div class="sfg-pa"><span data-v="' + k + '">回看</span><span data-del="' + k + '">删除</span></div></div>';
           }).join("") + "</div>" : '<p class="tip">还没有春晚。点上面的按钮排一台，演完会自动存在这里。</p>';
         } else if (view === "setup") {
-          h += '<h4>参加的角色（选 2 到 6 位）</h4>' + (chars.length ? SF.chipRow(chars.map(function (c) { return '<span class="sfchip' + (st.sel.indexOf(c.id) >= 0 ? " on" : "") + '" data-c="' + SF.esc(c.id) + '">' + SF.esc(SF.cname(c)) + "</span>"; }).join("")) : '<p class="tip">没有读取到角色</p>');
-          h += '<h4>节目数</h4><div class="sf-seg">' + [4, 5, 6].map(function (n) { return '<span data-n="' + n + '" class="' + (st.n === n ? "on" : "") + '">' + n + " 个</span>"; }).join("") + "</div>";
-          h += '<h4>怎么排</h4><div class="sf-seg"><span data-m="preset" class="' + (st.mode === "preset" ? "on" : "") + '">预设（免费）</span><span data-m="ai" class="' + (st.mode === "ai" ? "on" : "") + '">AI 编排</span></div>';
+          h += '<h4>参加的角色（选 2 到 6 位）</h4>' + (chars.length ? SF.chipRow(chars.map(function (c) { return '<span class="sfchip' + (st.sel.indexOf(c.id) >= 0 ? " on" : "") + '" data-c="' + SF.esc(c.id) + '" role="button" tabindex="0">' + SF.esc(SF.cname(c)) + "</span>"; }).join("")) : '<p class="tip">没有读取到角色</p>');
+          h += '<h4>节目数</h4><div class="sf-seg">' + [4, 5, 6].map(function (n) { return '<span role="button" tabindex="0" data-n="' + n + '" class="' + (st.n === n ? "on" : "") + '">' + n + " 个</span>"; }).join("") + "</div>";
+          h += '<h4>怎么排</h4><div class="sf-seg"><span role="button" tabindex="0" data-m="preset" class="' + (st.mode === "preset" ? "on" : "") + '">预设（免费）</span><span role="button" tabindex="0" data-m="ai" class="' + (st.mode === "ai" ? "on" : "") + '">AI 编排</span></div>';
           h += '<p class="tip" style="margin-top:8px">' + (st.mode === "ai" ? "AI 编排：先出大纲 1 次，你确认后再写台词、特效和角色反应 1 次，共 2 次。" : "预设：用现成的节目和台词，不调 AI。") + "</p>";
-          h += '<h4>我想看的节目（可选，最多 3 个）</h4><div class="sfrow"><input type="text" class="sfg-pi" maxlength="18" placeholder="比如：猜拳大赛" value="' + SF.esc(st.pitchText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addpitch" type="button">添加</button></div>';
-          if (st.pitch.length) h += '<div style="margin-top:10px">' + st.pitch.map(function (p, k) { return '<span class="sfchip on" data-x="' + k + '">《' + SF.esc(p) + "》 ✕</span>"; }).join("") + "</div>";
-          h += (GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="gen" type="button">生成节目单</button>') + '<div style="text-align:center;margin-top:10px"><span class="sf-lnk" data-a="home">返回</span></div>';
+          h += '<h4>我想看的节目（可选，最多 3 个）</h4><div class="sfrow"><input type="text" class="sfg-pi sfg-flex-input" maxlength="18" placeholder="比如：猜拳大赛" value="' + SF.esc(st.pitchText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addpitch" type="button">添加</button></div>';
+          if (st.pitch.length) h += '<div style="margin-top:10px">' + st.pitch.map(function (p, k) { return '<span class="sfchip on" role="button" tabindex="0" data-x="' + k + '">《' + SF.esc(p) + "》 ✕</span>"; }).join("") + "</div>";
+          h += (GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="gen" type="button">生成节目单</button>') + '<div style="text-align:center;margin-top:10px"><span class="sf-lnk" role="button" tabindex="0" data-a="home">返回</span></div>';
         } else if (view === "outline" && draft) {
           h += '<h4>晚会标题</h4><input type="text" class="sfg-ti" maxlength="10" value="' + SF.esc(draft.title) + '">';
           h += "<h4>节目单 · " + draft.programs.length + " 个</h4>" + (draft.programs.length ? '<div class="sf-card">' + draft.programs.map(function (p, k) {
             return '<div class="sfg-pc"><div class="sfg-pn"><b>' + (k + 1) + '</b></div><div class="sfg-pb"><strong>《' + SF.esc(p.name) + "》</strong><em>" + SF.esc(p.kind) + " · " + SF.esc(castNames(p)) + "</em>" + (p.blurb ? "<p>" + SF.esc(p.blurb) + "</p>" : "") + '</div><div class="sfg-pa"><span data-u="' + k + '">↑</span><span data-d="' + k + '">↓</span><span data-r="' + k + '">删</span></div></div>';
           }).join("") + "</div>" : '<p class="tip">节目单是空的，加一个吧。</p>');
-          h += '<h4>再加一个我想看的</h4><div class="sfrow"><input type="text" class="sfg-ai" maxlength="18" placeholder="节目名" value="' + SF.esc(st.addText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addprog" type="button">加入</button></div>';
+          h += '<h4>再加一个我想看的</h4><div class="sfrow"><input type="text" class="sfg-ai sfg-flex-input" maxlength="18" placeholder="节目名" value="' + SF.esc(st.addText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addprog" type="button">加入</button></div>';
           h += GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="make" type="button">' + (st.mode === "ai" ? "确认，生成台词（AI 1 次）" : "确认，进场看春晚") + '</button>';
-          h += '<div class="sfrow" style="justify-content:center;gap:22px;margin-top:10px"><span class="sf-lnk" data-a="regen">重新排' + (st.mode === "ai" ? "（AI 1 次）" : "") + '</span><span class="sf-lnk" data-a="setup">返回设置</span></div>';
+          h += '<div class="sfrow" style="justify-content:center;gap:22px;margin-top:10px"><span class="sf-lnk" role="button" tabindex="0" data-a="regen">重新排' + (st.mode === "ai" ? "（AI 1 次）" : "") + '</span><span class="sf-lnk" role="button" tabindex="0" data-a="setup">返回设置</span></div>';
         }
         var jobLine = GJ ? '<p class="tip">' + (GJ.kind === "outline" ? "AI 正在后台排节目单…" : "AI 正在后台写台词…") + "可以先去玩别的，写好会提醒你。</p>" : "";
         L.body.innerHTML = jobLine + h; SF.fadeRows(L.body);
@@ -1339,6 +1339,12 @@
         });
       }
 
+      L.body.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var a = e.target.closest("[data-a],[data-s],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]");
+        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
+        e.preventDefault(); a.click();
+      });
       L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-a],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]"); if (!a) return;
         var d = a.dataset, k;
@@ -1397,6 +1403,21 @@
   };
 
   SF.cssApp.push(`
+.sfg-tip-note{margin-top:8px}
+.sfg-flex-input{flex:1}
+.sfg-pitch-list{margin-top:10px}
+.sfg-action-gap{margin-top:18px}
+.sfg-link-row{margin-top:10px;text-align:center}
+.sfg-link-row-wide{justify-content:center;gap:22px}
+.sfg-seat-row{margin-top:12px;gap:8px;justify-content:center}
+.sfg-seat-chip{margin:0}
+.sfg-seat-action{margin-top:14px}
+.sfg-pa span,.sfg-s{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .12s,border-color .12s,transform .12s}
+.sfg-pa span:active,.sfg-s:active{transform:scale(.96)}
+.sfg-pa span:focus-visible,.sfg-s:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sfg-seat-chip:active{filter:brightness(1.08)}
+.sfg-x:focus-visible,.sfg-bt:focus-visible,.sfg-pz:focus-visible{outline:2px solid #ffe29a;outline-offset:2px}
+
 .sfg-hero{margin:0 0 16px}.sfg-hero small{display:block;font-size:11px;letter-spacing:6px;color:var(--k)}
 .sfg-hero b{display:block;margin-top:8px;font:200 40px/1.1 -apple-system,"PingFang SC",sans-serif;color:var(--big);letter-spacing:.12em}
 .sfg-hero p{margin:8px 0 0;font-size:12.5px;color:var(--k)}
