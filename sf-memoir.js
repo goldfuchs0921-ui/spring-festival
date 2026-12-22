@@ -336,8 +336,8 @@
       L.body.addEventListener("click", async function (ev) {
       var a = ev.target.closest("[data-c],[data-o],[data-a]"); if (!a || a.classList.contains("dis")) return;
       var c = cur();
-      if (a.dataset.c) { cid = a.dataset.c; SF.ls.set("memoir_last", cid); return render(); }
-      if (a.dataset.o) { var v = a.dataset.v; cfg[a.dataset.o] = v === "true" ? true : v === "false" ? false : v; SF.ls.set("memoir_cfg", cfg); return render(); }
+      if (a.dataset.c) { cid = a.dataset.c; SF.ls.set("memoir_last", cid); await render(); L.body.querySelectorAll("[data-c]").forEach(function (x) { if (x.dataset.c === a.dataset.c) x.focus(); }); return; }
+      if (a.dataset.o) { var v = a.dataset.v; cfg[a.dataset.o] = v === "true" ? true : v === "false" ? false : v; SF.ls.set("memoir_cfg", cfg); await render(); L.body.querySelectorAll("[data-o]").forEach(function (x) { if (x.dataset.o === a.dataset.o && x.dataset.v === v) x.focus(); }); return; }
       if (!c) return;
       var act = a.dataset.a;
       if (act === "read") return book(c);
