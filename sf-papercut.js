@@ -320,7 +320,7 @@
           (w ? '<img src="' + w.img + '" draggable="false">' + (w.desc ? '<em class="sfp-cap">' + SF.esc(w.desc) + "</em>" : "") : "<span>+</span>") + "</div>" +
           (w ? '<button class="sfp-sw" data-sw="' + i + '" type="button">⇄</button>' : "") + "</div>";
       }).join("") + "</div>";
-      h += '<div class="sfp-acts2"><button class="sfb" style="flex:1" data-a="exp" type="button">导出拼贴图</button><span class="sf-lnk" data-a="all">返回浏览（' + items.length + "）</span></div>";
+      h += '<div class="sfp-acts2"><button class="sfb sfp-fill" data-a="exp" type="button">导出拼贴图</button><span class="sf-lnk" data-a="all">返回浏览（' + items.length + "）</span></div>";
       L.body.innerHTML = h; SF.fadeRows(L.body);
     }
     function pick(i) {
@@ -515,7 +515,7 @@
 .sfp-big{border-radius:12px;overflow:hidden;border:1px solid var(--cbd)}
 .sfp-it small{display:block;margin-top:5px;text-align:center;font-size:11.5px;color:var(--ctx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sfp-tpl{padding-top:6px}
-.sfp-ti{position:relative;flex:0 0 46px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--cbd);background:var(--cbg);transition:transform .2s,border-color .2s}
+.sfp-ti{position:relative;flex:0 0 46px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--cbd);background:var(--cbg);transition:transform .2s,border-color .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sfp-ti:focus-visible,.sfp-sw:focus-visible,.sfv-x:focus-visible,.sfv-gd:focus-visible,.sfv-ed:focus-visible{outline:2px solid var(--acc);outline-offset:3px}.sfp-ti:active,.sfp-sw:active,.sfv-x:active,.sfv-gd:active,.sfv-ed:active{transform:scale(.96)}.sfp-fill{flex:1;min-width:0}
 .sfp-ti .ib{position:relative;display:block}
 .sfp-ti i{position:absolute;border-radius:2px;background:var(--cbd);transform-origin:center}
 .sfp-ti.on{border-color:var(--acc);transform:translateY(-2px) scale(1.06)}.sfp-ti.on i{background:var(--acc)}
@@ -526,7 +526,7 @@
 .sfp-ci img{width:100%;height:100%;object-fit:cover;display:block}
 .sfp-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-style:normal;font-size:11px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sfp-c.ci .sfp-cap{left:16%;right:16%;bottom:12%;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.45)}
-.sfp-sw{position:absolute;right:8px;bottom:8px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:24px}
+.sfp-sw{position:absolute;right:8px;bottom:8px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:24px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sfp-c.ci .sfp-sw{right:14%;bottom:14%}
 .sfp-acts2{display:flex;align-items:center;gap:14px;margin-top:16px}
 .sfv{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);color:var(--tx);opacity:0;transform:scale(.96);transition:opacity .24s,transform .28s cubic-bezier(.23,1,.32,1);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
@@ -554,7 +554,7 @@
 .sfv-strip::before,.sfv-strip::after{content:"";flex:0 0 calc(50% - 38px)}
 .sfv-t{position:relative;flex:0 0 56px;height:56px;border-radius:12px;overflow:hidden;scroll-snap-align:center;border:1.5px solid var(--cbd)}.sfv-t.ci{border-radius:50%}
 .sfv-t img{width:100%;height:100%;object-fit:cover;display:block}.sfv-t u{position:absolute;right:3px;top:1px;font-size:11px;color:#ff5b6e;text-decoration:none}
-@media (prefers-reduced-motion:reduce){.sfv{transform:none;transition:opacity .2s}}
+@media (prefers-reduced-motion:reduce){.sfv{transform:none;transition:opacity .12s}.sfp-ti,.sfp-ti.on{transition:none;transform:none}.sfp-ti:active,.sfp-sw:active,.sfv-x:active,.sfv-gd:active,.sfv-ed:active{transform:none}}
 `);
   SF.cssChat.push([
     ".sfc-pc{width:200px;max-width:100%;border-radius:10px;overflow:hidden;border:2px solid #e9bd62;background:#f5e6c8;box-shadow:0 4px 14px rgba(120,10,20,.3)}",
