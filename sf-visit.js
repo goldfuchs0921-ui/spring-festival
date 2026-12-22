@@ -157,7 +157,7 @@
     D.body.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
       var a = e.target.closest("[data-a]");
-      if (!a || !D.body.contains(a)) return;
+      if (!a || !D.body.contains(a) || a.tagName === "BUTTON" || a.tagName === "INPUT") return;
       e.preventDefault(); a.click();
     });
     D.body.onclick = async function (e) {
