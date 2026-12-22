@@ -4,7 +4,7 @@
  * v1.13：模块并行下载 + 本机缓存（Cache API，按版本号区分），第二次起打开不再等网络；打开时先显示加载画面。 */
 (function () {
   "use strict";
-  var BASE = "https://raw.githubusercontent.com/goldfuchs0921-ui/spring-festival/main/";
+  var BASE = "https://raw.githubusercontent.com/goldfuchs0921-ui/spring-festival/ui-unification-v1/";
   var VER = "1.14.6";
   var MODULES = [
     "sf-data.js", "sf-core.js", "sf-sfx.js", "sf-fireworks.js", "sf-fortune.js",
