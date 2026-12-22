@@ -103,10 +103,14 @@
     var st = STYLES[si] || STYLES[0], W = 640, H = 960, cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     var g = cv.getContext("2d"), bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#f8ead0"); bg.addColorStop(1, "#efd3b0"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    strip(g, 90, 46, 460, 112, st, 11);
-    strip(g, 370, 186, 190, 724, st, 23); // 上联在右
-    strip(g, 80, 186, 190, 724, st, 37);  // 下联在左
+    bg.addColorStop(0, "#fff8e9"); bg.addColorStop(1, "#f1dfc4"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(185,130,55,.45)"; g.lineWidth = 2; rr(g, 14, 14, W - 28, H - 28, 20); g.stroke();
+    g.strokeStyle = "rgba(185,130,55,.18)"; g.lineWidth = 1; rr(g, 22, 22, W - 44, H - 44, 15); g.stroke();
+    g.shadowColor = "rgba(90,25,20,.16)"; g.shadowBlur = 10; g.shadowOffsetY = 3;
+    strip(g, 100, 54, 440, 108, st, 11);
+    strip(g, 380, 194, 180, 700, st, 23); // 上联在右
+    strip(g, 80, 194, 180, 700, st, 37);  // 下联在左
+    g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0;
     var top = Array.from(c.top || ""), tn = Math.max(1, top.length), ts = Math.min(76, 400 / tn * 0.8);
     g.fillStyle = st.ink; g.font = "400 " + ts + "px " + KAI; g.textAlign = "center"; g.textBaseline = "middle";
     top.forEach(function (ch, i) { g.fillText(ch, 90 + 460 * (i + 0.5) / tn, 104); });
