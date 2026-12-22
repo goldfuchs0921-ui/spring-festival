@@ -149,7 +149,6 @@
 
   SF.cssApp.push(`
 .sfw-src span,.sfw-chars [data-s],.sfw-focus [data-p],.sfw-focus [data-x]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.sfw-src span:focus-visible,.sfw-focus [data-p]:focus-visible,.sfw-focus [data-x]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
 .sfw-src span:focus-visible,.sfw-chars [data-s]:focus-visible,.sfw-focus [data-p]:focus-visible,.sfw-focus [data-x]:focus-visible{outline:2px solid var(--accent,var(--cacc));outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sfw-sub{animation:none}}
 .sfw-hero{margin:0 0 16px}
