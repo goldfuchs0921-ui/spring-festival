@@ -1264,7 +1264,7 @@
           h += '<h4>怎么排</h4><div class="sf-seg"><span role="button" tabindex="0" data-m="preset" class="' + (st.mode === "preset" ? "on" : "") + '">预设（免费）</span><span role="button" tabindex="0" data-m="ai" class="' + (st.mode === "ai" ? "on" : "") + '">AI 编排</span></div>';
           h += '<p class="tip" style="margin-top:8px">' + (st.mode === "ai" ? "AI 编排：先出大纲 1 次，你确认后再写台词、特效和角色反应 1 次，共 2 次。" : "预设：用现成的节目和台词，不调 AI。") + "</p>";
           h += '<h4>我想看的节目（可选，最多 3 个）</h4><div class="sfrow"><input type="text" class="sfg-pi sfg-flex-input" maxlength="18" placeholder="比如：猜拳大赛" value="' + SF.esc(st.pitchText) + '" style="flex:1"><button class="sfb sm ghost" data-a="addpitch" type="button">添加</button></div>';
-          if (st.pitch.length) h += '<div style="margin-top:10px">' + st.pitch.map(function (p, k) { return '<span class="sfchip on" data-x="' + k + '">《' + SF.esc(p) + "》 ✕</span>"; }).join("") + "</div>";
+          if (st.pitch.length) h += '<div style="margin-top:10px">' + st.pitch.map(function (p, k) { return '<span class="sfchip on" role="button" tabindex="0" data-x="' + k + '">《' + SF.esc(p) + "》 ✕</span>"; }).join("") + "</div>";
           h += (GJ ? '<button class="sfb block" style="margin-top:18px" disabled type="button">后台写作中…</button>' : '<button class="sfb block" style="margin-top:18px" data-a="gen" type="button">生成节目单</button>') + '<div style="text-align:center;margin-top:10px"><span class="sf-lnk" role="button" tabindex="0" data-a="home">返回</span></div>';
         } else if (view === "outline" && draft) {
           h += '<h4>晚会标题</h4><input type="text" class="sfg-ti" maxlength="10" value="' + SF.esc(draft.title) + '">';
@@ -1339,7 +1339,7 @@
         });
       }
 
-      L.body.addEventListener("keydown", function (e) {\n        if (e.key !== "Enter" && e.key !== " ") return;\n        var a = e.target.closest("[data-a],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]");\n        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (e) {
+      L.body.addEventListener("keydown", function (e) {\n        if (e.key !== "Enter" && e.key !== " ") return;\n        var a = e.target.closest("[data-a],[data-s],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]");\n        if (!a || a.tagName === "BUTTON" || a.tagName === "INPUT") return;\n        e.preventDefault(); a.click();\n      });\n      L.body.addEventListener("click", async function (e) {
         var a = e.target.closest("[data-a],[data-c],[data-n],[data-m],[data-x],[data-u],[data-d],[data-r],[data-v],[data-del]"); if (!a) return;
         var d = a.dataset, k;
         if (d.c) { k = st.sel.indexOf(d.c); if (k >= 0) st.sel.splice(k, 1); else st.sel.push(d.c); render(); }
