@@ -84,7 +84,7 @@
         curIdx = SF.pick(left); cur = PRESET[curIdx]; state = "ask"; hinted = false; wrongLine = ""; lastGuess = ""; sayLine = "";
       }
       function lantern(r) {
-        return '<div class="sfrd-box"><div class="sfrd-lan' + (state === "ok" ? " lit" : "") + '"><i class="sfrd-cord"></i><div class="sfrd-body"><small>' + SF.esc(r.c) + "</small><p>" + SF.esc(r.q) + '</p></div><i class="sfrd-tas"></i></div></div>';
+        return '<div class="sf-card sfrd-riddle' + (state === "ok" ? " solved" : "") + '"><div class="sfrd-riddle-head"><span class="sfrd-mark" aria-hidden="true">谜</span><div><small>' + SF.esc(r.c) + '</small><span class="sfrd-sub">灯谜 · 猜一猜</span></div></div><p class="sfrd-question">' + SF.esc(r.q) + '</p><i class="sfrd-riddle-foot" aria-hidden="true"></i></div>';
       }
       function playUI(r, isAi) {
         var h = lantern(r);
@@ -124,7 +124,7 @@
         L.body.innerHTML = h; SF.fadeRows(L.body);
         var inp = L.body.querySelector(".sfrd-in");
         if (inp) inp.onkeydown = function (e) { if (e.key === "Enter") L.body.querySelector('[data-a="guess"]').click(); };
-        if (state === "ok" && L.body.querySelector(".sfrd-lan")) burst(L.body.querySelector(".sfrd-box"));
+        if (state === "ok" && L.body.querySelector(".sfrd-riddle")) burst(L.body.querySelector(".sfrd-riddle"));
       }
       async function persist() { await SF.st.set("riddles", st); }
       async function win(isAi) {
@@ -202,22 +202,22 @@
   };
 
   SF.cssApp.push(`
-.sfrd-box{position:relative;display:flex;justify-content:center;margin:22px 0 14px}
-.sfrd-lan{position:relative;width:min(78%,260px);padding:26px 16px 22px;border-radius:50% / 40%;text-align:center;background:radial-gradient(circle at 50% 35%,#f2543f,#b5231a 78%);border:2px solid #ffd77a;box-shadow:0 0 22px rgba(255,120,80,.35);color:#ffe9b8;animation:sfrdSw 4s ease-in-out infinite;transform-origin:50% -20px}
-.sfrd-lan.lit{box-shadow:0 0 44px rgba(255,214,120,.95);animation:sfrdSw 1.6s ease-in-out infinite}
-.sfrd-cord{position:absolute;left:50%;top:-22px;width:2px;height:22px;margin-left:-1px;background:#ffd77a}
-.sfrd-tas{position:absolute;left:50%;bottom:-26px;width:14px;height:26px;margin-left:-7px;background:linear-gradient(180deg,#f7d98a,#d9a043);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
-.sfrd-body small{display:block;font-size:11px;letter-spacing:.4em;color:#ffd77a;margin-bottom:8px}
-.sfrd-body p{margin:0;font:600 16px/1.7 "Songti SC","STSong",serif}
-@keyframes sfrdSw{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
-.sfrd-in{text-align:center;font-size:17px;letter-spacing:.2em}
+.sfrd-riddle{margin:18px 0 16px;padding:18px 18px 16px;overflow:hidden}
+.sfrd-riddle-head{display:flex;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--hair)}
+.sfrd-mark{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--btn);color:var(--btx);font:600 18px/1 "Songti SC","STSong",serif;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.sfrd-riddle-head small{display:block;margin-bottom:3px;font-size:11px;letter-spacing:.16em;color:var(--k)}
+.sfrd-sub{display:block;font-size:10px;letter-spacing:.08em;color:var(--ctx);opacity:.75}
+.sfrd-question{margin:18px 0 8px;font:500 17px/1.85 "Songti SC","STSong",serif;letter-spacing:.02em;color:var(--big);text-align:center}
+.sfrd-riddle-foot{display:block;width:34px;height:3px;margin:14px auto 0;border-radius:99px;background:var(--btn);opacity:.7}
+.sfrd-riddle.solved{border-color:var(--acc);box-shadow:0 0 18px var(--glow)}
+.sfrd-in{text-align:center;font-size:16px}
 .sfrd-k{font-size:11px;letter-spacing:.4em;color:var(--k)}
 .sfrd-ans{margin:6px 0;font:600 30px/1.3 "Songti SC","STSong",serif;letter-spacing:.2em;color:var(--big)}
 .sfrd-say{margin:10px 0 0;font-size:13.5px;line-height:1.7;color:var(--tx)}
 .sfrd-wr{text-align:center;color:var(--acc)}
 .sfrd-p{position:absolute;left:50%;top:44%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);pointer-events:none;animation:sfrdP 1s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfrdP{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.sfrd-lan{animation:none}}
+@media (prefers-reduced-motion:reduce){.sfrd-riddle{animation:none}}
 `);
   SF.cssChat.push([
     ".sfc-rd{position:relative;display:flex;gap:12px;align-items:center;width:250px;max-width:100%;padding:15px 16px;border-radius:16px;background:linear-gradient(145deg,#fff8e9,#f2dfc5);border:1px solid #d9b56d;color:#54251c;box-shadow:0 3px 10px rgba(85,35,20,.12);font-family:-apple-system,'PingFang SC',sans-serif}",
