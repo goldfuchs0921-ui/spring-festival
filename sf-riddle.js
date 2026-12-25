@@ -94,7 +94,7 @@
         if (r.by && isAi) h += '<p class="tip" style="text-align:center">' + SF.esc(r.by) + " 出的谜</p>";
         if (state === "ask") {
           h += '<div class="sfrd-answer-row"><input type="text" class="sfrd-in" maxlength="12" placeholder="写下你的答案" value=""><button class="sfb sfrd-guess" data-a="guess" type="button">猜</button></div>';
-          if (hinted && r.h) h += '<p class="tip" style="margin-top:10px">提示：' + SF.esc(r.h) + "</p>";
+          if (hinted && r.h) h += '<p class="tip sfrd-hint" style="margin-top:10px">提示：' + SF.esc(r.h) + "</p>";
           if (wrongLine) h += '<p class="tip sfrd-wr" style="margin-top:8px">' + SF.esc(wrongLine) + "</p>";
           h += '<div class="sfrow" style="justify-content:center;gap:20px;margin-top:8px">' +
             (!hinted && r.h ? '<span class="sf-lnk" data-a="hint">提示</span>' : "") + '<span class="sf-lnk" data-a="reveal">看答案</span>' +
@@ -119,7 +119,7 @@
         } else {
           h += '<div class="sfrd-role-title"><small>LET YOUR CHARACTER JOIN</small><h4>选一位角色出谜</h4><p>让熟悉的 TA，给你出一道新春灯谜。</p></div>' +
             (chars.length ? '<div class="sfrd-roles">' + chars.map(function (c) {
-              return '<button type="button" class="sfrd-role' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '"><span class="sfrd-role-dot">' + SF.esc(SF.cname(c).slice(0,1)) + '</span><span class="sfrd-role-name">' + SF.esc(SF.cname(c)) + '</span><span class="sfrd-role-state">' + (cid === c.id ? "已选" : "选择") + '</span></button>';
+              return '<button type="button" class="sfrd-role' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '"><span class="sfrd-role-dot">' + SF.esc(SF.cname(c).slice(0,1)) + '</span><span class="sfrd-role-name">' + SF.esc(SF.cname(c)) + '</span></button>';
             }).join("") + '</div>' : '<p class="tip">没有读取到角色</p>');
           if (!ai) h += '<button class="sfb block sfrd-make" style="margin-top:18px" data-a="make" type="button">请 TA 出一道 <span>· AI 1 次</span></button>';
           else h += '<div style="margin-top:14px">' + playUI(ai, true) + "</div>" + (state === "ask" ? '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" data-a="make">换一道（AI 1 次）</span></div>' : "");
@@ -258,6 +258,18 @@
 .sfrd-p{position:absolute;left:50%;top:44%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);pointer-events:none;animation:sfrdP 1s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfrdP{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sfrd-riddle{animation:none}}
+/* v1.14.19：角色选择更紧凑、列表底部渐隐、答案控件视觉齐平 */
+.sfrd-roles{max-height:min(30vh,250px);padding:1px 2px 16px;gap:7px;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);overflow-y:auto}
+.sfrd-role{padding:6px 7px;min-height:48px;gap:6px}
+.sfrd-role-dot{flex-basis:25px;width:25px;height:25px}
+.sfrd-role.on{background:#9f3828;border-color:#9f3828;color:#fff7ec}
+.sfrd-role.on .sfrd-role-dot{background:rgba(255,247,236,.18);color:#fff7ec}
+.sfrd-role-name{font-size:12px;line-height:1.25}
+.sfrd-answer-row{align-items:stretch}
+.sfrd-answer-row .sfrd-in,.sfrd-answer-row .sfrd-guess{box-sizing:border-box;height:48px;min-height:48px;max-height:48px;border-radius:14px;display:flex;align-items:center}
+.sfrd-answer-row .sfrd-in{padding:0 14px;line-height:normal}
+.sfrd-answer-row .sfrd-guess{justify-content:center;padding:0;line-height:1;box-shadow:0 3px 10px rgba(120,40,25,.12)}
+.sfrd-hint{font-size:13px!important;line-height:1.7!important;color:var(--big)!important;background:rgba(150,65,40,.07);border-left:2px solid var(--acc);border-radius:0 8px 8px 0;padding:8px 11px;margin-left:2px;margin-right:2px}
 `);
   SF.cssChat.push([
     ".sfc-rd{position:relative;display:flex;gap:12px;align-items:center;width:250px;max-width:100%;padding:15px 16px;border-radius:16px;background:linear-gradient(145deg,#fff8e9,#f2dfc5);border:1px solid #d9b56d;color:#54251c;box-shadow:0 3px 10px rgba(85,35,20,.12);font-family:-apple-system,'PingFang SC',sans-serif}",
