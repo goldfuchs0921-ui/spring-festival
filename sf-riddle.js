@@ -87,14 +87,13 @@
         return '<section class="sfrd-riddle' + (state === "ok" ? " solved" : "") + '">' +
           '<div class="sfrd-riddle-top"><span class="sfrd-index">RIDDLE <b>' + String(curIdx >= 0 ? curIdx + 1 : 1).padStart(2, "0") + '</b></span><span class="sfrd-category">' + SF.esc(r.c) + '</span></div>' +
           '<div class="sfrd-riddle-rule"><i></i></div><p class="sfrd-question">' + SF.esc(r.q) + '</p>' +
-          '<div class="sfrd-riddle-bottom"><span>新春灯谜 · 猜一猜</span><b aria-hidden="true">✳</b></div></section>';
+          '<div class="sfrd-riddle-bottom"><span>新春灯谜 · 猜一猜</span></div></section>';
       }
       function playUI(r, isAi) {
         var h = lantern(r);
         if (r.by && isAi) h += '<p class="tip" style="text-align:center">' + SF.esc(r.by) + " 出的谜</p>";
         if (state === "ask") {
-          h += '<input type="text" class="sfrd-in" maxlength="12" placeholder="写下你的答案" value="">' +
-            '<div class="sfrow" style="margin-top:12px"><button class="sfb" style="flex:1" data-a="guess" type="button">猜</button></div>';
+          h += '<div class="sfrd-answer-row"><input type="text" class="sfrd-in" maxlength="12" placeholder="写下你的答案" value=""><button class="sfb sfrd-guess" data-a="guess" type="button">猜</button></div>';
           if (hinted && r.h) h += '<p class="tip" style="margin-top:10px">提示：' + SF.esc(r.h) + "</p>";
           if (wrongLine) h += '<p class="tip sfrd-wr" style="margin-top:8px">' + SF.esc(wrongLine) + "</p>";
           h += '<div class="sfrow" style="justify-content:center;gap:20px;margin-top:8px">' +
@@ -111,8 +110,7 @@
       async function render() {
         if (!L.alive) return;
         var cnt = Object.keys(st.done).filter(function (k) { return st.done[k] === 1; }).length;
-        var h = '<div class="sfrd-intro"><div><small>NEW YEAR · RIDDLE TIME</small><p>灯谜小会</p></div><span class="sfrd-intro-mark">谜</span></div>' +
-          '<div class="sf-seg sfrd-tabs"><span data-t="pre" class="' + (tab === "pre" ? "on" : "") + '">猜灯谜</span><span data-t="ai" class="' + (tab === "ai" ? "on" : "") + '">角色出谜</span></div>';
+        var h = '<div class="sf-seg sfrd-tabs"><span data-t="pre" class="' + (tab === "pre" ? "on" : "") + '">猜灯谜</span><span data-t="ai" class="' + (tab === "ai" ? "on" : "") + '">角色出谜</span></div>';
         if (tab === "pre") {
           h += '<div class="sfrd-progress"><span>答对 <b>' + st.ok + '</b> 题</span><span>题库进度 <b>' + cnt + '</b> / ' + PRESET.length + '</span><i><b style="width:' + Math.round(cnt / PRESET.length * 100) + '%"></b></i></div>';
           if (!cur) {
@@ -121,7 +119,7 @@
         } else {
           h += '<div class="sfrd-role-title"><small>LET YOUR CHARACTER JOIN</small><h4>选一位角色出谜</h4><p>让熟悉的 TA，给你出一道新春灯谜。</p></div>' +
             (chars.length ? '<div class="sfrd-roles">' + chars.map(function (c) {
-              return '<button type="button" class="sfrd-role' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '"><span class="sfrd-role-dot">' + SF.esc(SF.cname(c).slice(0,1)) + '</span><span>' + SF.esc(SF.cname(c)) + '</span><i>' + (cid === c.id ? "✓" : "＋") + '</i></button>';
+              return '<button type="button" class="sfrd-role' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '"><span class="sfrd-role-dot">' + SF.esc(SF.cname(c).slice(0,1)) + '</span><span class="sfrd-role-name">' + SF.esc(SF.cname(c)) + '</span><span class="sfrd-role-state">' + (cid === c.id ? "已选" : "选择") + '</span></button>';
             }).join("") + '</div>' : '<p class="tip">没有读取到角色</p>');
           if (!ai) h += '<button class="sfb block sfrd-make" style="margin-top:18px" data-a="make" type="button">请 TA 出一道 <span>· AI 1 次</span></button>';
           else h += '<div style="margin-top:14px">' + playUI(ai, true) + "</div>" + (state === "ask" ? '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" data-a="make">换一道（AI 1 次）</span></div>' : "");
@@ -207,11 +205,21 @@
   };
 
   SF.cssApp.push(`
-.sfrd-intro{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px;padding:4px 2px 16px;border-bottom:1px solid var(--hair)}
-.sfrd-intro small,.sfrd-role-title small{font:500 9px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:var(--k)}
-.sfrd-intro p{margin:5px 0 0;font:500 23px/1.25 "Songti SC","STSong",serif;letter-spacing:.08em;color:var(--big)}
-.sfrd-intro-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--cbd);border-radius:50%;font:500 19px/1 "Songti SC","STSong",serif;color:var(--acc);transform:rotate(8deg)}
+.sfrd-role-title small{font:500 9px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:var(--k)}
 .sfrd-tabs{margin-bottom:16px}
+.sfrd-answer-row{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.sfrd-answer-row .sfrd-in{flex:1;min-width:0;width:0;text-align:left;padding-left:14px}
+.sfrd-guess{flex:0 0 72px;min-width:72px}
+.sfrd-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height: min(42vh,360px);overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 4px;scrollbar-width:thin}
+.sfrd-role{display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:9px 10px;border:1px solid var(--cbd);border-radius:13px;background:var(--cbg);color:var(--tx);font-size:12px;font-weight:500;line-height:1.25;font-family:inherit;text-align:left;transition:background .2s,border-color .2s,transform .16s}
+.sfrd-role-dot{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:rgba(160,70,45,.09);color:var(--acc);font:500 13px/1 "Songti SC","STSong",serif}
+.sfrd-role-name{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.sfrd-role-state{flex:0 0 auto;font-size:9px;color:var(--k);white-space:nowrap}
+.sfrd-role.on{background:rgba(160,65,40,.09);border-color:var(--acc);color:var(--big)}
+.sfrd-role.on .sfrd-role-dot{background:var(--acc);color:#fff8ef}
+.sfrd-role.on .sfrd-role-state{color:var(--acc)}
+.sfrd-role:active{transform:scale(.98)}
+@media(max-width:360px){.sfrd-riddle{padding:15px}.sfrd-question{font-size:16px}.sfrd-roles{gap:7px}.sfrd-role{padding:9px 8px}.sfrd-role-dot{flex-basis:24px;width:24px;height:24px}.sfrd-role-state{font-size:8px}}
 .sfrd-progress{display:grid;grid-template-columns:1fr auto;gap:9px;margin:0 2px 18px;font-size:11px;letter-spacing:.04em;color:var(--k)}
 .sfrd-progress b{font-weight:600;color:var(--big);font-variant-numeric:tabular-nums}
 .sfrd-progress>i{grid-column:1/-1;display:block;height:2px;background:var(--hair);overflow:hidden}
