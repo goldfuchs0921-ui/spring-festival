@@ -1,4 +1,5 @@
-/* 测试面板（左下角小棚）：不用等时间、不花额度就能测大部分功能 */
+/* 测试面板（左下角小棚）：不用等时间、不花额度就能测大部分功能
+ * 场景时段预览的天空过渡与弹簧手感，参考了夏夏的AI灵感动效库第 26 期「昼夜穹顶开关」（MIT 协议，https://github.com/xiaxia-motion/xiaxia-motion-library）。 */
 (function (SF) {
   "use strict";
   var GEARS = [["auto", "自动"], ["morning", "清晨"], ["noon", "正午"], ["dusk", "黄昏"], ["night", "夜晚"]];
@@ -6,21 +7,93 @@
   var X0 = 0.08, DX = 0.21; // 第 0 档的位置，和档位间距（占轨道宽度的比例）
   function gx(i) { return X0 + i * DX; }
 
-  // 轨道里的小插画：随档位切换
-  function art(k) {
-    var d = "";
-    if (k === "morning") d = '<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd5db"/><stop offset="1" stop-color="#e4e0da"/></linearGradient></defs><rect width="400" height="70" fill="url(#tg)"/><path d="M0 70V58Q30 50 60 56T120 54T180 57T240 55T300 58L300 70Z" fill="#a9a8ad" opacity=".85"/>';
-    else if (k === "noon") d = '<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79bfec"/><stop offset="1" stop-color="#d4ecf7"/></linearGradient></defs><rect width="400" height="70" fill="url(#tg)"/><ellipse cx="90" cy="22" rx="30" ry="7" fill="#fff" opacity=".85"/><ellipse cx="250" cy="34" rx="36" ry="8" fill="#fff" opacity=".75"/><path d="M0 70V55Q50 42 100 54T200 52T300 56T400 50V70Z" fill="#8fb7a0" opacity=".9"/>';
-    else if (k === "dusk") {
-      d = '<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ad8e"/><stop offset="1" stop-color="#f3c9a0"/></linearGradient></defs><rect width="400" height="70" fill="url(#tg)"/>';
-      var hs = [10, 22, 14, 28, 12, 20, 30, 16, 24, 13, 26, 18, 22, 12, 28, 16];
-      hs.forEach(function (h, i) { d += '<rect x="' + (i * 25) + '" y="' + (70 - 14 - h) + '" width="19" height="' + (h + 14) + '" fill="#8d7d7f" opacity=".88"/>'; });
-    } else if (k === "night") {
-      d = '<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c40"/><stop offset="1" stop-color="#3a3868"/></linearGradient></defs><rect width="400" height="70" fill="url(#tg)"/>';
-      for (var i = 0; i < 26; i++) d += '<circle cx="' + ((i * 53) % 400) + '" cy="' + ((i * 29) % 40 + 4) + '" r="' + (i % 3 ? 0.7 : 1.2) + '" fill="#fff" opacity=".8"/>';
-      d += '<path d="M0 70V50L40 34L80 52L130 30L180 54L240 36L300 56L350 38L400 52V70Z" fill="#1d2044"/>';
-    } else d = '<defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdd5db"/><stop offset=".3" stop-color="#7fc3ee"/><stop offset=".62" stop-color="#f0b68f"/><stop offset="1" stop-color="#202648"/></linearGradient></defs><rect width="400" height="70" fill="url(#tg)"/>';
-    return '<svg viewBox="0 0 400 70" preserveAspectRatio="none">' + d + "</svg>";
+  // 各档天空颜色（顶 / 底）与夜色程度 n（0 白天，1 夜晚）；第 0 档（自动）取当前真实时段
+  var PAL = [
+    null,
+    { t: [156, 176, 192], b: [240, 200, 168], n: 0 },    // 清晨：灰蓝到暖橙
+    { t: [79, 159, 224], b: [207, 234, 248], n: 0 },     // 正午：蓝到浅蓝
+    { t: [110, 90, 168], b: [244, 165, 138], n: 0.35 },  // 黄昏：紫到橙粉
+    { t: [12, 18, 48], b: [38, 48, 106], n: 1 }          // 夜晚：深蓝到靛
+  ];
+  var STARS = [[.08, .22, 1.1], [.16, .62, .9], [.24, .3, 1.3], [.33, .74, .8], [.41, .2, 1], [.48, .5, 1.2], [.56, .16, .9], [.63, .68, 1], [.7, .3, 1.2], [.78, .18, .85], [.86, .58, 1.1], [.93, .28, .9], [.12, .84, .7], [.37, .9, .7], [.59, .9, .8]];
+  var CLOUDS = [[.2, .82, .2], [.44, .86, .26], [.7, .8, .22], [.9, .9, .18]];
+  var SPRING_K = 360, SPRING_C = 23; // 弹簧刚度与阻尼（欠阻尼，松手后轻微回弹）
+  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function reduced() { return !!(reduceMQ && reduceMQ.matches); }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function rgb(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
+  function rgba(c, a) { return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + clamp(a, 0, 1).toFixed(3) + ")"; }
+  function mixc(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  function periodSlot() { return { morning: 1, noon: 2, dusk: 3, night: 4 }[SF.period()] || 4; }
+  function palOf(slot) { return PAL[slot === 0 ? periodSlot() : slot]; }
+
+  // 连续位置 p（0–4）处的天空：在相邻两档之间插值
+  function skyAt(p) {
+    var q = clamp(p, 0, 4), i = Math.min(3, Math.floor(q)), t = smooth(q - i);
+    var A = palOf(i), B = palOf(i + 1);
+    return { t: mixc(A.t, B.t, t), b: mixc(A.b, B.b, t), n: lerp(A.n, B.n, t) };
+  }
+
+  // 在 canvas 上画一帧：天空渐变 + 星星 + 太阳/月亮 + 云
+  function drawSky(cv, p, now) {
+    var tr = cv.parentNode, W = tr.clientWidth, H = tr.clientHeight;
+    if (!W || !H) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    var c = cv.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+
+    var s = skyAt(p), n = s.n;
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, rgb(s.t));
+    g.addColorStop(1, rgb(s.b));
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // 星星：夜色超过一定程度后淡入并闪烁
+    var starA = smooth((n - 0.12) / 0.78);
+    if (starA > 0) {
+      for (var i = 0; i < STARS.length; i++) {
+        var st = STARS[i], tw = 0.55 + 0.45 * Math.sin(now * 0.0045 + i * 1.7);
+        c.beginPath();
+        c.arc(st[0] * W, st[1] * H, st[2] * 1.4, 0, Math.PI * 2);
+        c.fillStyle = "rgba(255,253,240," + (starA * tw * 0.9).toFixed(3) + ")";
+        c.fill();
+      }
+    }
+
+    // 太阳 / 月亮：同一个圆，沿弧线移动；白天暖黄，夜晚冷白（简洁圆月，不画陨石坑）
+    var k = clamp(p / 4, 0, 1);
+    var ox = W * (0.12 + 0.76 * k), oy = H * (0.6 - 0.3 * Math.sin(Math.PI * k)), r = H * 0.3;
+    var glowC = mixc([255, 214, 120], [170, 200, 255], n), glowA = lerp(0.5, 0.32, n);
+    var gl = c.createRadialGradient(ox, oy, r * 0.6, ox, oy, r * 2.4);
+    gl.addColorStop(0, rgba(glowC, glowA));
+    gl.addColorStop(1, rgba(glowC, 0));
+    c.fillStyle = gl;
+    c.beginPath(); c.arc(ox, oy, r * 2.4, 0, Math.PI * 2); c.fill();
+    var og = c.createRadialGradient(ox - r * 0.3, oy - r * 0.35, r * 0.2, ox, oy, r);
+    og.addColorStop(0, rgb(mixc([255, 246, 178], [248, 250, 255], n)));
+    og.addColorStop(0.6, rgb(mixc([255, 206, 62], [218, 224, 238], n)));
+    og.addColorStop(1, rgb(mixc([242, 152, 24], [154, 166, 192], n)));
+    c.fillStyle = og;
+    c.beginPath(); c.arc(ox, oy, r, 0, Math.PI * 2); c.fill();
+
+    // 云：白天在底部，夜色加深时下沉离开
+    var ca = 1 - smooth(n * 1.1), sink = smooth(n) * H * 0.7;
+    if (ca > 0.02) {
+      c.fillStyle = "rgba(255,255,255," + (ca * 0.95).toFixed(3) + ")";
+      c.beginPath();
+      for (var j = 0; j < CLOUDS.length; j++) {
+        var cl = CLOUDS[j], cr = cl[2] * H;
+        c.moveTo(cl[0] * W + cr, cl[1] * H + sink);
+        c.arc(cl[0] * W, cl[1] * H + sink, cr, 0, Math.PI * 2);
+      }
+      c.fill();
+    }
   }
 
   SF.test = {
@@ -31,7 +104,7 @@
       L.body.innerHTML =
         "<h4>场景时段预览</h4>" +
         '<div class="sf-card"><div class="sft-hd"><span>当前时段</span><b class="sft-cur"></b>' + btn("rst", "↻ Reset") + "</div>" +
-        '<div class="sft-track"><div class="sft-art"></div><i class="sft-th"></i></div>' +
+        '<div class="sft-track"><canvas class="sft-cv"></canvas><i class="sft-th"></i></div>' +
         '<div class="sft-lbs">' + GEARS.map(function (g, i) { return '<span role="button" tabindex="0" data-g="' + g[0] + '" style="left:' + gx(i) * 100 + '%">' + g[1] + "</span>"; }).join("") + "</div></div>" +
         "<h4>时间</h4><div class=\"sf-card sft-grid\">" + btn("t10", "拨到零点前10秒", false) + btn("treal", "恢复真实时间") + btn("mid", "立刻预演零点") + "</div>" +
         "<h4>福卡</h4><div class=\"sf-card sft-grid\">" + btn("extra", "额外抽一张") + btn("fill", "发满五福") + btn("day", "重置今日签到") + btn("once", "重置首次任务") + btn("fzero", "福卡清零") + "</div>" +
@@ -40,35 +113,105 @@
         "<h4>存储自检</h4><div class=\"sf-card\"><p class=\"tip sft-tip\">红包记录和祝福池现在走共享存储，聊天里和 App 里都能读写；这里检查的是 App 自己的存储。</p>" + btn("self", "自检") + "</div>" +
         '<p class="tip sft-foot">新春年味 v' + SF.VER + "　GoldFuchs &amp; Claude</p>";
 
-      var track = L.body.querySelector(".sft-track"), artEl = L.body.querySelector(".sft-art"), th = L.body.querySelector(".sft-th"), curEl = L.body.querySelector(".sft-cur"), shown = null;
+      var track = L.body.querySelector(".sft-track"), cv = L.body.querySelector(".sft-cv"), th = L.body.querySelector(".sft-th"), curEl = L.body.querySelector(".sft-cur");
       var THEMES = ["sft-night", "sft-day", "sft-morning", "sft-noon", "sft-dusk"];
-      function paint(x, k) {
-        var ep = k === "auto" ? SF.period() : k;
-        th.style.left = x * 100 + "%"; th.className = "sft-th " + ep;
-        artEl.style.clipPath = "inset(0 " + (1 - x) * 100 + "% 0 0 round 999px)";
-        if (shown !== k) {
-          shown = k; artEl.innerHTML = art(k); curEl.textContent = k === "auto" ? "自动 · " + NAME[ep] : NAME[k];
-          [].forEach.call(L.body.querySelectorAll(".sft-lbs span"), function (n) { n.classList.toggle("on", n.dataset.g === k); });
-          THEMES.forEach(function (t) { L.el.classList.remove(t); }); L.el.classList.add(SF.themeFor(k));
+
+      // pos：当前连续位置（档位序号，0–4）；target：弹簧目标档位
+      var pos = Math.max(0, gi(key)), target = pos, vel = 0, dragging = false, lastP = 0, lastT = 0, raf = 0, last = 0;
+      var shownTheme = null, shownThumb = null;
+
+      function thumbPeriod(p) { var nm = GEARS[Math.round(clamp(p, 0, 4))][0]; return nm === "auto" ? SF.period() : nm; }
+
+      function paint() {
+        var ep = thumbPeriod(pos);
+        th.style.left = (X0 + pos * DX) * 100 + "%";
+        if (shownThumb !== ep) { shownThumb = ep; th.className = "sft-th " + ep; }
+        drawSky(cv, pos, performance.now());
+      }
+
+      function setTarget(idx) {
+        target = idx;
+        var k = GEARS[idx][0];
+        [].forEach.call(L.body.querySelectorAll(".sft-lbs span"), function (n) { n.classList.toggle("on", n.dataset.g === k); });
+        curEl.textContent = k === "auto" ? "自动 · " + NAME[SF.period()] : NAME[k];
+        if (shownTheme !== k) {
+          shownTheme = k;
+          THEMES.forEach(function (t) { L.el.classList.remove(t); });
+          L.el.classList.add(SF.themeFor(k));
         }
       }
-      function apply(k) { key = k; SF.forcePeriod = k === "auto" ? null : k; if (SF.app) SF.app.refreshScene(); }
-      function snapTo(k) {
-        track.classList.add("snap"); apply(k); shown = null; paint(gx(gi(k)), k);
-        setTimeout(function () { track.classList.remove("snap"); }, 340);
-      }
-      paint(gx(gi(key)), key);
 
-      // 拖动圆点：跟手，松手吸附到最近的档位
-      var dragging = false;
-      function fromEvent(e) {
-        var r = track.getBoundingClientRect(), f = Math.min(gx(4), Math.max(gx(0), (e.clientX - r.left) / r.width));
-        return { f: f, k: GEARS[Math.round((f - X0) / DX)][0] };
+      function apply(k) { key = k; SF.forcePeriod = k === "auto" ? null : k; if (SF.app) SF.app.refreshScene(); }
+
+      function settle() {
+        pos = target; vel = 0; last = 0; raf = 0;
+        paint();
+        apply(GEARS[target][0]);
       }
-      track.addEventListener("pointerdown", function (e) { dragging = true; try { track.setPointerCapture(e.pointerId); } catch (x) {} var o = fromEvent(e); paint(o.f, o.k); });
-      track.addEventListener("pointermove", function (e) { if (!dragging) return; var o = fromEvent(e); paint(o.f, o.k); });
-      function end(e) { if (!dragging) return; dragging = false; snapTo(fromEvent(e).k); if (SF.sfx) SF.sfx.tap(); }
-      track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
+
+      function frame(ts) {
+        raf = 0;
+        var dt = last ? Math.min(0.033, (ts - last) / 1000) : 0.016;
+        last = ts;
+        var acc = -SPRING_K * (pos - target) - SPRING_C * vel;
+        vel += acc * dt;
+        pos += vel * dt;
+        if (Math.abs(pos - target) < 0.0008 && Math.abs(vel) < 0.01) { settle(); return; }
+        paint();
+        raf = requestAnimationFrame(frame);
+      }
+      function startLoop() { if (!raf) raf = requestAnimationFrame(frame); }
+      function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } last = 0; }
+
+      // 松手后弹簧吸附到目标档；减少动态效果时直接跳到目标
+      function springTo(idx) {
+        setTarget(idx);
+        if (reduced()) { stopLoop(); pos = idx; vel = 0; paint(); apply(GEARS[idx][0]); return; }
+        last = 0;
+        startLoop();
+      }
+
+      function snapTo(k) { springTo(Math.max(0, gi(k))); }
+
+      setTarget(pos);
+      paint();
+
+      // 拖动圆点：跟手，松手时按速度决定去向（快速甩动会滑到下一档）
+      function fromX(e) {
+        var r = track.getBoundingClientRect();
+        return clamp(((e.clientX - r.left) / r.width - X0) / DX, 0, 4);
+      }
+      track.addEventListener("pointerdown", function (e) {
+        dragging = true;
+        try { track.setPointerCapture(e.pointerId); } catch (x) {}
+        stopLoop();
+        pos = fromX(e); vel = 0; lastP = pos; lastT = performance.now();
+        paint();
+      });
+      track.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        var np = fromX(e), now = performance.now(), dt = Math.max(0.008, (now - lastT) / 1000);
+        vel = vel * 0.6 + ((np - lastP) / dt) * 0.4;
+        pos = np; lastP = np; lastT = now;
+        paint();
+      });
+      function end(e) {
+        if (!dragging) return;
+        dragging = false;
+        if (performance.now() - lastT > 80) vel = 0; // 停住太久再松手，不按旧速度甩
+        var idx = clamp(Math.round(pos + vel * 0.12), 0, 4);
+        if (SF.sfx) SF.sfx.tap();
+        springTo(idx);
+      }
+      track.addEventListener("pointerup", end);
+      track.addEventListener("pointercancel", end);
+
+      // 尺寸变化时重画；夜档星星轻微闪烁（空闲时才画，面板关闭后自动停）
+      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) paint(); }).observe(track);
+      var twinkle = setInterval(function () {
+        if (!cv.isConnected) { clearInterval(twinkle); stopLoop(); return; }
+        if (!raf && !dragging && !reduced() && skyAt(pos).n > 0.12) paint();
+      }, 240);
 
       L.body.addEventListener("keydown", function (e) {
         if (e.key !== "Enter" && e.key !== " ") return;
@@ -119,13 +262,12 @@
 .sft-hd span{font-size:13px;color:var(--k);letter-spacing:.1em}
 .sft-hd b{flex:1;font:600 24px/1 -apple-system,"PingFang SC",sans-serif;color:var(--big);white-space:nowrap}
 .sft-track{position:relative;height:64px;margin:16px 0 4px;border-radius:999px;overflow:hidden;background:var(--cbg);border:1px solid var(--cbd);touch-action:none}
-.sft-art{position:absolute;inset:0}.sft-art svg{display:block;width:100%;height:100%}
+.sft-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sft-th{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none}
 .sft-th.morning{background:radial-gradient(circle at 35% 30%,#fffbe8,#ffe9a8);box-shadow:0 0 14px rgba(255,236,170,.9)}
 .sft-th.noon{background:radial-gradient(circle at 35% 30%,#ffffff,#ffe27a);box-shadow:0 0 18px rgba(255,236,120,1)}
 .sft-th.dusk{background:radial-gradient(circle at 35% 30%,#fff0c4,#ffb86b);box-shadow:0 0 16px rgba(255,190,110,.95)}
 .sft-th.night{background:radial-gradient(circle at 35% 30%,#ffffff,#d9dcf2);box-shadow:inset -7px -3px 0 0 rgba(120,130,175,.4),0 0 14px rgba(200,210,255,.8)}
-.sft-track.snap .sft-art{transition:clip-path .32s cubic-bezier(.23,1,.32,1)}
 .sft-lbs{position:relative;height:36px}
 .sft-lbs span{position:absolute;top:6px;transform:translateX(-50%);font-size:13px;color:var(--k);white-space:nowrap;padding:2px 4px}
 .sft-lbs span.on{color:var(--big);font-weight:700}
