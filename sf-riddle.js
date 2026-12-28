@@ -84,7 +84,7 @@
         curIdx = SF.pick(left); cur = PRESET[curIdx]; state = "ask"; hinted = false; wrongLine = ""; lastGuess = ""; sayLine = "";
       }
       function lantern(r) {
-        return '<section class="sfrd-riddle' + (state === "ok" ? " solved" : "") + '">' +
+        return '<section class="sf-card sfrd-riddle' + (state === "ok" ? " solved" : "") + '">' +
           '<div class="sfrd-riddle-top"><span class="sfrd-index">RIDDLE <b>' + String(curIdx >= 0 ? curIdx + 1 : 1).padStart(2, "0") + '</b></span><span class="sfrd-category">' + SF.esc(r.c) + '</span></div>' +
           '<div class="sfrd-riddle-rule"><i></i></div><p class="sfrd-question">' + SF.esc(r.q) + '</p>' +
           '<div class="sfrd-riddle-bottom"><span>新春灯谜 · 猜一猜</span></div></section>';
@@ -119,7 +119,7 @@
         } else {
           h += '<div class="sfrd-role-title"><small>LET YOUR CHARACTER JOIN</small><h4>选一位角色出谜</h4><p>让熟悉的 TA，给你出一道新春灯谜。</p></div>' +
             (chars.length ? '<div class="sfrd-roles">' + chars.map(function (c) {
-              return '<button type="button" class="sfrd-role' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '"><span class="sfrd-role-dot">' + SF.esc(SF.cname(c).slice(0,1)) + '</span><span class="sfrd-role-name">' + SF.esc(SF.cname(c)) + '</span></button>';
+              return '<button type="button" class="sfb ghost sfrd-role' + (cid === c.id ? " on" : "") + '" data-c="' + SF.esc(c.id) + '"><span class="sfrd-role-dot">' + SF.esc(SF.cname(c).slice(0,1)) + '</span><span class="sfrd-role-name">' + SF.esc(SF.cname(c)) + '</span></button>';
             }).join("") + '</div>' : '<p class="tip">没有读取到角色</p>');
           if (!ai) h += '<button class="sfb block sfrd-make" style="margin-top:18px" data-a="make" type="button">请 TA 出一道 <span>· AI 1 次</span></button>';
           else h += '<div style="margin-top:14px">' + playUI(ai, true) + "</div>" + (state === "ask" ? '<div style="text-align:center;margin-top:12px"><span class="sf-lnk" data-a="make">换一道（AI 1 次）</span></div>' : "");
@@ -205,50 +205,33 @@
   };
 
   SF.cssApp.push(`
-.sfrd-role-title small{font:500 9px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:var(--k)}
+/* 灯谜结构布局：视觉组件继承 sf-core 公共 UI */
 .sfrd-tabs{margin-bottom:16px}
-.sfrd-answer-row{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.sfrd-answer-row{display:flex;align-items:stretch;gap:var(--sf-gap);margin-top:12px}
 .sfrd-answer-row .sfrd-in{flex:1;min-width:0;width:0;text-align:left;padding-left:14px}
 .sfrd-guess{flex:0 0 72px;min-width:72px}
-.sfrd-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height: min(42vh,360px);overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 4px;scrollbar-width:thin}
-.sfrd-role{display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:9px 10px;border:1px solid var(--cbd);border-radius:13px;background:var(--cbg);color:var(--tx);font-size:12px;font-weight:500;line-height:1.25;font-family:inherit;text-align:left;transition:background .2s,border-color .2s,transform .16s}
-.sfrd-role-dot{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:rgba(160,70,45,.09);color:var(--acc);font:500 13px/1 "Songti SC","STSong",serif}
-.sfrd-role-name{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.sfrd-role-state{flex:0 0 auto;font-size:9px;color:var(--k);white-space:nowrap}
-.sfrd-role.on{background:rgba(160,65,40,.09);border-color:var(--acc);color:var(--big)}
-.sfrd-role.on .sfrd-role-dot{background:var(--acc);color:#fff8ef}
-.sfrd-role.on .sfrd-role-state{color:var(--acc)}
-.sfrd-role:active{transform:scale(.98)}
-@media(max-width:360px){.sfrd-riddle{padding:15px}.sfrd-question{font-size:16px}.sfrd-roles{gap:7px}.sfrd-role{padding:9px 8px}.sfrd-role-dot{flex-basis:24px;width:24px;height:24px}.sfrd-role-state{font-size:8px}}
+.sfrd-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sf-gap);max-height:min(30vh,250px);overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 16px;scrollbar-width:thin;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%)}
+.sfrd-role{display:flex;align-items:center;gap:6px;min-width:0;min-height:48px;padding:6px 7px;text-align:left}
+.sfrd-role.on{background:var(--btn);border-color:transparent;color:var(--btx);font-weight:600}
+.sfrd-role-dot{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:var(--cbg);color:var(--acc);font:500 13px/1 "Songti SC","STSong",serif}
+.sfrd-role-name{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
 .sfrd-progress{display:grid;grid-template-columns:1fr auto;gap:9px;margin:0 2px 18px;font-size:11px;letter-spacing:.04em;color:var(--k)}
 .sfrd-progress b{font-weight:600;color:var(--big);font-variant-numeric:tabular-nums}
 .sfrd-progress>i{grid-column:1/-1;display:block;height:2px;background:var(--hair);overflow:hidden}
 .sfrd-progress>i>b{display:block;height:100%;background:var(--acc);transition:width .3s}
-.sfrd-riddle{position:relative;margin:0 0 16px;padding:18px 18px 15px;overflow:hidden;border:1px solid var(--hair);border-radius:18px;background:linear-gradient(145deg,rgba(255,252,245,.82),rgba(255,248,236,.45));box-shadow:0 7px 24px rgba(70,35,20,.055)}
-.sfrd-riddle::before{content:"";position:absolute;right:-28px;top:-30px;width:100px;height:100px;border:1px solid var(--hair);border-radius:50%;opacity:.5}
-.sfrd-riddle-top,.sfrd-riddle-bottom{position:relative;display:flex;align-items:center;justify-content:space-between}
+.sfrd-riddle{margin:0 0 16px;padding:18px 18px 15px}
+.sfrd-riddle-top,.sfrd-riddle-bottom{display:flex;align-items:center;justify-content:space-between}
 .sfrd-index{font:500 9px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--k)}
 .sfrd-index b{margin-left:4px;font-size:13px;color:var(--acc)}
-.sfrd-category{padding:4px 9px;border:1px solid var(--cbd);border-radius:999px;font-size:10px;color:var(--ctx)}
+.sfrd-category{padding:4px 9px;border:1px solid var(--cbd);border-radius:var(--sf-chip-r);font-size:10px;color:var(--ctx)}
 .sfrd-riddle-rule{height:1px;margin:15px 0 17px;background:var(--hair)}
 .sfrd-riddle-rule i{display:block;width:28px;height:1px;background:var(--acc)}
-.sfrd-question{position:relative;margin:0;padding:4px 0 18px;font:500 18px/1.8 "Songti SC","STSong",serif;letter-spacing:.035em;color:var(--big);text-align:center}
+.sfrd-question{margin:0;padding:4px 0 18px;font:500 18px/1.8 "Songti SC","STSong",serif;letter-spacing:.035em;color:var(--big);text-align:center}
 .sfrd-riddle-bottom{padding-top:12px;border-top:1px solid var(--hair);font-size:9px;letter-spacing:.13em;color:var(--k)}
-.sfrd-riddle-bottom b{font-size:14px;color:var(--acc);font-weight:400}
 .sfrd-role-title{margin:4px 2px 16px}
+.sfrd-role-title small{font-size:10px;letter-spacing:.12em;color:var(--k)}
 .sfrd-role-title h4{margin:7px 0 5px;font:500 19px/1.4 "Songti SC","STSong",serif;letter-spacing:.04em;color:var(--big)}
 .sfrd-role-title p{margin:0;font-size:12px;line-height:1.7;color:var(--k)}
-.sfrd-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.sfrd-role{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 11px;border:1px solid var(--cbd);border-radius:13px;background:var(--cbg);color:var(--tx);font-size:12px;font-weight:500;line-height:1.2;font-family:inherit;text-align:left;transition:background .2s,border-color .2s,transform .16s}
-.sfrd-role>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.sfrd-role-dot{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:rgba(160,70,45,.09);color:var(--acc);font:500 13px/1 "Songti SC","STSong",serif}
-.sfrd-role i{font-style:normal;font-size:12px;color:var(--k)}
-.sfrd-role.on{background:rgba(160,65,40,.09);border-color:var(--acc);color:var(--big)}
-.sfrd-role.on .sfrd-role-dot{background:var(--acc);color:#fff8ef}
-.sfrd-role:active{transform:scale(.98)}
-.sfrd-make{background:#9f3828!important;color:#fff7ec!important;box-shadow:0 4px 14px rgba(120,40,25,.17)!important;letter-spacing:.04em}
-.sfrd-make span{font-size:10px;font-weight:400;opacity:.75}
-@media(max-width:360px){.sfrd-riddle{padding:15px}.sfrd-question{font-size:16px}.sfrd-roles{gap:7px}.sfrd-role{padding:9px 8px}}
 .sfrd-riddle.solved{border-color:var(--acc);box-shadow:0 0 18px var(--glow)}
 .sfrd-in{text-align:center;font-size:16px}
 .sfrd-k{font-size:11px;letter-spacing:.4em;color:var(--k)}
@@ -257,19 +240,7 @@
 .sfrd-wr{text-align:center;color:var(--acc)}
 .sfrd-p{position:absolute;left:50%;top:44%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a533);pointer-events:none;animation:sfrdP 1s cubic-bezier(.23,1,.32,1) forwards}
 @keyframes sfrdP{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.sfrd-riddle{animation:none}}
-/* v1.14.19：角色选择更紧凑、列表底部渐隐、答案控件视觉齐平 */
-.sfrd-roles{max-height:min(30vh,250px);padding:1px 2px 16px;gap:7px;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);overflow-y:auto}
-.sfrd-role{padding:6px 7px;min-height:48px;gap:6px}
-.sfrd-role-dot{flex-basis:25px;width:25px;height:25px}
-.sfrd-role.on{background:#9f3828;border-color:#9f3828;color:#fff7ec}
-.sfrd-role.on .sfrd-role-dot{background:rgba(255,247,236,.18);color:#fff7ec}
-.sfrd-role-name{font-size:12px;line-height:1.25}
-.sfrd-answer-row{align-items:stretch}
-.sfrd-answer-row .sfrd-in,.sfrd-answer-row .sfrd-guess{box-sizing:border-box;height:48px;min-height:48px;max-height:48px;border-radius:14px;display:flex;align-items:center}
-.sfrd-answer-row .sfrd-in{padding:0 14px;line-height:normal}
-.sfrd-answer-row .sfrd-guess{justify-content:center;padding:0;line-height:1;box-shadow:0 3px 10px rgba(120,40,25,.12)}
-.sfrd-hint{font-size:13px!important;line-height:1.7!important;color:var(--big)!important;background:rgba(150,65,40,.07);border-left:2px solid var(--acc);border-radius:0 8px 8px 0;padding:8px 11px;margin-left:2px;margin-right:2px}
+@media(prefers-reduced-motion:reduce){.sfrd-riddle{animation:none}}
 `);
   SF.cssChat.push([
     ".sfc-rd{position:relative;display:flex;gap:12px;align-items:center;width:250px;max-width:100%;padding:15px 16px;border-radius:16px;background:linear-gradient(145deg,#fff8e9,#f2dfc5);border:1px solid #d9b56d;color:#54251c;box-shadow:0 3px 10px rgba(85,35,20,.12);font-family:-apple-system,'PingFang SC',sans-serif}",
